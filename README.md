@@ -1,5 +1,7 @@
 # my-agent-skills
 
+<p align="center"><img src="plugins/general/assets/logo.png" alt="my-agent-skills logo" width="120"></p>
+
 Personal AI agent skill library, packaged as a plugin marketplace for Claude Code and kept compatible with GitHub Copilot CLI, Codex, Muse Code, and Gemini CLI.
 
 Skills live in one plugin (`general`). Each skill is a self-contained folder with a `SKILL.md` file that tells the agent what to do and how.
