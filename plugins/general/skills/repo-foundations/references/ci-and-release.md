@@ -61,6 +61,34 @@ as a substitute for hardware evidence. Avoid hard CI thresholds until the
 measurement is stable and calibrated; once adopted, document the budget and
 alert/failure policy.
 
+## One-Command Verification
+
+Provide one platform-neutral entry point (for example `verify`) that runs every
+required check in a fixed order, especially when hosted runners are disabled by
+organization policy or credentials are local-only.
+
+- Fail fast by default; `--keep-going` collects all failures in one pass.
+- Skip slow end-to-end or device suites when no relevant paths changed against
+  the default branch, with an explicit skip flag. Report `SKIP` plus the reason;
+  a skip is never a pass.
+- Print a compact table (`Check | Result | Duration | Key counts`) to stdout and
+  to a git-ignored report file.
+- An optional PR mode replaces, never duplicates, the `### Verification
+  evidence` section of the current branch's PR description (for example via
+  `gh`).
+- Keep `.githooks/*` as thin shims that delegate to the project's cross-platform
+  runtime, not bash-only logic that fails where `bash` is not on `PATH`. Test the
+  hook runner's planning and execution.
+
+## Local Release Preparation
+
+Where release bots cannot run, provide `release:prepare [patch|minor|major]
+[--dry-run]`: read conventional commits since the last release, group them into
+New/Improved/Fixed, infer the semver bump, update version manifests and
+localized release notes, regenerate `CHANGELOG.md`, check version parity, and
+refuse a version that already exists. See also the governance baseline in
+[operations and hygiene](operations-and-hygiene.md#repository-governance-baseline).
+
 ## API Contracts And Publication
 
 - Choose and document one source of truth for the public API contract (for

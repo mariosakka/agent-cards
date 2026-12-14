@@ -270,5 +270,77 @@ class FoundationsAuditTests(unittest.TestCase):
         self.assertEqual(checks["no agent/tool folders tracked"], "WARN")
 
 
+def audit(files):
+    """Audit a temp repo built from {relative path: text}."""
+    with tempfile.TemporaryDirectory() as directory:
+        repo = Path(directory)
+        for name, text in files.items():
+            path = repo / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+        return {name: status for name, status, _ in AUDIT.audit_repo(repo)}
+
+
+class StructureAndParallelAgentSignalTests(unittest.TestCase):
+    def test_bun_test_counts_as_a_test_command(self):
+        checks = audit({"README.md": "x", ".github/workflows/ci.yml": "run: bun test"})
+        self.assertEqual(checks["CI runs tests (heuristic)"], "PASS")
+
+    def test_nested_check_script_is_recognized_as_a_guard(self):
+        files = {
+            "scripts/checks/check-test-sync.ts": "test",
+            ".github/workflows/ci.yml": "run: bun scripts/checks/check-test-sync.ts",
+        }
+        self.assertEqual(audit(files)["source/test change guard"], "PASS")
+
+    def test_guard_behind_a_verify_entry_point_is_recognized(self):
+        files = {
+            "scripts/verify.ts": "run checks/check-test-sync.ts",
+            "scripts/checks/check-test-sync.ts": "test",
+            ".github/workflows/ci.yml": "run: bun run verify",
+        }
+        self.assertEqual(audit(files)["source/test change guard"], "PASS")
+
+    def test_many_loose_docs_and_scripts_warn_but_a_handful_does_not(self):
+        few = audit({f"docs/d{i}.md": "x" for i in range(5)} | {"docs/index.md": "x", "scripts/a.sh": "x"})
+        many = audit({f"docs/d{i}.md": "x" for i in range(6)} | {f"scripts/s{i}.sh": "x" for i in range(6)})
+        self.assertEqual(few["no more than 5 loose docs directly under docs/"], "PASS")
+        self.assertEqual(many["no more than 5 loose docs directly under docs/"], "WARN")
+        self.assertEqual(many["no more than 5 loose scripts directly under scripts/"], "WARN")
+
+    def test_typed_subfolders_are_not_loose(self):
+        files = {f"docs/guides/g{i}.md": "x" for i in range(9)} | {f"scripts/checks/c{i}.py": "x" for i in range(9)}
+        checks = audit(files)
+        self.assertEqual(checks["no more than 5 loose docs directly under docs/"], "PASS")
+        self.assertEqual(checks["no more than 5 loose scripts directly under scripts/"], "PASS")
+
+    def test_docs_index_requires_freshness_gate_in_ci_and_pre_push(self):
+        base = {"docs/index.md": "x"}
+        self.assertEqual(audit(base)["docs/index-freshness gate in CI and pre-push (heuristic)"], "WARN")
+        ci_only = base | {".github/workflows/ci.yml": "run: bun run docs:check"}
+        self.assertEqual(audit(ci_only)["docs/index-freshness gate in CI and pre-push (heuristic)"], "WARN")
+        both = ci_only | {".githooks/pre-push": "bun run docs:check"}
+        self.assertEqual(audit(both)["docs/index-freshness gate in CI and pre-push (heuristic)"], "PASS")
+
+    def test_no_docs_index_means_freshness_gate_is_not_required(self):
+        self.assertEqual(audit({"README.md": "x"})["docs/index-freshness gate in CI and pre-push (heuristic)"], "INFO")
+
+    def test_known_issues_register_needs_a_dangling_id_check(self):
+        base = {"docs/reference/known-issues.md": "KI-001"}
+        self.assertEqual(audit(base)["known-issues dangling-ID check wired (heuristic)"], "WARN")
+        wired = base | {".github/workflows/ci.yml": "run: python scripts/checks/check-known-issues.py"}
+        self.assertEqual(audit(wired)["known-issues dangling-ID check wired (heuristic)"], "PASS")
+        self.assertEqual(audit({"README.md": "x"})["known-issues dangling-ID check wired (heuristic)"], "INFO")
+
+    def test_documented_worktree_workflow_needs_a_slice_ownership_guard(self):
+        key = "slice-ownership guard for documented worktree workflow (heuristic)"
+        docs = {"docs/dev/agents.md": "Run git worktree add for each slice."}
+        self.assertEqual(audit(docs)[key], "WARN")
+        guarded = docs | {"scripts/checks/check-slice-ownership.py": "x"}
+        self.assertEqual(audit(guarded)[key], "PASS")
+        self.assertEqual(audit({"docs/dev/agents.md": "no parallel work"})[key], "INFO")
+        self.assertEqual(audit({"scripts/worktree.sh": "x"})[key], "WARN")
+
+
 if __name__ == "__main__":
     unittest.main()

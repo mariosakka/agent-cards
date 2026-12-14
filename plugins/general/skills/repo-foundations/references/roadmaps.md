@@ -48,3 +48,14 @@ inputs, output, owned boundary, dependencies, and verification without relying
 on undocumented context. If two tasks need the same files, either sequence them
 or specify a single owner and have others provide review findings instead of
 editing concurrently.
+
+## Slices, Waves, And Shared Files
+
+Group parallel tasks into waves. Each slice lists `Owns` (exact files/folders)
+and `Needs` (slices or contracts from earlier waves). Slices in one wave must
+not own the same file or an ancestor/descendant path. Shared files (registries,
+lockfiles, shared catalogs, top-level config, release checklists) are owned by
+no slice: slices append requested edits to a handoff report and the integrator
+applies them at wave end. Verify with the slice-boundary check described in
+[operations and hygiene](operations-and-hygiene.md#parallel-agents-and-worktrees).
+

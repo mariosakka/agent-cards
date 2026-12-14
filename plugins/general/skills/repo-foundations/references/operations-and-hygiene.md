@@ -107,12 +107,69 @@ subjects match, map old to new hashes and fix documents that cite them, push wit
   instead of trusting the command that set it.
 - Remove data that performance runs leave behind before functional runs.
 
-## Delegated Agents
+## Parallel Agents And Worktrees
 
 One actor per physical device. Give docs-only agents no device access. Check each
-agent's claim against its diff. Expect merge conflicts in shared docs and tables.
-Remove a worktree only after the merge is verified; Windows may keep an empty
-folder busy.
+agent's claim against its diff.
+
+- **Disjoint slices.** Each slice declares `Owns` (exact paths) and `Needs`
+  (upstream slices). Slices in the same wave never own the same file or an
+  ancestor/descendant path. See [roadmaps](roadmaps.md).
+- **Shared-files protocol.** Keep a table of shared files (registries,
+  lockfiles, shared localization catalogs, top-level config, release
+  checklists). Parallel slices never edit them. Each slice records requested
+  shared edits in a structured handoff report (for example
+  `docs/dev/slices/<id>.md`); one integration step applies them mechanically at
+  wave end.
+- **Boundary check.** A script (for example `check-slice-ownership`) compares
+  `git diff --name-only <base>...HEAD` with the slice's `Owns` paths plus its
+  report, and fails before push or merge on unowned or shared-file edits.
+- **Worktree lifecycle.** Provide `new`, `sync`, `verify`, and `clean` helpers
+  that keep worktrees under a dedicated root outside the main checkout.
+  `clean` refuses unless the worktree has no active process, a clean tree,
+  commits retained on the base/upstream, and untracked/ignored files inspected
+  or explicitly authorized for removal. Run `git worktree prune --dry-run`
+  before pruning. Windows may keep an empty folder locked: report it and retry
+  later rather than forcing removal.
+- **Safety tests.** Test the helpers against temporary git repositories: cleanup
+  must refuse dirty state, unmerged commits, active processes, and uninspected
+  untracked files, and the boundary check must fail on unowned paths.
+
+## Local Verification When CI Is Restricted
+
+See [CI and release](ci-and-release.md#one-command-verification) for the
+`verify` entry point. Keep hook logic in the project's cross-platform runtime so
+it behaves the same on every OS.
+
+## Local-Auth External State
+
+For SaaS or cloud backends where CI cannot hold credentials, manage state as
+code with four commands:
+
+- `pull`: write desired state as deterministic, stable-sorted files.
+- `plan`: compare with the remote; exit non-zero (for example 2) on drift.
+  Destructive removals are reported as manual, never auto-executed.
+- `apply`: dry-run by default, needs an explicit confirmation flag, and runs
+  writes sequentially when the backend forbids concurrent metadata writes.
+- `migrate`: numbered, idempotent, batched scripts, dry-run by default.
+
+Get tokens from the signed-in developer CLI at run time. Never hard-code
+environment URLs or write tokens to disk or logs. Test diff, apply, and
+migration logic in CI with mocked transports.
+
+An optional pre-push drift check against a live environment must be read-only
+and time-bounded. Fail on drift with a remediation hint; warn and continue when
+offline or unauthenticated.
+
+## Repository Governance Baseline
+
+At repository creation or hardening, check:
+
+- Automatic deletion of merged head branches (`delete_branch_on_merge` on
+  GitHub).
+- A `### Verification evidence` section in the pull request template.
+- `.gitattributes` with LF endings, the secret-scanner config, issue templates,
+  and the PR template kept in step with the repository's checks.
 
 ## Mobile Signing
 

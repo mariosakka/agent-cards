@@ -13,7 +13,7 @@ CI_FILES = (".gitlab-ci.yml", "azure-pipelines.yml", "Jenkinsfile", ".circleci/c
 TEST_FILE = re.compile(r"(?:^test_.*|.*_test\.[^.]+|.*\.test\.[^.]+)$", re.IGNORECASE)
 TEST_COMMAND = re.compile(
     r"\b(pytest|unittest|vitest|jest|cargo\s+test|go\s+test|gradle\s+test|"
-    r"flutter\s+test|npm\s+test|pnpm\s+test|yarn\s+test|dotnet\s+test|"
+    r"flutter\s+test|bun\s+test|npm\s+test|pnpm\s+test|yarn\s+test|dotnet\s+test|"
     r"mvn\s+test|make\s+test|scripts/run_tests\.sh)\b",
     re.IGNORECASE,
 )
@@ -29,7 +29,10 @@ TEST_LAYERS = {
 }
 TEST_PLAN_HEADING = re.compile(r"^#{1,6}\s+.*\b(test|testing)\b.*\b(strategy|layers|coverage|matrix|plan)\b", re.IGNORECASE)
 TEST_DECISION = re.compile(r"\bcovered\b|\bN/A\b|not applicable", re.IGNORECASE)
-GUARD_SCRIPT = re.compile(r"(?:^|/)(?:scripts|tools)/check_[\w-]*(?:sync|updated|lifecycle)[\w-]*\.(?:py|sh)$", re.IGNORECASE)
+GUARD_SCRIPT = re.compile(
+    r"(?:^|/)(?:scripts|tools)/(?:[\w-]+/)*check[_-][\w-]*(?:sync|updated|lifecycle)[\w-]*\.(?:py|sh|ps1|ts|js|mjs)$",
+    re.IGNORECASE,
+)
 SECRET_SCANNER = re.compile(r"gitleaks|trufflehog|detect-secrets|git-secrets|secretlint", re.IGNORECASE)
 LOCALIZATION_PATH = re.compile(
     r"(^|/)(l10n|locales?|translations?|i18n)(/|$)|(^|/)(messages|app)_[a-z]{2,3}(?:[-_][a-z]{2})?\.",
@@ -49,7 +52,21 @@ TEST_INDEX_CHECK = re.compile(
 )
 AGENT_INSTRUCTION_NAMES = {"agents.md", "claude.md"}
 AGENT_INSTRUCTION_CHECK = re.compile(r"check_agent_instructions\.py", re.IGNORECASE)
-VALIDATOR_ENTRY_POINT = re.compile(r"^scripts/validate\.(?:sh|ps1)$", re.IGNORECASE)
+VALIDATOR_ENTRY_POINT = re.compile(
+    r"^scripts/(?:(?:checks|hooks)/)?(?:validate\.(?:sh|ps1)|verify\.(?:py|sh|ps1|ts|js|mjs)|"
+    r"check-docs\.(?:py|ts|js|mjs)|pre-push\.(?:py|ts|js|mjs))$",
+    re.IGNORECASE,
+)
+# A hook or workflow that calls a task-runner entry point instead of the check itself.
+TASK_ENTRY = re.compile(r"\bdocs:check\b|\bverify(?::pr)?\b|\bcheck-docs\b", re.IGNORECASE)
+DOCS_CHECK = re.compile(r"docs:check|check[-_]docs|docs[-_]check|index[-_]freshness", re.IGNORECASE)
+KNOWN_ISSUES_CHECK = re.compile(
+    r"check[-_]known[-_]issues|known[-_]issues[-_]?(?:check|drift|refs)|dangling[-_ ]?ki|KI-\\d|\bKI-NNN\b",
+    re.IGNORECASE,
+)
+SLICE_OWNERSHIP_CHECK = re.compile(r"check[-_]slice[-_]ownership|slice[-_]ownership|worktree[-_ ]guard", re.IGNORECASE)
+WORKTREE_WORKFLOW = re.compile(r"git\s+worktree|worktree[:\s-]+(?:new|sync|verify|clean)", re.IGNORECASE)
+LOOSE_LIMIT = 5  # a handful of flat docs/scripts is fine; beyond it, group into typed folders
 IGNORED_DIRS = {".git", ".venv", "venv", "node_modules", "build", "dist", "__pycache__"}
 
 
@@ -146,10 +163,32 @@ def check_is_wired(trigger_paths, check_pattern, relative):
     if any(check_pattern.search(text) for text in trigger_texts):
         return True
     for name, path in relative.items():
-        if not VALIDATOR_ENTRY_POINT.search(name) or not any(name in text for text in trigger_texts):
+        if not VALIDATOR_ENTRY_POINT.search(name):
+            continue
+        if not (any(name in text for text in trigger_texts)
+                or any(TASK_ENTRY.search(text) for text in trigger_texts)):
             continue
         if check_pattern.search(path.read_text(encoding="utf-8", errors="ignore")):
             return True
+    return False
+
+
+def loose_entries(relative):
+    """Docs (.md) and scripts sitting directly under docs/ or scripts/, minus the index files."""
+    docs = [n for n in relative if n.count("/") == 1 and n.startswith("docs/") and n.lower().endswith(".md")
+            and Path(n).name.lower() not in {"index.md", "readme.md"}]
+    scripts = [n for n in relative if n.count("/") == 1 and n.startswith("scripts/")
+               and Path(n).name.lower() not in {"readme.md", "readme"}]
+    return docs, scripts
+
+
+def worktree_workflow_documented(relative):
+    for name, path in relative.items():
+        if "worktree" in Path(name).name.lower() and name.startswith(("scripts/", "tools/")):
+            return True
+        if name.lower().endswith(".md") and (name.startswith("docs/") or "/" not in name):
+            if WORKTREE_WORKFLOW.search(path.read_text(encoding="utf-8", errors="ignore")):
+                return True
     return False
 
 
@@ -212,6 +251,9 @@ def audit_repo(repo):
                             if name.startswith((".githooks/", ".husky/")))
     guard_files = [path for name, path in relative.items() if GUARD_SCRIPT.search(name)]
     texts = [path.read_text(encoding="utf-8", errors="ignore") for path in all_ci_and_hooks]
+    if any(TASK_ENTRY.search(text) for text in texts):  # CI/hooks delegate to a verify/docs-check runner
+        texts += [path.read_text(encoding="utf-8", errors="ignore")
+                  for name, path in relative.items() if VALIDATOR_ENTRY_POINT.search(name)]
     has_docs_guard = any(re.search(r"docs?[_ -]?sync|check_docs_sync", text, re.IGNORECASE)
                          or any(guard.name in text for guard in guard_files) for text in texts)
     sync_wired = any(
@@ -219,6 +261,19 @@ def audit_repo(repo):
         and any(guard.name in text for text in texts)
         for guard in guard_files
     )
+
+    loose_docs, loose_scripts = loose_entries(relative)
+    has_docs_index = "docs/index.md" in relative or "docs/README.md" in relative
+    docs_check_wired = (check_is_wired(ci_files, DOCS_CHECK, relative)
+                        and check_is_wired(pre_push_hooks, DOCS_CHECK, relative))
+    known_issues = any("known-issues" in name.lower() or "known_issues" in name.lower() for name in relative)
+    ki_check_wired = (check_is_wired(ci_files, KNOWN_ISSUES_CHECK, relative)
+                      or check_is_wired(pre_push_hooks, KNOWN_ISSUES_CHECK, relative)
+                      or any(KNOWN_ISSUES_CHECK.search(path.read_text(encoding="utf-8", errors="ignore"))
+                             for name, path in relative.items() if VALIDATOR_ENTRY_POINT.search(name)))
+    has_worktrees = worktree_workflow_documented(relative)
+    slice_check = any(SLICE_OWNERSHIP_CHECK.search(name) for name in relative) or any(
+        SLICE_OWNERSHIP_CHECK.search(text) for text in texts)
 
     checks = [
         ("README", any(Path(name).name.lower() == "readme.md" for name in relative), True),
@@ -249,8 +304,12 @@ def audit_repo(repo):
         ("release automation", any("release" in name.lower() for name in relative
                                     if name.startswith((".github/workflows/", ".gitlab/"))), False),
         ("tracked scripts are executable", not non_executable_scripts(repo), False),
-        ("known-issues tracking", any("known-issues" in name.lower() or "known_issues" in name.lower()
-                                      for name in relative), False),
+        ("known-issues tracking", known_issues, False),
+        ("known-issues dangling-ID check wired (heuristic)", ki_check_wired, known_issues),
+        (f"no more than {LOOSE_LIMIT} loose docs directly under docs/", len(loose_docs) <= LOOSE_LIMIT, True),
+        (f"no more than {LOOSE_LIMIT} loose scripts directly under scripts/", len(loose_scripts) <= LOOSE_LIMIT, True),
+        ("docs/index-freshness gate in CI and pre-push (heuristic)", docs_check_wired, has_docs_index),
+        ("slice-ownership guard for documented worktree workflow (heuristic)", slice_check, has_worktrees),
     ]
     checks.extend((f"test strategy: {layer}", status == "PASS", True)
                   for layer, status in test_strategy_status(repo, relative).items())
