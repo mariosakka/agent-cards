@@ -6,15 +6,12 @@ Parses a constrained "report-style" Markdown subset (frontmatter, headings,
 paragraphs, bullet/numbered lists, fenced code blocks, pipe tables, hr) and
 renders it into a fixed, brand-styled PDF: title page, running header/footer,
 auto-generated Table of Contents (back-filled onto page 1 after content
-renders), and the same section-renderer visual language as the reference
-ColeteOnline user-guide generator
-(magento_dev/.../DeliveryMagento/bin/dev/build-user-guide.py) — just driven
-by parsing a real .md file instead of a hand-authored Python SECTIONS list.
+renders), and a fixed section-renderer visual language, driven by parsing a real .md file.
 
 Usage:
     python3 build_report_pdf.py report.md
     python3 build_report_pdf.py report.md -o out.pdf --logo logo.png
-    python3 build_report_pdf.py report.md --vendor "ColeteOnline SRL" \
+    python3 build_report_pdf.py report.md --vendor "Example Corp" \
         --title "Custom Title" --accent "30,80,180"
     python3 build_report_pdf.py report.md --dark  # dark theme
 

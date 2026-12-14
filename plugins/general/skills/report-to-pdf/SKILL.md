@@ -1,6 +1,6 @@
 ---
 name: report-to-pdf
-description: Render a Markdown report (headings, paragraphs, bullet/numbered lists, fenced code blocks with real Pygments syntax highlighting, pipe tables, bold/italic/inline-code, optional YAML-ish frontmatter) into a polished, deterministically-styled PDF — title page with brand accent bar and optional logo, running header/footer, an auto-generated back-filled and indented Table of Contents with real clickable jump-to-page links, a three-tier heading hierarchy (major/subheading/tertiary), zebra-striped bordered tables, and an optional dark theme. Use when the user wants to turn a markdown review/report/writeup into a client- or mentor-ready PDF, asks to "export this markdown as a PDF", "make this report look professional", "convert my .md to PDF", "make it dark mode/dark theme", or wants the *same* fixed layout every time (no LLM-improvised formatting) for repeatable, brand-consistent document output. Same visual language as the ColeteOnline Magento user-guide PDF generator, just driven by parsing a real .md file instead of a hand-authored Python content list.
+description: Render a Markdown report (headings, paragraphs, bullet/numbered lists, fenced code blocks with real Pygments syntax highlighting, pipe tables, bold/italic/inline-code, optional YAML-ish frontmatter) into a polished, deterministically-styled PDF — title page with brand accent bar and optional logo, running header/footer, an auto-generated back-filled and indented Table of Contents with real clickable jump-to-page links, a three-tier heading hierarchy (major/subheading/tertiary), zebra-striped bordered tables, and an optional dark theme. Use when the user wants to turn a markdown review/report/writeup into a client- or mentor-ready PDF, asks to "export this markdown as a PDF", "make this report look professional", "convert my .md to PDF", "make it dark mode/dark theme", or wants the *same* fixed layout every time (no LLM-improvised formatting) for repeatable, brand-consistent document output.
 allowed-tools: Bash(python3:*) Read
 ---
 
@@ -9,8 +9,7 @@ allowed-tools: Bash(python3:*) Read
 Deterministic, script-driven Markdown-to-PDF renderer. It parses a
 constrained "report" Markdown subset with a small hand-rolled block
 parser (no external Markdown library) and lays it out through fpdf2
-with the same visual conventions as the ColeteOnline Magento module's
-`build-user-guide.py` generator — title page, header/footer, TOC,
+with a fixed set of visual conventions — title page, header/footer, TOC,
 accent-bar section headings, shaded code blocks, bordered/zebra-striped
 tables. The layout logic never changes between runs on the same input:
 same report in, same-looking PDF out, every time — no LLM in the
@@ -54,7 +53,7 @@ Options:
   frontmatter `header: false`).
 - `--accent "R,G,B"` — override the accent color used for the title
   page's top bar and section-heading accent bars (default
-  `220,50,50`, ColeteOnline red).
+  `220,50,50`, red).
 - `--dark` — render with the dark color theme instead of the default
   light one (also settable via frontmatter `theme: dark`; `--dark`
   wins if both are present). See "Dark theme" below.
@@ -73,7 +72,7 @@ Optional frontmatter block at the very top of the file:
 title: My Report Title
 subtitle: A one-line subtitle
 version: 1.0
-vendor: ColeteOnline SRL
+vendor: Example Corp
 accent: 220,50,50
 ---
 ```
@@ -95,7 +94,7 @@ All keys are optional and fall back sensibly:
 - `justify` — `true` justifies body text, headings and table cells; the
   default is left-aligned (justified text stretches word gaps on short
   wrapped lines, e.g. a two-line heading).
-- `accent` — falls back to the ColeteOnline brand red `220,50,50`.
+- `accent` — falls back to the default red `220,50,50`.
 
 Body Markdown, and how each element renders:
 
