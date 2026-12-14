@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.14.0](https://github.com/mariosakka/my-agent-skills/compare/general-v0.13.0...general-v0.14.0) (2026-12-14)
+
+
+### Features
+
+* **repo-foundations:** typed docs/scripts layout, docs-and-indexes check, parallel-agent worktree safety, one-command verify ([#40](https://github.com/mariosakka/my-agent-skills/issues/40)) ([22177da](https://github.com/mariosakka/my-agent-skills/commit/22177da458806a660a66350b72be004ca3516196))
+* **report-to-pdf:** table section bars, merged first column, repeated header, content-width columns, cleaner page breaks ([#37](https://github.com/mariosakka/my-agent-skills/issues/37)) ([6ce0eff](https://github.com/mariosakka/my-agent-skills/commit/6ce0eff1d8742ff0b124c550b19a7f13b25c9015))
+
 ## [0.13.0](https://github.com/mariosakka/my-agent-skills/compare/general-v0.12.0...general-v0.13.0) (2026-11-17)
 
 
