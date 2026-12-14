@@ -139,7 +139,7 @@ when behavior changes, and remove or rewrite tests when their feature is removed
 | --- | --- |
 | Drift/contract | Covered by `tests/test_manifests.py` and `scripts/validate.sh`. |
 | Unit | Covered by `tests/` and `plugins/general/skills/repo-foundations/tests/`. |
-| Integration | Covered by `plugins/general/skills/repo-foundations/tests/test_check_release.py` and subprocess-based tool tests. |
+| Integration | Covered by `plugins/general/skills/repo-foundations/tests/test_check_release.py`, `test_worktree.py`, `test_release_prepare.py` (temporary git repositories) and subprocess-based tool tests. |
 | UI/component/accessibility | N/A: this repository provides agent skills and has no interactive product UI. |
 | End-to-end/smoke | Covered by `.github/workflows/validate.yml` plugin-install smoke test. |
 | Performance/load | N/A: there is no long-running product runtime to profile. |

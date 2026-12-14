@@ -32,6 +32,8 @@ first; preserve existing work and avoid speculative infrastructure.
    explicit outcomes, dependencies, acceptance checks, and parallelizable
    tasks. Follow [roadmap guidance](references/roadmaps.md). Parallel agents get
    disjoint `Owns` slices, a shared-files protocol, and a boundary check.
+   Bundled helpers in `scripts/`: `check_slice_ownership.py`, `worktree.py`,
+   `docs_check.py`, `verify.py`, `release_prepare.py`.
 
 ## Workflow
 

@@ -93,7 +93,10 @@ repositories. Include the invariants that apply:
 7. **Large doc trees (optional):** a link rewriter run on doc moves, and an
    overlap check that flags near-duplicate documents.
 
-Add each invariant only when its index exists. The audit reports loose files,
+`python <skill-dir>/scripts/docs_check.py <repo>` implements invariants 1-4 and
+6; copy it into the project (for example `scripts/checks/`) and add the
+project-specific inventories (5) and optional tooling (7) beside it. Add each
+invariant only when its index exists. The audit reports loose files,
 the gate's CI/pre-push wiring, and known-issues check wiring as heuristics; it
 does not run the gate.
 

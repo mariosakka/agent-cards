@@ -131,6 +131,12 @@ agent's claim against its diff.
   or explicitly authorized for removal. Run `git worktree prune --dry-run`
   before pruning. Windows may keep an empty folder locked: report it and retry
   later rather than forcing removal.
+- **Bundled helpers.** `scripts/check_slice_ownership.py` (boundary check and
+  `--wave` overlap check) and `scripts/worktree.py` (`new|sync|verify|clean`,
+  `clean` needs `--inspected` before removing untracked/ignored files) implement
+  these rules; copy or invoke them from the project's task runner. Process
+  detection uses `/proc` on Linux and a rename probe on Windows; it cannot see
+  open handles on macOS, so check there manually.
 - **Safety tests.** Test the helpers against temporary git repositories: cleanup
   must refuse dirty state, unmerged commits, active processes, and uninspected
   untracked files, and the boundary check must fail on unowned paths.
