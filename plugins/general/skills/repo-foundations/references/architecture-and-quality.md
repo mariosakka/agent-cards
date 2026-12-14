@@ -129,3 +129,10 @@ intentional exceptions need a documented `Tests-Not-Required: <reason>`.
 Coverage measures a selection, not correctness; report its denominator and
 exclusions instead of gaming a percentage. Record intentionally untested risks
 and ownership.
+
+## Repository Layout
+
+Keep `docs/` and `scripts/` organized in typed subfolders rather than flat
+dumping grounds, and enforce it with the docs-and-indexes check. See
+[indexes and inventories](indexes-and-inventories.md#typed-layout-for-docs-and-scripts).
+

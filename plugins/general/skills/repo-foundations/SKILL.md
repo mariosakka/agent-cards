@@ -30,7 +30,8 @@ first; preserve existing work and avoid speculative infrastructure.
    reference for delivery rules.
 4. **Roadmaps.** For multi-step work, create and maintain a staged roadmap with
    explicit outcomes, dependencies, acceptance checks, and parallelizable
-   tasks. Follow [roadmap guidance](references/roadmaps.md).
+   tasks. Follow [roadmap guidance](references/roadmaps.md). Parallel agents get
+   disjoint `Owns` slices, a shared-files protocol, and a boundary check.
 
 ## Workflow
 
@@ -73,8 +74,8 @@ them from the index (`git rm -r --cached`) only with authorization.
 Use `python <skill-dir>/scripts/repo_check.py <repo>` for a read-only status,
 worktree, and staged-filename inventory; it does not inspect content or certify
 publication safety. Remove only task-created temporary files. Before removing a
-delegated worktree, verify it is inactive and clean, its commits are retained,
-and ignored/untracked data is inspected and preserved or explicitly authorized
-for removal. Use `git worktree prune --dry-run` before pruning metadata. Delete
+delegated worktree, follow the lifecycle rules in
+[operations and hygiene](references/operations-and-hygiene.md): inactive, clean,
+commits retained, ignored/untracked data inspected or explicitly authorized. Use `git worktree prune --dry-run` before pruning metadata. Delete
 branches only with authorization and after verifying commit retention. Never
 remove unrelated user changes, caches, branches, or worktrees.
