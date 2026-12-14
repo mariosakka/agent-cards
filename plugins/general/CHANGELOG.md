@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/mariosakka/my-agent-skills/compare/general-v0.15.0...general-v0.16.0) (2026-12-14)
+
+
+### Features
+
+* **general:** add pixel-art marketplace logo ([#44](https://github.com/mariosakka/my-agent-skills/issues/44)) ([e0ba7f6](https://github.com/mariosakka/my-agent-skills/commit/e0ba7f600e82f80c2bdef5862d86a2221935d267))
+
 ## [0.15.0](https://github.com/mariosakka/my-agent-skills/compare/general-v0.14.0...general-v0.15.0) (2026-12-14)
 
 
