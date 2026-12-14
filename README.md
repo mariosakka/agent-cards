@@ -158,6 +158,22 @@ The Gitleaks action receives the read-only workflow token needed for PR scans; c
 
 Run `python plugins/general/skills/repo-foundations/scripts/check_agent_instructions.py .` to check every `AGENTS.md` and `CLAUDE.md` for the 300-line ceiling and broken inline local Markdown links. It uses only the Python standard library and is also called by both validators and the installed pre-push hook.
 
+### repo-foundations helper scripts
+
+Standard-library Python tools in `plugins/general/skills/repo-foundations/scripts/`, each with tests in the skill's `tests/` folder:
+
+| Script | Purpose |
+| --- | --- |
+| `foundations_audit.py <repo>` | Heuristic gap check: CI, hooks, secret scanning, test strategy, loose docs/scripts, docs-check and known-issues wiring, slice-ownership guard. |
+| `check_agent_instructions.py <repo>` | Line ceiling and inline-link check for `AGENTS.md` / `CLAUDE.md`. |
+| `repo_check.py <repo>` | Read-only status, worktree, and staged-filename inventory. |
+| `check_release.py <repo> <tag> <commit>` | Local tag/commit/clean-tree provenance check. |
+| `docs_check.py <repo>` | Docs-and-indexes check: folder hygiene, category and master indexes, links, tools index, known-issue IDs. |
+| `check_slice_ownership.py --base REF --owns PATH...` | Fails when a slice's diff leaves its owned paths; `--wave FILE` finds overlapping ownership. |
+| `worktree.py new\|sync\|verify\|clean NAME` | Parallel-agent worktree lifecycle; `clean` refuses unsafe removal. |
+| `verify.py --config verify.json` | One-command verification with skip reporting, a Markdown table, and `--pr` evidence. |
+| `release_prepare.py [patch\|minor\|major] [--dry-run]` | Local release prep from conventional commits; `--check` verifies version parity. |
+
 Run the same repository checks natively on Windows with `powershell -NoProfile -File scripts/validate.ps1`; CI continues to use the Bash version.
 
 Install the local pre-push documentation and source/test checks with `bash scripts/install_hooks.sh`.
