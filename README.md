@@ -139,7 +139,7 @@ when behavior changes, and remove or rewrite tests when their feature is removed
 | --- | --- |
 | Drift/contract | Covered by `tests/test_manifests.py` and `scripts/validate.sh`. |
 | Unit | Covered by `tests/` and `plugins/general/skills/repo-foundations/tests/`. |
-| Integration | Covered by `plugins/general/skills/repo-foundations/tests/test_check_release.py` and subprocess-based tool tests. |
+| Integration | Covered by `plugins/general/skills/repo-foundations/tests/test_check_release.py`, `test_worktree.py`, `test_release_prepare.py` (temporary git repositories) and subprocess-based tool tests. |
 | UI/component/accessibility | N/A: this repository provides agent skills and has no interactive product UI. |
 | End-to-end/smoke | Covered by `.github/workflows/validate.yml` plugin-install smoke test. |
 | Performance/load | N/A: there is no long-running product runtime to profile. |
@@ -157,6 +157,22 @@ Dependabot checks the repository's Python development dependencies and GitHub Ac
 The Gitleaks action receives the read-only workflow token needed for PR scans; comments remain disabled. Its scan is part of the `validate` check used by the Dependabot merge gate.
 
 Run `python plugins/general/skills/repo-foundations/scripts/check_agent_instructions.py .` to check every `AGENTS.md` and `CLAUDE.md` for the 300-line ceiling and broken inline local Markdown links. It uses only the Python standard library and is also called by both validators and the installed pre-push hook.
+
+### repo-foundations helper scripts
+
+Standard-library Python tools in `plugins/general/skills/repo-foundations/scripts/`, each with tests in the skill's `tests/` folder:
+
+| Script | Purpose |
+| --- | --- |
+| `foundations_audit.py <repo>` | Heuristic gap check: CI, hooks, secret scanning, test strategy, loose docs/scripts, docs-check and known-issues wiring, slice-ownership guard. |
+| `check_agent_instructions.py <repo>` | Line ceiling and inline-link check for `AGENTS.md` / `CLAUDE.md`. |
+| `repo_check.py <repo>` | Read-only status, worktree, and staged-filename inventory. |
+| `check_release.py <repo> <tag> <commit>` | Local tag/commit/clean-tree provenance check. |
+| `docs_check.py <repo>` | Docs-and-indexes check: folder hygiene, category and master indexes, links, tools index, known-issue IDs. |
+| `check_slice_ownership.py --base REF --owns PATH...` | Fails when a slice's diff leaves its owned paths; `--wave FILE` finds overlapping ownership. |
+| `worktree.py new\|sync\|verify\|clean NAME` | Parallel-agent worktree lifecycle; `clean` refuses unsafe removal. |
+| `verify.py --config verify.json` | One-command verification with skip reporting, a Markdown table, and `--pr` evidence. |
+| `release_prepare.py [patch\|minor\|major] [--dry-run]` | Local release prep from conventional commits; `--check` verifies version parity. |
 
 Run the same repository checks natively on Windows with `powershell -NoProfile -File scripts/validate.ps1`; CI continues to use the Bash version.
 

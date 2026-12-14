@@ -76,6 +76,9 @@ organization policy or credentials are local-only.
 - An optional PR mode replaces, never duplicates, the `### Verification
   evidence` section of the current branch's PR description (for example via
   `gh`).
+- `python <skill-dir>/scripts/verify.py --config verify.json [--keep-going]
+  [--no-e2e] [--pr]` implements this from a JSON list of checks; copy it into
+  the project and keep the report path git-ignored.
 - Keep `.githooks/*` as thin shims that delegate to the project's cross-platform
   runtime, not bash-only logic that fails where `bash` is not on `PATH`. Test the
   hook runner's planning and execution.
@@ -86,7 +89,10 @@ Where release bots cannot run, provide `release:prepare [patch|minor|major]
 [--dry-run]`: read conventional commits since the last release, group them into
 New/Improved/Fixed, infer the semver bump, update version manifests and
 localized release notes, regenerate `CHANGELOG.md`, check version parity, and
-refuse a version that already exists. See also the governance baseline in
+refuse a version that already exists.
+`python <skill-dir>/scripts/release_prepare.py [patch|minor|major] [--dry-run]`
+(`--check` verifies version parity) covers `VERSION` and `package.json`
+manifests; localized notes and other manifests are project extensions. See also the governance baseline in
 [operations and hygiene](operations-and-hygiene.md#repository-governance-baseline).
 
 ## API Contracts And Publication
