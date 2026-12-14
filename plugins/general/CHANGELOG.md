@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.0](https://github.com/mariosakka/my-agent-skills/compare/general-v0.14.0...general-v0.15.0) (2026-12-14)
+
+
+### Features
+
+* **repo-foundations:** add slice-ownership, worktree, verify, docs-check and release-prepare scripts ([#41](https://github.com/mariosakka/my-agent-skills/issues/41)) ([0c7c296](https://github.com/mariosakka/my-agent-skills/commit/0c7c2961a63be590f120872c840aca70d3ae4ac4))
+
 ## [0.14.0](https://github.com/mariosakka/my-agent-skills/compare/general-v0.13.0...general-v0.14.0) (2026-12-14)
 
 
