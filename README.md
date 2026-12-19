@@ -207,3 +207,7 @@ workflow's `GITHUB_TOKEN`. The Release Please workflow dispatches the current
 full validation, verifies the bot author and exact current PR head SHA, then
 squash-merges that commit. A stale result or another branch cannot merge a newer
 PR head.
+
+## License
+
+[MIT](LICENSE). The bundled `humanizer` skill keeps its own MIT license and copyright in `plugins/general/skills/humanizer/LICENSE`.
