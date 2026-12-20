@@ -63,6 +63,8 @@ Every install command, import and framework snippet in README/docs is run in a r
 
 Besides the package: `LICENSE`, `README` (written as a project, not a research report: pitch, install, quickstart, status), `CONTRIBUTING.md` (setup, `npm run verify`, commit convention), `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CHANGELOG.md`, issue and PR templates, `AGENTS.md` + `CLAUDE.md`, topics/description on the GitHub repo, `docs/releasing.md`. Changes from outside contributors run the same CI with no secrets. Branch auto-delete, PR/issue templates and `.gitattributes` come from the `repo-foundations` governance baseline; do not duplicate them here.
 
+**Issue labels.** Use the `repo-foundations` taxonomy (Issue Labels) and add the npm-specific parts: one `area:` label per subpath export or wrapper (`area:core`, `area:react`, `area:vue`, `area:cli`); `breaking-change` for anything that needs a major bump; `needs-repro` for bug reports until they include a minimal reproduction; `upstream` for problems in a host framework or dependency. Keep Dependabot's `dependencies` and release-please's `autorelease: *` labels as they are. Route security reports to `SECURITY.md` (private advisory), never to a public label.
+
 ## Framework-wrapper modules
 
 One core + thin wrappers as **subpath exports** (`./react`, `./vue`), each with own `types`. Framework is an **optional peer**; the core must import without it installed (test that). Add **parity tests**: wrapper output equals core output for the same input. Wrappers add no logic of their own.

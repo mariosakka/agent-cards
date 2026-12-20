@@ -375,3 +375,12 @@ def test_repo_foundations_requires_api_contract_generation_and_publication_rules
     assert "publish versioned, immutable schemas" in pipelines
     assert "publishing api documentation/contracts is distinct from" in pipelines
     assert "record the source commit, artifact version/checksum" in pipelines
+
+
+def test_foundations_skills_define_issue_label_guidance():
+    repo = next(skill for skill in SKILLS if skill.name == "repo-foundations")
+    npm = next(skill for skill in SKILLS if skill.name == "npm-module-foundations")
+    ops = " ".join((repo / "references" / "operations-and-hygiene.md").read_text(encoding="utf-8").split())
+    for needle in ("## Issue Labels", ".github/labels.yml", "needs-triage", "one label per axis"):
+        assert needle.lower() in ops.lower(), needle
+    assert "Issue labels." in (npm / "SKILL.md").read_text(encoding="utf-8")
