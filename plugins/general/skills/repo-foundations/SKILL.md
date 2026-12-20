@@ -42,6 +42,13 @@ then the specialization; the specialization never repeats the rules above.
 
 - **Open-source NPM packages** (libraries, CLIs, framework wrappers):
   `npm-module-foundations`.
+- **Public, contribution-ready projects** (any ecosystem): name and license
+  checks, README, examples, generated screenshots, contribution files:
+  `open-source-project-foundations`.
+- **Automated releases** (release PRs, publish workflows, bootstrap, failed
+  runs): `release-automation`.
+- **Dependency-bot pull requests** (majors, raised runtime minimums, stale
+  branches): `dependency-update-triage`.
 
 ## Workflow
 

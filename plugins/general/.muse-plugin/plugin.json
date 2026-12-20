@@ -35,6 +35,18 @@
         "path": "skills/repo-foundations/SKILL.md"
       },
       {
+        "id": "open-source-project-foundations",
+        "path": "skills/open-source-project-foundations/SKILL.md"
+      },
+      {
+        "id": "release-automation",
+        "path": "skills/release-automation/SKILL.md"
+      },
+      {
+        "id": "dependency-update-triage",
+        "path": "skills/dependency-update-triage/SKILL.md"
+      },
+      {
         "id": "npm-module-foundations",
         "path": "skills/npm-module-foundations/SKILL.md"
       },
