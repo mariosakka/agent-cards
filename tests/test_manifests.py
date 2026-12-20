@@ -36,7 +36,8 @@ def test_marketplace_lists_every_plugin_with_existing_source(market):
         assert ".." not in src.split("/"), f"{entry['name']}: source must not contain .."
         assert (REPO / src).is_dir(), f"{entry['name']}: {src} does not exist"
         listed[entry["name"]] = src
-    assert set(listed) == {p.name for p in PLUGIN_DIRS}
+    assert listed == {p.name: f"./plugins/{p.name}" for p in PLUGIN_DIRS}
+    assert set(listed) == {"repo-engineering", "study-and-docs"}
 
 
 def test_claude_marketplace_has_name_and_owner():
@@ -75,13 +76,13 @@ def test_docs_sync_guard_requires_docs_for_implementation_and_test_changes():
 
     status, _ = check_paths(["scripts/run_tests.sh"])
     assert status == 1
-    status, _ = check_paths(["plugins/general/skills/example/tests/test_example.py"])
+    status, _ = check_paths(["plugins/repo-engineering/skills/example/tests/test_example.py"])
     assert status == 1
     for path in ("lib/anime_detail_test.dart", "src/search.test.ts", "src/search.spec.ts"):
         assert check_paths([path])[0] == 1
     status, _ = check_paths(["scripts/run_tests.sh", "README.md"])
     assert status == 0
-    status, _ = check_paths(["plugins/general/skills/example/tests/test_example.py", "README.md"])
+    status, _ = check_paths(["plugins/repo-engineering/skills/example/tests/test_example.py", "README.md"])
     assert status == 0
 
 
@@ -106,7 +107,7 @@ def test_source_test_guard_tracks_additions_edits_and_removals():
     assert check_test_sync(["src/feature.py", "tests/test_feature.py"])[0] == 0
     assert check_test_sync(["lib/screen.dart"])[0] == 1
     assert check_test_sync(["lib/screen.dart", "test/screen_test.dart"])[0] == 0
-    assert check_test_sync(["plugins/general/.claude-plugin/plugin.json"])[0] == 0
+    assert check_test_sync(["plugins/repo-engineering/.claude-plugin/plugin.json"])[0] == 0
     assert check_test_sync(["src/old_feature.py"], ["src/old_feature.py"])[0] == 1
     assert check_test_sync(
         ["src/old_feature.py", "tests/test_old_feature.py"],

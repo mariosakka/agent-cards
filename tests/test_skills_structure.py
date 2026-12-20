@@ -276,7 +276,7 @@ def test_current_repo_runs_pinned_gitleaks_in_ci_and_pre_push():
 
 def test_current_repo_checks_agent_instruction_length_and_links_in_ci_and_pre_push():
     root = Path(__file__).resolve().parents[1]
-    script_path = "plugins/general/skills/repo-foundations/scripts/check_agent_instructions.py"
+    script_path = "plugins/repo-engineering/skills/repo-foundations/scripts/check_agent_instructions.py"
     checker = root / script_path
     bash_validation = (root / "scripts" / "validate.sh").read_text(encoding="utf-8")
     powershell_validation = (root / "scripts" / "validate.ps1").read_text(encoding="utf-8")
@@ -330,7 +330,9 @@ def test_release_please_auto_merge_requires_successful_validation_of_exact_head(
     assert "auto-merge-release-please:" in validate
     assert "needs: validate" in validate
     assert "github.event_name == 'workflow_dispatch'" in validate
-    assert "inputs.target_ref == 'release-please--branches--master--components--general'" in validate
+    for component in ("repo-engineering", "study-and-docs"):
+        assert f"release-please--branches--master--components--{component}" in validate
+    assert "components--general" not in validate
     assert "validated_sha: ${{ steps.validated-revision.outputs.sha }}" in validate
     assert "needs.validate.outputs.validated_sha" in validate
     assert "app/github-actions" in validate
@@ -410,11 +412,32 @@ def test_every_specialization_runs_repo_foundations_first_and_is_registered():
     names = set(re.findall(r"`([a-z0-9-]+)`", section)) - {"repo-foundations"}
     assert names, "no specializations listed"
     readme = (Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8")
-    muse = (Path(__file__).resolve().parents[1] / "plugins" / "general" / ".muse-plugin" / "plugin.json").read_text(encoding="utf-8")
     for name in sorted(names):
         skill = next((s for s in SKILLS if s.name == name), None)
         assert skill, f"{name} is listed as a specialization but has no skill folder"
+        assert skill.parents[1].name == "repo-engineering", f"{name} must live in the same plugin as repo-foundations"
+        muse = (skill.parents[1] / ".muse-plugin" / "plugin.json").read_text(encoding="utf-8")
         intro = (skill / "SKILL.md").read_text(encoding="utf-8").split("\n## ")[0]
         assert "Step 0" in intro and "Skill tool" in intro and "repo-foundations" in intro, name
         assert "foundations_gate.py" in intro or "check_npm_package.py" in intro, name
         assert f"skills/{name}" in readme and f'"skills/{name}/SKILL.md"' in muse, f"{name} not registered"
+
+
+def test_no_reference_to_the_former_general_plugin_remains():
+    root = Path(__file__).resolve().parents[1]
+    tracked = subprocess.run(["git", "-C", str(root), "ls-files"], capture_output=True, text=True, encoding="utf-8").stdout.split()
+    if not tracked:
+        pytest.skip("not a git checkout")
+    def in_scope(name):
+        if name.endswith("CHANGELOG.md") or not name.endswith((".json", ".yml", ".yaml", ".md", ".sh", ".ps1")):
+            return False
+        return (name == "README.md" or name.startswith((".github/", ".githooks/", "scripts/"))
+                or name.endswith(("marketplace.json", "plugin.json", "release-please-config.json", ".release-please-manifest.json"))
+                or (name.startswith("plugins/") and "/skills/" in name))
+    needles = ("plugins/general", "general@", "general:", "components--general", '"general"')
+    def text_of(name):
+        lines = (root / name).read_text(encoding="utf-8", errors="ignore").splitlines()
+        return "\n".join(l for l in lines if "Migrating from" not in l)  # the README migration note names it on purpose
+    hits = [f"{name}: {needle}" for name in tracked if in_scope(name) and (root / name).is_file()
+            for needle in needles if needle in text_of(name)]
+    assert not hits, hits

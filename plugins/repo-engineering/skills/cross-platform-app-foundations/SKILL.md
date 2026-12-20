@@ -5,7 +5,7 @@ description: Use when creating, reviewing, or extending an application that must
 
 # Cross-Platform App Foundations
 
-Specialization of `repo-foundations`. **Step 0, before anything else: call the Skill tool with `repo-foundations` (`general:repo-foundations` when installed as a plugin) and follow it.** Then run `python <skills-dir>/repo-foundations/scripts/foundations_gate.py <repo>` and do not continue until it passes. This skill adds only what several target platforms require; it names no framework, so apply each rule with the project's own toolchain.
+Specialization of `repo-foundations`. **Step 0, before anything else: call the Skill tool with `repo-foundations` (`repo-engineering:repo-foundations` when installed as a plugin) and follow it.** Then run `python <skills-dir>/repo-foundations/scripts/foundations_gate.py <repo>` and do not continue until it passes. This skill adds only what several target platforms require; it names no framework, so apply each rule with the project's own toolchain.
 
 > Initial version. Extend it with project-specific lessons as they are confirmed.
 

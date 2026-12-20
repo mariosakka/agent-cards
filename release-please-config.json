@@ -1,16 +1,53 @@
 {
   "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "separate-pull-requests": true,
   "packages": {
-    "plugins/general": {
+    "plugins/repo-engineering": {
       "release-type": "simple",
-      "package-name": "general",
-      "component": "general",
+      "package-name": "repo-engineering",
+      "component": "repo-engineering",
       "version-file": "VERSION",
       "include-component-in-tag": true,
       "extra-files": [
-        { "type": "json", "path": ".claude-plugin/plugin.json", "jsonpath": "$.version" },
-        { "type": "json", "path": ".codex-plugin/plugin.json", "jsonpath": "$.version" },
-        { "type": "json", "path": ".muse-plugin/plugin.json", "jsonpath": "$.version" }
+        {
+          "type": "json",
+          "path": ".claude-plugin/plugin.json",
+          "jsonpath": "$.version"
+        },
+        {
+          "type": "json",
+          "path": ".codex-plugin/plugin.json",
+          "jsonpath": "$.version"
+        },
+        {
+          "type": "json",
+          "path": ".muse-plugin/plugin.json",
+          "jsonpath": "$.version"
+        }
+      ]
+    },
+    "plugins/study-and-docs": {
+      "release-type": "simple",
+      "package-name": "study-and-docs",
+      "component": "study-and-docs",
+      "version-file": "VERSION",
+      "include-component-in-tag": true,
+      "extra-files": [
+        {
+          "type": "json",
+          "path": ".claude-plugin/plugin.json",
+          "jsonpath": "$.version"
+        },
+        {
+          "type": "json",
+          "path": ".codex-plugin/plugin.json",
+          "jsonpath": "$.version"
+        },
+        {
+          "type": "json",
+          "path": ".muse-plugin/plugin.json",
+          "jsonpath": "$.version"
+        }
       ]
     }
   }

@@ -1,14 +1,26 @@
 {
   "name": "agent-cards",
   "interface": {
-    "displayName": "Mario Agent Skills"
+    "displayName": "AgentCards"
   },
   "plugins": [
     {
-      "name": "general",
+      "name": "repo-engineering",
       "source": {
         "source": "local",
-        "path": "./plugins/general"
+        "path": "./plugins/repo-engineering"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "study-and-docs",
+      "source": {
+        "source": "local",
+        "path": "./plugins/study-and-docs"
       },
       "policy": {
         "installation": "AVAILABLE",

@@ -171,7 +171,7 @@ foreach ($ShellFile in $ShellFiles) {
     }
 }
 
-$InstructionCheck = Join-Path $RepoRoot "plugins/general/skills/repo-foundations/scripts/check_agent_instructions.py"
+$InstructionCheck = Join-Path $RepoRoot "plugins/repo-engineering/skills/repo-foundations/scripts/check_agent_instructions.py"
 if (Test-Path -LiteralPath $InstructionCheck -PathType Leaf) {
     & python $InstructionCheck $RepoRoot
     if ($LASTEXITCODE -ne 0) { Add-Failure "agent instruction file checks" }

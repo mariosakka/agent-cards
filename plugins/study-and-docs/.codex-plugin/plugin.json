@@ -1,0 +1,19 @@
+{
+  "name": "study-and-docs",
+  "version": "0.21.0",
+  "description": "Study and documentation skills: humanizing text, Markdown-to-PDF reports, teaching explanations, syntax explanations, course lab workflow, exam quiz websites",
+  "license": "MIT",
+  "author": {
+    "name": "mariosakka"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Study & Docs",
+    "shortDescription": "Study and documentation skills: humanizing text, Markdown-to-PDF reports, teaching explanations, syntax explanations, course lab workflow, exam quiz websites",
+    "developerName": "mariosakka",
+    "category": "Productivity",
+    "logo": "./assets/logo.png",
+    "composerIcon": "./assets/logo.png",
+    "brandColor": "#2EC4B6"
+  }
+}

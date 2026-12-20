@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "name": "repo-engineering",
+  "displayName": "Repo Engineering",
+  "version": "0.21.0",
+  "description": "Repository engineering skills: repository foundations and specializations (npm modules, open-source projects, release automation, dependency-update triage, cross-platform apps) and GitHub pull request inspection",
+  "compat": {
+    "source": "native",
+    "manifestDir": ".muse-plugin"
+  },
+  "capabilities": {
+    "skills": [
+      {
+        "id": "repo-foundations",
+        "path": "skills/repo-foundations/SKILL.md"
+      },
+      {
+        "id": "npm-module-foundations",
+        "path": "skills/npm-module-foundations/SKILL.md"
+      },
+      {
+        "id": "open-source-project-foundations",
+        "path": "skills/open-source-project-foundations/SKILL.md"
+      },
+      {
+        "id": "release-automation",
+        "path": "skills/release-automation/SKILL.md"
+      },
+      {
+        "id": "dependency-update-triage",
+        "path": "skills/dependency-update-triage/SKILL.md"
+      },
+      {
+        "id": "cross-platform-app-foundations",
+        "path": "skills/cross-platform-app-foundations/SKILL.md"
+      },
+      {
+        "id": "pr-inspect-and-act",
+        "path": "skills/pr-inspect-and-act/SKILL.md"
+      }
+    ]
+  }
+}
