@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.22.1](https://github.com/mariosakka/agent-cards/compare/repo-engineering-v0.22.0...repo-engineering-v0.22.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* **repo-engineering:** run check_governance in local validate scripts and pre-push ([#66](https://github.com/mariosakka/agent-cards/issues/66)) ([7f4c507](https://github.com/mariosakka/agent-cards/commit/7f4c507ee3cc0a5f8037fa3bb746067e472a07cd))
+
 ## [0.22.0](https://github.com/mariosakka/agent-cards/compare/repo-engineering-v0.21.0...repo-engineering-v0.22.0) (2026-12-20)
 
 
