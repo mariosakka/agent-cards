@@ -375,3 +375,29 @@ def test_repo_foundations_requires_api_contract_generation_and_publication_rules
     assert "publish versioned, immutable schemas" in pipelines
     assert "publishing api documentation/contracts is distinct from" in pipelines
     assert "record the source commit, artifact version/checksum" in pipelines
+
+
+def test_foundations_skills_define_issue_label_guidance():
+    repo = next(skill for skill in SKILLS if skill.name == "repo-foundations")
+    npm = next(skill for skill in SKILLS if skill.name == "npm-module-foundations")
+    ops = " ".join((repo / "references" / "operations-and-hygiene.md").read_text(encoding="utf-8").split())
+    for needle in ("## Issue Labels", ".github/labels.yml", "needs-triage", "one label per axis"):
+        assert needle.lower() in ops.lower(), needle
+    assert "Issue labels." in (npm / "SKILL.md").read_text(encoding="utf-8")
+
+
+def test_npm_skill_forces_repo_foundations_first_and_ships_an_enforcing_checker():
+    npm = next(skill for skill in SKILLS if skill.name == "npm-module-foundations")
+    text = (npm / "SKILL.md").read_text(encoding="utf-8")
+    intro = text.split("## package.json")[0]
+    assert "Step 0" in intro and "Skill tool" in intro and "repo-foundations" in intro
+    assert "check_npm_package.py" in intro
+    script = (npm / "scripts" / "check_npm_package.py").read_text(encoding="utf-8")
+    assert "foundations_audit.py" in script and "check_governance.py" in script
+
+
+def test_repo_foundations_enforces_governance_through_a_script_wired_into_ci():
+    repo = next(skill for skill in SKILLS if skill.name == "repo-foundations")
+    assert "check_governance.py" in (repo / "SKILL.md").read_text(encoding="utf-8")
+    workflow = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "validate.yml").read_text(encoding="utf-8")
+    assert "check_governance.py" in workflow

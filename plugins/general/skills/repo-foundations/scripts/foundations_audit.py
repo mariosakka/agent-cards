@@ -9,6 +9,8 @@ import subprocess
 import sys
 
 
+SECURITY_FILES = ("security.md", ".github/security.md", "docs/security.md")
+CODEOWNERS_FILES = ("codeowners", ".github/codeowners", "docs/codeowners")
 CI_FILES = (".gitlab-ci.yml", "azure-pipelines.yml", "Jenkinsfile", ".circleci/config.yml")
 TEST_FILE = re.compile(r"(?:^test_.*|.*_test\.[^.]+|.*\.test\.[^.]+)$", re.IGNORECASE)
 TEST_COMMAND = re.compile(
@@ -277,6 +279,8 @@ def audit_repo(repo):
 
     checks = [
         ("README", any(Path(name).name.lower() == "readme.md" for name in relative), True),
+        ("SECURITY.md (root, .github/ or docs/)", any(name.lower() in SECURITY_FILES for name in relative), True),
+        ("CODEOWNERS (root, .github/ or docs/)", any(name.lower() in CODEOWNERS_FILES for name in relative), True),
         ("ignore rules", ".gitignore" in relative, True),
         ("agent/tool folders ignored in .gitignore", ignores_agent_workspaces(repo), True),
         ("no agent/tool folders tracked", not tracked_agent_workspace_files(repo), True),

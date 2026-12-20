@@ -1,0 +1,67 @@
+# Source of truth for repository labels. Checked by check_governance.py in CI.
+- name: "type:bug"
+  color: "d73a4a"
+  description: Something is broken
+- name: "type:feature"
+  color: "a2eeef"
+  description: New skill or capability
+- name: "type:docs"
+  color: "0075ca"
+  description: Documentation only
+- name: "type:chore"
+  color: "cfd3d7"
+  description: Maintenance, tooling, dependencies
+- name: "type:question"
+  color: "d876e3"
+  description: Question or discussion
+- name: "area:skills"
+  color: "0e8a16"
+  description: A skill's instructions, scripts or tests
+- name: "area:marketplace"
+  color: "1d76db"
+  description: Marketplace and plugin manifests
+- name: "area:ci"
+  color: "fbca04"
+  description: Workflows, hooks and release automation
+- name: "area:docs"
+  color: "5319e7"
+  description: README and repository docs
+- name: "priority:p0"
+  color: "b60205"
+  description: Drop everything
+- name: "priority:p1"
+  color: "d93f0b"
+  description: Next up
+- name: "priority:p2"
+  color: "e99695"
+  description: Planned
+- name: "priority:p3"
+  color: "f9d0c4"
+  description: Nice to have
+- name: "status:needs-triage"
+  color: "ededed"
+  description: Not yet reviewed
+- name: "status:needs-info"
+  color: "ededed"
+  description: Waiting for details from the reporter
+- name: "status:blocked"
+  color: "000000"
+  description: Waiting on something else
+- name: "good first issue"
+  color: "7057ff"
+  description: Good for newcomers
+- name: "help wanted"
+  color: "008672"
+  description: Extra attention is welcome
+- name: "dependencies"
+  color: "0366d6"
+  description: Dependency updates
+- name: "duplicate"
+  color: "cfd3d7"
+  description: Already reported
+- name: "wontfix"
+  color: "ffffff"
+  description: Will not be worked on
+- name: "invalid"
+  color: "e4e669"
+  description: Not a valid issue

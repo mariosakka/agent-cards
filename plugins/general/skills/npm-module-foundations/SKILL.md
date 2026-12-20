@@ -5,7 +5,7 @@ description: Use when creating, reviewing, or releasing an open-source NPM packa
 
 # NPM Module Foundations
 
-Apply `repo-foundations` first; this skill only adds npm-specific rules. Do not restate its CI, hooks, secrets, docs or roadmap rules. Detail and commands: [npm checklist and recipes](references/npm-details.md).
+**Step 0, before anything else: call the Skill tool with `repo-foundations` (`general:repo-foundations` when installed as a plugin) and follow it**, even for a small npm change. Then run `python <skill-dir>/scripts/check_npm_package.py <package-dir>`: it runs the `repo-foundations` audit and governance check first and stops if either fails, so skipping step 0 cannot pass. This skill only adds npm-specific rules. Do not restate its CI, hooks, secrets, docs or roadmap rules. Detail and commands: [npm checklist and recipes](references/npm-details.md).
 
 ## package.json
 
@@ -62,6 +62,8 @@ Every install command, import and framework snippet in README/docs is run in a r
 ## Open-source contribution surface
 
 Besides the package: `LICENSE`, `README` (written as a project, not a research report: pitch, install, quickstart, status), `CONTRIBUTING.md` (setup, `npm run verify`, commit convention), `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CHANGELOG.md`, issue and PR templates, `AGENTS.md` + `CLAUDE.md`, topics/description on the GitHub repo, `docs/releasing.md`. Changes from outside contributors run the same CI with no secrets. Branch auto-delete, PR/issue templates and `.gitattributes` come from the `repo-foundations` governance baseline; do not duplicate them here.
+
+**Issue labels.** Use the `repo-foundations` taxonomy (Issue Labels) and add the npm-specific parts: one `area:` label per subpath export or wrapper (`area:core`, `area:react`, `area:vue`, `area:cli`); `breaking-change` for anything that needs a major bump; `needs-repro` for bug reports until they include a minimal reproduction; `upstream` for problems in a host framework or dependency. Keep Dependabot's `dependencies` and release-please's `autorelease: *` labels as they are. Route security reports to `SECURITY.md` (private advisory), never to a public label.
 
 ## Framework-wrapper modules
 

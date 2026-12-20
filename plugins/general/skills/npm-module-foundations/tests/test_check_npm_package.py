@@ -1,0 +1,67 @@
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+SKILL = Path(__file__).resolve().parents[1]
+SCRIPT = SKILL / "scripts" / "check_npm_package.py"
+
+GOOD = {
+    "name": "@me/pkg", "version": "1.0.0", "description": "d", "license": "MIT", "repository": "r",
+    "homepage": "h", "bugs": "b", "keywords": ["k"], "author": "a", "type": "module",
+    "engines": {"node": ">=20"}, "files": ["dist"],
+    "exports": {".": {"types": "./dist/i.d.ts", "import": "./dist/i.js"}},
+}
+
+
+def package(tmp_path, **changes):
+    pkg = {**GOOD, **changes}
+    pkg = {k: v for k, v in pkg.items() if v is not None}
+    (tmp_path / "package.json").write_text(json.dumps(pkg), encoding="utf-8")
+    (tmp_path / "package-lock.json").write_text("{}", encoding="utf-8")
+    return tmp_path
+
+
+def run(directory, *args, env=None):
+    return subprocess.run([sys.executable, str(SCRIPT), str(directory), *args], capture_output=True, text=True,
+                          env={**os.environ, **(env or {})})
+
+
+def test_valid_package_passes_without_gate(tmp_path):
+    result = run(package(tmp_path), "--skip-foundations")
+    assert result.returncode == 0, result.stdout
+    assert "PASS npm package rules" in result.stdout
+
+
+def test_missing_metadata_files_and_lockfile_are_reported(tmp_path):
+    package(tmp_path, license=None, files=None, engines=None, type=None)
+    (tmp_path / "package-lock.json").unlink()
+    (tmp_path / ".npmignore").write_text("x", encoding="utf-8")
+    out = run(tmp_path, "--skip-foundations").stdout
+    for needle in ("'license' missing", "'files' allowlist", ".npmignore present", "engines.node", "'type' must be explicit", "package-lock.json"):
+        assert needle in out, needle
+
+
+def test_types_must_come_first_in_exports(tmp_path):
+    package(tmp_path, exports={".": {"import": "./i.js", "types": "./i.d.ts"}})
+    assert "'types' must be the first condition" in run(tmp_path, "--skip-foundations").stdout
+
+
+def test_framework_peers_must_be_optional(tmp_path):
+    package(tmp_path, peerDependencies={"react": "*", "vue": "*"}, peerDependenciesMeta={"react": {"optional": True}})
+    out = run(tmp_path, "--skip-foundations").stdout
+    assert "peer 'vue'" in out and "peer 'react'" not in out
+
+
+def test_gate_fails_when_repo_foundations_is_not_installed(tmp_path):
+    result = run(package(tmp_path), env={"REPO_FOUNDATIONS_DIR": str(tmp_path / "missing")})
+    assert result.returncode == 1
+    assert "repo-foundations skill not found" in result.stdout
+    assert "npm package rules" not in result.stdout  # nothing else runs before the gate passes
+
+
+def test_gate_runs_the_real_audit_and_blocks_a_bare_package(tmp_path):
+    result = run(package(tmp_path))
+    assert result.returncode == 1
+    assert "FAIL repo-foundations gate" in result.stdout
