@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.22.1](https://github.com/mariosakka/agent-cards/compare/study-and-docs-v0.22.0...study-and-docs-v0.22.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* **repo-engineering:** make the marketplace logo background transparent ([#69](https://github.com/mariosakka/agent-cards/issues/69)) ([a7c86d9](https://github.com/mariosakka/agent-cards/commit/a7c86d91726df5416111351486d629c498ae32fb))
+
 ## [0.22.0](https://github.com/mariosakka/agent-cards/compare/study-and-docs-v0.21.0...study-and-docs-v0.22.0) (2026-12-20)
 
 
