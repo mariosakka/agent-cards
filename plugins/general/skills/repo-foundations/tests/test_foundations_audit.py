@@ -341,6 +341,14 @@ class StructureAndParallelAgentSignalTests(unittest.TestCase):
         self.assertEqual(audit({"docs/dev/agents.md": "no parallel work"})[key], "INFO")
         self.assertEqual(audit({"scripts/worktree.sh": "x"})[key], "WARN")
 
+    def test_security_and_codeowners_files_are_required(self):
+        bare = audit({"README.md": "x"})
+        self.assertEqual(bare["SECURITY.md (root, .github/ or docs/)"], "WARN")
+        self.assertEqual(bare["CODEOWNERS (root, .github/ or docs/)"], "WARN")
+        present = audit({"README.md": "x", ".github/SECURITY.md": "x", "CODEOWNERS": "* @owner"})
+        self.assertEqual(present["SECURITY.md (root, .github/ or docs/)"], "PASS")
+        self.assertEqual(present["CODEOWNERS (root, .github/ or docs/)"], "PASS")
+
 
 if __name__ == "__main__":
     unittest.main()

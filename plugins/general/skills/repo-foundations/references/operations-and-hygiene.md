@@ -174,6 +174,14 @@ At repository creation or hardening, check:
 - Automatic deletion of merged head branches (`delete_branch_on_merge` on
   GitHub).
 - A `### Verification evidence` section in the pull request template.
+- A `SECURITY.md` (root, `.github/` or `docs/`): supported versions, a private
+  reporting channel (enable GitHub private vulnerability reporting), and what
+  response to expect. Never ask reporters to post details in a public issue.
+- A `CODEOWNERS` file (root, `.github/` or `docs/`): a default `*` owner plus
+  explicit owners for security-sensitive paths (workflows, hooks, release
+  config, `SECURITY.md`, `CODEOWNERS` itself). Keep every owner valid; where the
+  team allows it, require code-owner review in branch protection. A solo
+  maintainer owns everything.
 - A label taxonomy file synced by script (see Issue Labels).
 - `.gitattributes` with LF endings, the secret-scanner config, issue templates,
   and the PR template kept in step with the repository's checks.

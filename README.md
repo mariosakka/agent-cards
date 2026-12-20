@@ -162,7 +162,7 @@ Standard-library Python tools in `plugins/general/skills/repo-foundations/script
 
 | Script | Purpose |
 | --- | --- |
-| `foundations_audit.py <repo>` | Heuristic gap check: CI, hooks, secret scanning, test strategy, loose docs/scripts, docs-check and known-issues wiring, slice-ownership guard. |
+| `foundations_audit.py <repo>` | Heuristic gap check: CI, hooks, secret scanning, SECURITY.md and CODEOWNERS, test strategy, loose docs/scripts, docs-check and known-issues wiring, slice-ownership guard. |
 | `check_agent_instructions.py <repo>` | Line ceiling and inline-link check for `AGENTS.md` / `CLAUDE.md`. |
 | `repo_check.py <repo>` | Read-only status, worktree, and staged-filename inventory. |
 | `check_release.py <repo> <tag> <commit>` | Local tag/commit/clean-tree provenance check. |
