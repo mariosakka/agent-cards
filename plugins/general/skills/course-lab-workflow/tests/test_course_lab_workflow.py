@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 SKILL = Path(__file__).resolve().parents[1]
-REFERENCES = ["lab-layout-and-solving.md", "moodle-submission.md", "course-overview.md", "pitfalls.md"]
+REFERENCES = ["lab-layout-and-solving.md", "submission.md", "course-overview.md", "pitfalls.md"]
 
 
 def load(name):

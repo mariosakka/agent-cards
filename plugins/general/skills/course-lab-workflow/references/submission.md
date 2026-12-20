@@ -1,6 +1,6 @@
-# Moodle submission
+# Lab submission
 
-The document a team uploads: a Word-style PDF with the answers, the code and its real output. Match the team's earlier submissions in the same repository first (render one and look at it); this is the style that worked.
+The document a team uploads: a Word-style PDF with the answers, the code and its real output. Match the team's earlier submissions in the same repository first (render one and look at it); this is a sensible default style.
 
 ## Content
 
@@ -23,10 +23,10 @@ Rules for the code and text:
 
 ## Build
 
-Source: `lab-N/moodle-submission/lab-N-moodle-submission.md` in a restricted markdown (the syntax is documented at the top of `scripts/build_submission.py`: title, bold team line, bullets, pipe tables, ```python code boxes, ```text output boxes, `> ` formula lines, images with captions, `---pagebreak---`).
+Source: `lab-N/submission/lab-N-submission.md` in a restricted markdown (the syntax is documented at the top of `scripts/build_submission.py`: title, bold team line, bullets, pipe tables, ```python code boxes, ```text output boxes, `> ` formula lines, images with captions, `---pagebreak---`).
 
 ```
-python tools/build_submission.py lab-N/moodle-submission/lab-N-moodle-submission.md -o lab-N/moodle-submission/Lab-N-Moodle-Submission-<Topic>.pdf
+python tools/build_submission.py lab-N/submission/lab-N-submission.md -o lab-N/submission/Lab-N-Submission-<Topic>.pdf
 ```
 
 The script writes a `.docx` next to the PDF and converts it with headless LibreOffice (Word through COM is the fallback). Python code boxes are syntax-highlighted with Pygments in light Visual Studio colours; program output sits in a dark box.

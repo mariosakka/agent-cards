@@ -16,4 +16,4 @@ lab-N/
 
 Choose any layout that keeps four things apart: the source, the explanations you write, the generated markdown companion with its figures, and the generated PDFs (not committed).
 
-For the rest of such a course repository (the Moodle-style submission, the cumulative course overview, the per-lab solving routine), see the `course-lab-workflow` skill.
+For the rest of such a course repository (the submission document, the cumulative course overview, the per-lab solving routine), see the `course-lab-workflow` skill.

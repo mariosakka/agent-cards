@@ -1,8 +1,8 @@
-"""Build a Moodle submission (Word + PDF) from a restricted markdown file, in the look of a team's Word-made submissions.
+"""Build a submission document (Word + PDF) from a restricted markdown file.
 
 Run from the course repository root inside its environment (needs python-docx, pygments, and LibreOffice or Word):
-    python tools/build_submission.py lab-N/moodle-submission/lab-N-moodle-submission.md \
-        -o lab-N/moodle-submission/Lab-N-Moodle-Submission-<Topic>.pdf
+    python tools/build_submission.py lab-N/submission/lab-N-submission.md \
+        -o lab-N/submission/Lab-N-Submission-<Topic>.pdf
 Writes <stem>.docx next to the PDF (kept) and converts it to PDF with headless LibreOffice (Word through COM is the fallback).
 Set SOFFICE below if LibreOffice is installed elsewhere.
 

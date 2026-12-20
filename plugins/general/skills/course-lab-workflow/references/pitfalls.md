@@ -1,6 +1,6 @@
 # Pitfalls
 
-Lessons that cost time before.
+Common pitfalls and how to avoid them.
 
 - **Escape bugs in LaTeX written from Python.** In a normal Python string `"\alpha"` becomes a bell character and `"\tau"` becomes a tab followed by `au`; the PDF then shows broken symbols such as `1/lpha_E`. Write LaTeX in raw strings (`r"\alpha"`), build it with `chr(92)`, or write the markdown with an editor tool, never through a normal string in a script. After editing notebook text from a script, scan the markdown cells for control characters (`\x00` to `\x08`, `\x0b`, `\x0c`, `\x0e` to `\x1f`) and for tabs inside formulas.
 - **Pasted code and heredocs lose backslashes.** Put scripts that contain backslashes in files written with the editor tool instead of shell heredocs, and check the written text.

@@ -1,6 +1,6 @@
 ---
 name: report-to-pdf
-description: Render a Markdown report (headings, paragraphs, bullet/numbered lists, fenced code blocks with real Pygments syntax highlighting, pipe tables, bold/italic/inline-code, optional YAML-ish frontmatter) into a polished, deterministically-styled PDF — title page with brand accent bar and optional logo, running header/footer, an auto-generated back-filled and indented Table of Contents with real clickable jump-to-page links, a three-tier heading hierarchy (major/subheading/tertiary), zebra-striped bordered tables, and an optional dark theme. Use when the user wants to turn a markdown review/report/writeup into a client- or mentor-ready PDF, asks to "export this markdown as a PDF", "make this report look professional", "convert my .md to PDF", "make it dark mode/dark theme", or wants the *same* fixed layout every time (no LLM-improvised formatting) for repeatable, brand-consistent document output.
+description: Render a Markdown report (headings, paragraphs, bullet/numbered lists, fenced code blocks with real Pygments syntax highlighting, pipe tables, bold/italic/inline-code, optional YAML-ish frontmatter) into a polished, deterministically-styled PDF — title page with brand accent bar and optional logo, running header/footer, an auto-generated back-filled and indented Table of Contents with real clickable jump-to-page links, a three-tier heading hierarchy (major/subheading/tertiary), zebra-striped bordered tables, and an optional dark theme. Use when the user wants to turn a markdown review/report/writeup into a client-ready PDF, asks to "export this markdown as a PDF", "make this report look professional", "convert my .md to PDF", "make it dark mode/dark theme", or wants the *same* fixed layout every time (no LLM-improvised formatting) for repeatable, brand-consistent document output.
 allowed-tools: Bash(python3:*) Read
 ---
 
@@ -17,12 +17,12 @@ render loop.
 
 ## When to use
 
-- "Turn this markdown review into a PDF for the mentor."
+- "Turn this markdown review into a PDF I can send."
 - "Export my report as a polished PDF."
 - "I want this every time to look the same, not re-formatted by an
   LLM each run."
 - Any `.md` report/writeup that has headings, lists, code blocks, or
-  tables and needs a client/mentor/brand-quality PDF version.
+  tables and needs a brand-quality PDF version.
 
 ## How to run
 
@@ -265,103 +265,12 @@ on when clicked in a PDF viewer.
   alignment) — instead the whole block's font size shrinks uniformly
   (down to a 5.5pt floor) so it stays inside its box.
 
-## Testing performed
+## Testing
 
-Run against a real, large report,
-`~/Documents/work/docs/internship-2026-categorized-report.md` (six
-top-level sections, ~24 `#`/`##`-level headings, dozens of fenced
-```typescript``` code blocks including some with very long single
-lines — long GitHub URLs as markdown links, long TypeScript union
-types — bullet lists, a multi-row table, and a long two-line-wrapping
-subtitle, and — after syntax highlighting was added — `typescript`,
-`prisma`, and `sql` code blocks totalling dozens of highlighted
-snippets): produced a clean 32-page, 182KB PDF. Verified with
-`pdfinfo`, `pdftotext -layout`, and by rasterizing individual pages
-to PNG at both 120 and 300 DPI (`pdftoppm`) for visual inspection —
-including a pixel-level crop confirming `interface`/`string`/`number`
-render in the keyword color, not the default text color, resolving an
-ambiguity that was hard to judge at 120 DPI alone — plus programmatic
-link verification via `pypdf` (96 real `/Link` annotations found,
-each with the correct GitHub URI) and a direct unit-level check of
-`_code_token_color()` against several Pygments token types.
+`tests/` covers frontmatter parsing, math handling, themes, the TOC and links, tables, figures and the CLI flags. Fixed rendering bugs have regression tests; do not reintroduce them:
 
-This same real-world test caught and fixed four genuine rendering
-bugs during development (**do not reintroduce these**):
-1. `render_h1` used `cell()` (no wrapping) for the heading text — a
-   long `##` heading would overflow horizontally past the page edge
-   instead of wrapping. Fixed by switching to `multi_cell()` with a
-   pre-measured dry-run pass to size the accent bar to the wrapped
-   height.
-2. The title page's subtitle/version/copyright lines used `cell()`
-   with `align="C"` — long centered text draws from a computed
-   x-offset that can run off *both* edges of the page when the text
-   is wider than the page. Fixed by switching all three to
-   `multi_cell()`.
-3. `write_toc()`'s page-1 back-fill left `auto_page_break` enabled;
-   with enough TOC entries to run past the bottom of page 1, fpdf2's
-   automatic page-break fired *while `self.page` was artificially
-   pinned to 1*, corrupting the page that actually followed the title
-   page. Fixed by disabling auto-page-break for the whole back-fill
-   (matching the technique `title_page()` already used for the
-   copyright line) and clipping entries that don't fit instead.
-4. `render_h1` decided whether to force a page break by counting
-   calls (`if self._h1_count > 1: add_page()`) — the assumption being
-   that the *first* h1 heading ever rendered is always right at the
-   top of a fresh page. That's false whenever a report has intro
-   content (paragraphs, a table) before its first section heading:
-   that first heading would render wherever the intro left the
-   cursor, mid-page, right after unrelated content — reproduced
-   exactly by this report's own front-matter intro pushing "1. Design
-   Patterns" down instead of onto its own page. Fixed by checking
-   cursor position instead of call count: force a page break unless
-   the cursor is still sitting at the top margin (nothing rendered on
-   the current page yet).
-5. `##` and `#` were both treated as the same heading tier (both
-   forced a page break). Two consecutive headings with nothing
-   between them — a bare `#` major heading immediately followed by a
-   `##` (e.g. "1. Design Patterns" directly followed by "1.1
-   Controller layer...") — meant the second heading's forced page
-   break left the first stranded alone on an otherwise-blank page.
-   Fixed by splitting into a real three-tier hierarchy: only `#`
-   forces a page break now; `##` became a visually distinct
-   "subheading" tier (accent-colored text, short colored underline)
-   that never forces its own page, with its own "don't strand a
-   heading at the bottom of a page" space check instead; `###`+ kept
-   the original bold+gray+rule tertiary treatment. This also made
-   subheadings look meaningfully different from major headings, not
-   just a smaller copy of the same style.
-
-Syntax highlighting itself was verified against three real code
-blocks from that same report: a `typescript` route handler (keywords,
-strings, a comment, all correctly colored), a `sql` migration
-fragment (`ENUM(...)`, `NOT NULL`, string literals), and a `prisma`
-schema block (confirming the `prisma` → `graphql` alias renders
-`@id`/`@default(...)`/`@relation(...)`/`@map(...)` attributes in the
-decorator color, since Prisma's `@attribute(...)` syntax and
-GraphQL's `@directive(...)` syntax tokenize almost identically).
-
-The dark theme, TOC indentation, and TOC links were all verified in
-one further pass against the same real report, rendered twice
-(`--dark` and default light) with zero errors either way. Confirmed
-by rasterizing both title pages and a content page at 120 DPI: the
-dark page background fills correctly on the title page and every
-content page, all three heading tiers stay readable and visually
-distinct against the dark background, code blocks use the dark
-syntax palette, and `[text](url)` links use the lighter dark-mode
-link color. TOC indentation (level-2 entries indented and in a
-smaller, muted font versus flush-left bold level-1 entries) was
-confirmed visually. TOC links were verified programmatically, not
-just visually: `pypdf` found 96 `/Link` annotations with real
-`/Dest` entries on the TOC page, and resolving those destinations to
-actual page objects confirmed the first entries point to pages 3, 3,
-3 (title, dot leader, and page number of the same row, correctly
-sharing one link target), then 6, 7, 10, ... — 18 distinct target
-pages in total, strictly increasing in document order, exactly as
-expected.
-
-Also exercised with a synthetic `.md` covering frontmatter (including
-`accent` override), a pipe table with a long wrapped cell, a fenced
-```python``` block, and inline `**bold**`/`` `code` ``/`[link](url)``
-markup — rendered a clean 3-page PDF with correct TOC, wrapped table
-cells, zebra striping, real clickable links, and real bold/italic
-text.
+1. Wrapping headings must use `multi_cell()` and size the accent bar to the wrapped height, not overflow the page.
+2. Title-page subtitle, version and copyright lines must use `multi_cell()`; centered `cell()` text wider than the page runs off both edges.
+3. The TOC back-fill on page 1 must disable `auto_page_break`, otherwise a long TOC corrupts the page after it.
+4. A `#` heading forces a page break unless the cursor is already at the top margin; do not decide by counting calls.
+5. Only `#` forces a page break. `##` is a subheading tier that never forces one, so two consecutive headings cannot strand the first on a blank page.

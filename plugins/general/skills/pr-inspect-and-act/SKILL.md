@@ -26,7 +26,7 @@ tracked in a separate follow-up issue.
 1. **Find the linked issue.** Check the PR body for `Closes #N` / `Fixes #N` /
    `Resolves #N` / `Related to #N`.
 2. **Read the issue** — title, body, comments, and state (open/closed). This is
-   where scope, acceptance criteria, and intentional exclusions live (e.g. "RO
+   where scope, acceptance criteria, and intentional exclusions live (e.g. "read-only
    hardening is out of scope here, tracked in #1039").
 3. **Read the full PR body**, not just the diff — the author's own
    "What/Why/How to test" section often states exact scope and known
@@ -62,10 +62,10 @@ slices.
 ## Find PRs
 
 ```bash
-# PRs where I'm requested as reviewer
-gh pr list --repo OWNER/REPO --search "review-requested:mariosakka" --state open
+# PRs where you are requested as reviewer
+gh pr list --repo OWNER/REPO --search "review-requested:@me" --state open
 
-# PRs I authored (from shared account)
+# PRs by a specific author
 gh pr list --repo OWNER/REPO --search "author:PRCreatorNR1" --state open
 
 # All open PRs in a repo
@@ -156,7 +156,7 @@ gh pr edit NUMBER --repo OWNER/REPO --remove-label "label-name"
 
 | Task | Command |
 |---|---|
-| PRs assigned to me | `gh pr list --repo R --search "review-requested:mariosakka"` |
+| PRs assigned to you | `gh pr list --repo R --search "review-requested:@me"` |
 | PR details + CI | `gh pr view N --repo R --json title,body,statusCheckRollup` |
 | Changed file paths | `gh pr view N --repo R --json files --jq '.files[].path'` |
 | All review comments | `gh api repos/R/pulls/N/comments` |
@@ -164,25 +164,9 @@ gh pr edit NUMBER --repo OWNER/REPO --remove-label "label-name"
 | Check CI | `gh pr checks N --repo R` |
 | Approve | `gh pr review N --repo R --approve` |
 
-## Reading existing desk pages
-
-There is **no `get_page` tool** in the MCP server. The only page tools are `list_pages`, `create_page`, `update_page`, and `delete_page`.
-
-To read the content of an existing page, use the Read tool directly on the file:
-
-```
-# Global pages
-~/.desk/global/pages/<book-slug>/<name>.desk
-
-# Workspace pages
-~/.desk/workspaces/<workspace-name>/pages/<book-slug>/<name>.desk
-```
-
-Use `list_pages` (with `scope: "global"` or `scope: "workspace"`) to discover page names first, then read the file at the path above.
-
 ## After inspecting any PR — explain the test plan first
 
-Before creating the desk page or doing anything else, **tell the user how you plan to test the changes and why.** Cover:
+Before writing any summary or doing anything else, **tell the user how you plan to test the changes and why.** Cover:
 
 1. **What changed** — which files/layers are affected (client only, server only, both, DB migrations, etc.)
 2. **What you will test** — the specific scenarios you'll exercise: happy path, the edge case the PR fixes, any regression risks in adjacent code
@@ -191,28 +175,14 @@ Before creating the desk page or doing anything else, **tell the user how you pl
 
 Keep it short — a few bullet points, not a wall of text. The goal is for the user to be able to say "yes that makes sense" or "also check X" before you start.
 
-## After inspecting any PR — always add a page to the PR reviews book
+## After inspecting any PR — write a review summary
 
-After reading or inspecting a PR, **always add a page for it to the "PR reviews" book without waiting to be asked** — never create a standalone page. `create_page` requires `filename` in `bookSlug/page.desk` format; standalone pages are not supported.
+When the user wants a record of the review, write a short Markdown summary (a file, a PR comment or a note, whichever the user prefers). Suggested sections, in this order:
 
-1. Call `mcp__vscode-desk__list_books` first to find the PR reviews book's slug (e.g. `pr-reviews`). If it doesn't exist yet, create it once with `mcp__vscode-desk__create_book` (title "PR reviews") and reuse that slug for every subsequent PR page — do not create a new book per PR.
-2. Fetch the PR and its source issue in parallel, then create the page via `mcp__vscode-desk__create_page` with `filename: "<book-slug>/pr-{NUMBER}-{kebab-slug}.desk"`.
-3. Read the page template first (`mcp__vscode-desk__get_page_template`) to understand available CSS classes.
+1. **Why this existed**: the backstory. What was broken or missing, which prior PRs or issues led here, and the root cause if it is not obvious.
+2. **What changed**: a table of every changed file with a one-line description, then `+lines / -lines` and a one-line scope summary (client only, no migrations, etc.).
+3. **How it flows**: the end-to-end sequence as a short list or diagram: trigger, request, response, user-visible result.
+4. **Source pointers**: a table mapping "what" to the exact file path, covering definitions and entry points.
+5. **What is still open**: only when the source issue is still open or the PR is a partial fix. List the remaining acceptance criteria and link the issue.
 
-**Required sections (in this order):**
-
-1. **Why this existed** (`icon: 🔍`) — Explain the backstory: what was broken or missing, what prior PRs or issues led here, and why the previous behaviour was wrong. Include a callout if there's a non-obvious root cause (e.g. "pasted images become base64 URIs"). Link to related PRs and issues.
-
-2. **What changed** (`icon: ✏️`) — A table of every changed file with a one-line description of what it does. Add a tip callout at the bottom with `+lines / -lines` and a one-line scope summary (client-only, no DB migrations, etc.).
-
-3. **How it flows** (`icon: ⚡`) — A `.flow` diagram showing the end-to-end sequence: trigger → request → server response → client mapping → user-visible result.
-
-4. **Source pointers** (`icon: 📂`) — A table mapping "what" to the exact file path, covering both server-side definitions and client-side entry points. Always include the server-side error code file if relevant.
-
-5. **What's still open** (`icon: 🔮`) — Only include this section if the source issue is still open or if the PR is a partial fix. List remaining acceptance criteria and link back to the issue.
-
-**Naming convention:** page filename `pr-{NUMBER}-{kebab-slug}.desk` inside the PR reviews book (e.g. `pr-reviews/pr-1099-order-address-validation.desk`) — never a standalone page.
-
-**Eyebrow:** `Fix · {Layer} · {Feature}` (e.g. `Fix · Client · Tickets`)
-
-**Subtitle:** One sentence — what the PR does and the error code or mechanism it handles.
+Name the file `pr-{NUMBER}-{kebab-slug}.md`. Keep it to one sentence of subtitle: what the PR does and the mechanism it handles.
