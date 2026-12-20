@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.23.0](https://github.com/mariosakka/agent-cards/compare/repo-engineering-v0.22.1...repo-engineering-v0.23.0) (2026-12-20)
+
+
+### Features
+
+* **npm-module-foundations:** split core, node and wrappers into one scoped family ([#72](https://github.com/mariosakka/agent-cards/issues/72)) ([7e4e84e](https://github.com/mariosakka/agent-cards/commit/7e4e84e23a6b8d6a56f62fc74008c082b4dfbd65))
+
+
+### Bug Fixes
+
+* **repo-engineering:** make the marketplace logo background transparent ([#69](https://github.com/mariosakka/agent-cards/issues/69)) ([a7c86d9](https://github.com/mariosakka/agent-cards/commit/a7c86d91726df5416111351486d629c498ae32fb))
+
 ## [0.22.1](https://github.com/mariosakka/agent-cards/compare/repo-engineering-v0.22.0...repo-engineering-v0.22.1) (2026-12-20)
 
 
