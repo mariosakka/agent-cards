@@ -1,0 +1,111 @@
+---
+name: npm-module-foundations
+description: Use when creating, reviewing, or releasing an open-source NPM package or module (library, CLI, framework wrapper), including package name conflicts, package.json exports, publishing, trusted publishing, provenance, release automation, or pre-release tarball checks, and when preparing a repo to accept open-source contributions.
+---
+
+# NPM Module Foundations
+
+Apply `repo-foundations` first; this skill only adds npm-specific rules. Do not restate its CI, hooks, secrets, docs or roadmap rules. Detail and commands: [npm checklist and recipes](references/npm-details.md).
+
+## package.json
+
+- `name`: run `npm view <name>` (must 404); use a scope (`@you/x`) if taken. If the bare name belongs to someone else, never write `npx <bare-name>` in docs, skills or README: it runs their package. Use `npx @you/x` (a `bin` name can still be short once installed). Set `version`, `description`, `license` (SPDX id), `repository`, `homepage`, `bugs`, `keywords`, `author`.
+- `exports` map is the public API; anything unlisted is private. Put `types` **first** in each condition block; list every subpath, including `./package.json` if tools need it.
+- `files` allowlist, never rely on `.npmignore`. Ship only what runtime needs (+ README, LICENSE, CHANGELOG).
+- `engines.node` = oldest version you actually test in CI. `type` is explicit (`module` or `commonjs`).
+- `sideEffects: false` if importing has none (CSS files excepted: list them).
+- `bin`: target file starts with `#!/usr/bin/env node`; path uses `/`; test `--help` on Windows and Linux.
+- Dependencies: runtime deps only if imported at runtime; dev tools in `devDependencies`. Never add a dependency for a few lines.
+- Peer deps: framework/host libraries (react, vue) are `peerDependencies` with a wide range; mark `peerDependenciesMeta.<x>.optional: true` when only one subpath needs it.
+- Add `prepublishOnly` running the verify gate, and `"publishConfig": {"access": "public"}` for scoped packages.
+
+## ESM / CJS rule
+
+Default to **ESM-only** (`type: module`) if `engines.node >= 20`; modern Node can `require()` ESM. Go **dual** only if you must support older CJS consumers: build both from one source, separate `exports.require`/`import` blocks each with own `types` (`.d.cts`/`.d.ts`), and prove both with the tarball test. Never ship a package that only works through a bundler.
+
+## Types
+
+Hand-written `.d.ts` is fine for small APIs; generate (`tsc --declaration`) when source is TS. Either way: `tsc --noEmit` in `verify`, plus a **types usage test** (a `.ts` file importing every export and calling it, with `@ts-expect-error` for misuse) under `strict` + `nodenext`. Keep that file **outside `test/`** (e.g. `types-check/`): Node 22.18+/24 `node --test` executes `.ts` files it finds there.
+
+## Verify the tarball (before every release)
+
+1. `npm pack --dry-run --json`: file list matches expectation (no tests, secrets, `.env`, big fixtures; has every `exports`/`bin` target).
+2. Install the `.tgz` into a temp project; `import` every `exports` subpath; run the CLI.
+3. `publint --strict` and `attw --pack . --profile esm-only` must be clean (add `--exclude-entrypoints` for CSS/asset exports; ignored node10/CJS rows are expected for ESM-only).
+Automate as `npm run check:pack` and run it in CI. See references for a script.
+
+## Versioning
+
+SemVer. Breaking = removed/renamed export, changed default, raised `engines`, dropped peer range. Keep `CHANGELOG.md` (Keep a Changelog); use Conventional Commits so notes derive from history. Pre-1.0: minor may break, say so in README.
+
+## Release
+
+- Default model (matches the author's `sprouts` repo): **release-please** (config + `.release-please-manifest.json`, `bump-minor-pre-major`) opens a release PR from Conventional Commits; a **human merges it**; the created release dispatches `publish.yml` (`workflow_dispatch`, input `tag_name`). Do not auto-merge release PRs unless the owner asked.
+- `publish.yml`: checkout the tag, `npm ci`, `npm run verify`, then an **idempotent** publish script (template in [npm checklist and recipes](references/npm-details.md)) that fails if the tag differs from `package.json` and skips versions already on the registry, then `npm publish --access public --provenance`.
+- **Trusted publishing (OIDC)**: `permissions: id-token: write, contents: read`, **Node 24** (npm >= 11.5.1), no stored token, no `NPM_TOKEN` secret. The trusted publisher (owner, repo, workflow file `publish.yml`) is configured on npmjs.com in the package's settings, **after** the package exists.
+- **Bootstrap:** the first version must be published once by an authenticated maintainer (`npm publish --access public`), because trusted publishing attaches to an existing package. After that, only the workflow publishes. Say so in `docs/releasing.md`.
+- 2FA enforced on the npm account. Agents never type npm passwords or one-time codes: ask the user to log in (`! npm login`) or complete the prompt.
+- Publishing is irreversible (versions can never be reused): confirm before the first publish unless the user already asked for it.
+
+## Supply chain
+
+Commit `package-lock.json`; CI uses `npm ci` only. Test script is plain `node --test` (Node 20 does not expand globs; a directory argument breaks on Node 24). Dependabot major bumps (parser/runtime libs) are reviewed against the test suite, never merged blindly. `npm audit --omit=dev --audit-level=high` in CI. Pin third-party actions to commit SHAs. Enable Dependabot/Renovate (npm + github-actions, grouped, weekly). Minimise dependencies; review new ones for maintainers, install scripts, size. Consumers' `ignore-scripts` must work: never rely on `postinstall`; for CI/dev installs consider `npm ci --ignore-scripts` and run needed builds explicitly.
+
+## Package README must-haves
+
+Badges (npm version, CI, license); one-line pitch; **Install** (`npm i x`, plus peer deps needed); **Quickstart** that runs as pasted; **API** (every export, in short); **CLI usage** if any; **Limits/Non-goals**; Node/browser support; Contributing link; License. README ships in tarball.
+
+## Docs you ship must be proven
+
+Every install command, import and framework snippet in README/docs is run in a real scratch app (fresh `npm pack` tarball, production build, load in a browser) before release, and the doc states the versions tested (e.g. "Angular 22.3 only"). Untested versions are listed as untested, not implied.
+
+## Open-source contribution surface
+
+Besides the package: `LICENSE`, `README` (written as a project, not a research report: pitch, install, quickstart, status), `CONTRIBUTING.md` (setup, `npm run verify`, commit convention), `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CHANGELOG.md`, issue and PR templates, `AGENTS.md` + `CLAUDE.md`, topics/description on the GitHub repo, `docs/releasing.md`. Changes from outside contributors run the same CI with no secrets.
+
+## Framework-wrapper modules
+
+One core + thin wrappers as **subpath exports** (`./react`, `./vue`), each with own `types`. Framework is an **optional peer**; the core must import without it installed (test that). Add **parity tests**: wrapper output equals core output for the same input. Wrappers add no logic of their own.
+
+## CLI modules
+
+`bin` map, shebang, exit codes (0 ok, non-zero error, message on stderr), `--help`/`--version`, no reliance on shell features, path handling via `node:path`. CI matrix **ubuntu + windows** (add macOS only if native paths); matrix Node versions from `engines` up to current LTS. Run the installed-tarball CLI in the matrix.
+
+## License
+
+`LICENSE` file at root, SPDX `license` field matching it, copyright holder and year. Check dependency licenses are compatible.
+
+## Common mistakes
+
+| Mistake | Fix |
+|---|---|
+| `types` after `default` in `exports` | `types` first |
+| No `files` → ships tests/secrets | allowlist + `npm pack --dry-run` in CI |
+| Works in repo, breaks installed | install tarball in temp project |
+| Peer dep as hard dependency | optional peer + subpath export |
+| Long-lived `NPM_TOKEN`, repeat laptop publishes | OIDC trusted publishing; laptop only for the one-time bootstrap |
+| Bare package name taken, docs say `npx name` | scope the package, document `npx @scope/name` |
+| `node --test "test/*.js"` fails on Node 20; `.ts` under `test/` runs on 24 | plain `node --test`; types check outside `test/` |
+| Snippets never run in a real app | scratch-app check, list versions tested |
+| Floating `actions/x@v4` | pin SHA |
+| No CHANGELOG / untagged releases | CHANGELOG + `vX.Y.Z` tags |
+| Only ubuntu CI for a CLI | add windows-latest |
+| Unlisted subpath import works by accident | `exports` is closed; test every entry |
+| `bin` missing shebang / CRLF | shebang + `.gitattributes` `eol=lf` |
+| README lacks install/quickstart | see README must-haves |
+
+## One-page checklist
+
+- [ ] name free/scoped; metadata + SPDX license + LICENSE
+- [ ] `exports` (types first), `files`, `engines`, `type`, `sideEffects`, `bin` shebang
+- [ ] deps minimal; peers optional where needed
+- [ ] typecheck + types usage test in verify
+- [ ] `check:pack`: dry-run list, tarball import of every export, publint, attw
+- [ ] CHANGELOG, SemVer, tag matches version
+- [ ] release-please + human-merged release PR, `publish.yml` (dispatch, idempotent, tag==version, `--provenance`, OIDC, Node 24)
+- [ ] first-publish bootstrap done, trusted publisher configured, no `NPM_TOKEN`
+- [ ] docs snippets run in real apps; versions stated
+- [ ] contribution files: CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, templates, releasing.md
+- [ ] lockfile, `npm ci`, `npm audit`, SHA-pinned actions, Dependabot
+- [ ] CI matrix ubuntu+windows (CLI/native), Node versions from `engines`
+- [ ] README: badges, install, quickstart, API, limits, license

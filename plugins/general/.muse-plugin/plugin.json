@@ -35,6 +35,10 @@
         "path": "skills/repo-foundations/SKILL.md"
       },
       {
+        "id": "npm-module-foundations",
+        "path": "skills/npm-module-foundations/SKILL.md"
+      },
+      {
         "id": "course-lab-workflow",
         "path": "skills/course-lab-workflow/SKILL.md"
       },

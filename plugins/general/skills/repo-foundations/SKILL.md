@@ -35,6 +35,14 @@ first; preserve existing work and avoid speculative infrastructure.
    Bundled helpers in `scripts/`: `check_slice_ownership.py`, `worktree.py`,
    `docs_check.py`, `verify.py`, `release_prepare.py`.
 
+## Specializations
+
+Some project types add rules on top of these foundations. Apply this skill first,
+then the specialization; the specialization never repeats the rules above.
+
+- **Open-source NPM packages** (libraries, CLIs, framework wrappers):
+  `npm-module-foundations`.
+
 ## Workflow
 
 1. Inspect product constraints, source layout, tests, docs, toolchain, hooks, CI,
