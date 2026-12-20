@@ -1,6 +1,6 @@
-# my-agent-skills
+# AgentCards
 
-<p align="center"><img src="plugins/general/assets/logo.png" alt="my-agent-skills logo" width="120"></p>
+<p align="center"><img src="plugins/general/assets/logo.png" alt="AgentCards logo" width="120"></p>
 
 AI agent skill library, packaged as a plugin marketplace for Claude Code and kept compatible with GitHub Copilot CLI, Codex, Muse Code, and Gemini CLI.
 
@@ -13,8 +13,8 @@ Skills live in one plugin (`general`). Each skill is a self-contained folder wit
 ### Claude Code
 
 ```
-/plugin marketplace add mariosakka/my-agent-skills
-/plugin install general@mario-agent-skills
+/plugin marketplace add mariosakka/agent-cards
+/plugin install general@agent-cards
 ```
 
 Notes for a private repo:
@@ -24,7 +24,7 @@ Notes for a private repo:
 ### GitHub Copilot CLI
 
 ```bash
-copilot plugin marketplace add mariosakka/my-agent-skills
+copilot plugin marketplace add mariosakka/agent-cards
 ```
 
 Copilot CLI reads `.claude-plugin/marketplace.json`. For installing a plugin from it, run `copilot plugin --help` or see the [Copilot CLI plugin docs](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/plugins-marketplace).
@@ -32,7 +32,7 @@ Copilot CLI reads `.claude-plugin/marketplace.json`. For installing a plugin fro
 ### Codex
 
 ```bash
-codex plugin marketplace add mariosakka/my-agent-skills
+codex plugin marketplace add mariosakka/agent-cards
 ```
 
 Then install the plugins from the marketplace, see the [Codex plugin docs](https://developers.openai.com/codex/plugins/build).
@@ -46,7 +46,7 @@ Muse plugins are behind `MUSE_EXPERIMENTAL_PLUGINS=1`. The `.muse-plugin/marketp
 **Gemini has no plugin marketplace, so it can't install this repo automatically.** Its extensions only auto-discover a root `skills/` directory, and this repo keeps skills under `plugins/`. Install each skill yourself with `gemini skills install`, using `--path` to point at the skill's folder:
 
 ```bash
-REPO=https://github.com/mariosakka/my-agent-skills.git
+REPO=https://github.com/mariosakka/agent-cards.git
 
 # general
 gemini skills install $REPO --path plugins/general/skills/explanation-notebooks --consent
@@ -106,7 +106,7 @@ Notes:
 4. Update: marketplace tools pick it up on marketplace update. For Gemini, add a `gemini skills install` line to the Gemini section above.
 
 ```
-my-agent-skills/
+agent-cards/
 └── plugins/
     └── general/
         └── skills/

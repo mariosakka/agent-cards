@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   metadata:
-    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'mariosakka/my-agent-skills'
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'mariosakka/agent-cards'
     runs-on: ubuntu-latest
     permissions:
       contents: read

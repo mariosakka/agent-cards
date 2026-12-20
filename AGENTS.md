@@ -1,4 +1,4 @@
-# my-agent-skills
+# AgentCards
 
 Plugin marketplace of agent skills. One plugin (`general`) under `plugins/general/`; each skill is a folder with a `SKILL.md`. See [README.md](README.md) for install steps.
 
