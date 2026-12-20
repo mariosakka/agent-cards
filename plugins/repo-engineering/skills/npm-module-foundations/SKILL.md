@@ -27,6 +27,8 @@ Default to **ESM-only** (`type: module`) if `engines.node >= 20`; modern Node ca
 
 Hand-written `.d.ts` is fine for small APIs; generate (`tsc --declaration`) when source is TS. Either way: `tsc --noEmit` in `verify`, plus a **types usage test** (a `.ts` file importing every export and calling it, with `@ts-expect-error` for misuse) under `strict` + `nodenext`. Keep that file **outside `test/`** (e.g. `types-check/`): Node 22.18+/24 `node --test` executes `.ts` files it finds there.
 
+**Ship declaration files, never TypeScript source.** `exports["."].types` (and the top-level `types`) must point to a built `.d.ts`/`.d.cts` file that is in the tarball. Pointing it at `./src/index.ts` makes consumers' compilers read raw `.ts` from `node_modules` (often rejected or slow), and npm then omits the "built-in TypeScript declarations" badge next to the package name, which is the quick visible symptom. Check: `npm pack --dry-run --json` lists a `.d.ts` file for every `types` target.
+
 ## Verify the tarball (before every release)
 
 1. `npm pack --dry-run --json`: file list matches expectation (no tests, secrets, `.env`, big fixtures; has every `exports`/`bin` target).
@@ -96,6 +98,7 @@ One zero-dependency **core** + thin wrappers. Decide the layout before the first
 | Mistake | Fix |
 |---|---|
 | `types` after `default` in `exports` | `types` first |
+| `types` points at `src/*.ts`, no `.d.ts` in the tarball, no TS badge on npm | emit declarations (`tsc --emitDeclarationOnly`) into `dist/` and point `types` there |
 | No `files` → ships tests/secrets | allowlist + `npm pack --dry-run` in CI |
 | Works in repo, breaks installed | install tarball in temp project |
 | Peer dep as hard dependency | optional peer, declared on the wrapper only |
