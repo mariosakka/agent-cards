@@ -69,6 +69,12 @@ jobs:
             echo "Only Dependabot commits; skipping change-sync check (PR run already validated them)."
             exit 0
           fi
+          # Squash-merge commits end in "(#N)"; their PR run already enforced this check
+          # against the PR body, which the squash commit message does not carry.
+          if [ -z "$(git log --format=%s "$BASE_SHA..$GITHUB_SHA" | grep -v -E '\(#[0-9]+\)$')" ]; then
+            echo "Only pull-request squash merges; skipping change-sync check (PR run already validated them)."
+            exit 0
+          fi
           export DOC_SYNC_BYPASS_REASON="$(git log --format=%B "$BASE_SHA..$GITHUB_SHA")"
           export TEST_SYNC_BYPASS_REASON="$DOC_SYNC_BYPASS_REASON"
           python scripts/check_docs_sync.py "$BASE_SHA" "$GITHUB_SHA"
