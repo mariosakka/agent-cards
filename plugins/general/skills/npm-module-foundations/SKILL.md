@@ -49,7 +49,7 @@ SemVer. Breaking = removed/renamed export, changed default, raised `engines`, dr
 
 ## Supply chain
 
-Commit `package-lock.json`; CI uses `npm ci` only. Test script is plain `node --test` (Node 20 does not expand globs; a directory argument breaks on Node 24). Dependabot major bumps (parser/runtime libs) are reviewed against the test suite, never merged blindly. `npm audit --omit=dev --audit-level=high` in CI. Pin third-party actions to commit SHAs. Enable Dependabot/Renovate (npm + github-actions, grouped, weekly). Minimise dependencies; review new ones for maintainers, install scripts, size. Consumers' `ignore-scripts` must work: never rely on `postinstall`; for CI/dev installs consider `npm ci --ignore-scripts` and run needed builds explicitly.
+Commit `package-lock.json`; CI uses `npm ci` only. Test script is plain `node --test` (Node 20 does not expand globs; a directory argument breaks on Node 24). Dependabot major bumps (parser/runtime libs) are reviewed against the test suite, never merged blindly; bot merge rules and stale-branch handling are in `repo-foundations` (CI and release reference). A major that raises the minimum Node version means raising `engines` and the CI matrix together. `npm audit --omit=dev --audit-level=high` in CI. Pin third-party actions to commit SHAs. Enable Dependabot/Renovate (npm + github-actions, grouped, weekly). Minimise dependencies; review new ones for maintainers, install scripts, size. Consumers' `ignore-scripts` must work: never rely on `postinstall`; for CI/dev installs consider `npm ci --ignore-scripts` and run needed builds explicitly.
 
 ## Package README must-haves
 
@@ -61,7 +61,7 @@ Every install command, import and framework snippet in README/docs is run in a r
 
 ## Open-source contribution surface
 
-Besides the package: `LICENSE`, `README` (written as a project, not a research report: pitch, install, quickstart, status), `CONTRIBUTING.md` (setup, `npm run verify`, commit convention), `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CHANGELOG.md`, issue and PR templates, `AGENTS.md` + `CLAUDE.md`, topics/description on the GitHub repo, `docs/releasing.md`. Changes from outside contributors run the same CI with no secrets.
+Besides the package: `LICENSE`, `README` (written as a project, not a research report: pitch, install, quickstart, status), `CONTRIBUTING.md` (setup, `npm run verify`, commit convention), `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CHANGELOG.md`, issue and PR templates, `AGENTS.md` + `CLAUDE.md`, topics/description on the GitHub repo, `docs/releasing.md`. Changes from outside contributors run the same CI with no secrets. Branch auto-delete, PR/issue templates and `.gitattributes` come from the `repo-foundations` governance baseline; do not duplicate them here.
 
 ## Framework-wrapper modules
 
