@@ -33,12 +33,15 @@ first; preserve existing work and avoid speculative infrastructure.
    tasks. Follow [roadmap guidance](references/roadmaps.md). Parallel agents get
    disjoint `Owns` slices, a shared-files protocol, and a boundary check.
    Bundled helpers in `scripts/`: `check_slice_ownership.py`, `worktree.py`,
-   `docs_check.py`, `verify.py`, `release_prepare.py`.
+   `docs_check.py`, `verify.py`, `release_prepare.py`, `check_governance.py`
+   (SECURITY.md, CODEOWNERS, label taxonomy).
 
 ## Specializations
 
 Some project types add rules on top of these foundations. Apply this skill first,
-then the specialization; the specialization never repeats the rules above.
+then the specialization; the specialization never repeats the rules above. A
+specialization must call this skill first with the Skill tool and should ship a
+checker that re-runs this skill's audit as a gate.
 
 - **Open-source NPM packages** (libraries, CLIs, framework wrappers):
   `npm-module-foundations`.

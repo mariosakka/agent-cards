@@ -5,7 +5,7 @@ description: Use when creating, reviewing, or releasing an open-source NPM packa
 
 # NPM Module Foundations
 
-Apply `repo-foundations` first; this skill only adds npm-specific rules. Do not restate its CI, hooks, secrets, docs or roadmap rules. Detail and commands: [npm checklist and recipes](references/npm-details.md).
+**Step 0, before anything else: call the Skill tool with `repo-foundations` (`general:repo-foundations` when installed as a plugin) and follow it**, even for a small npm change. Then run `python <skill-dir>/scripts/check_npm_package.py <package-dir>`: it runs the `repo-foundations` audit and governance check first and stops if either fails, so skipping step 0 cannot pass. This skill only adds npm-specific rules. Do not restate its CI, hooks, secrets, docs or roadmap rules. Detail and commands: [npm checklist and recipes](references/npm-details.md).
 
 ## package.json
 
