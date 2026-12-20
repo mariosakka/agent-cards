@@ -125,5 +125,8 @@ done < <(find . -name '*.sh' -not -path './.git/*' -not -path './node_modules/*'
 python plugins/repo-engineering/skills/repo-foundations/scripts/check_agent_instructions.py . \
   || fail "agent instruction file checks"
 
+python plugins/repo-engineering/skills/repo-foundations/scripts/check_governance.py . \
+  || fail "governance file checks"
+
 if [ "$fails" -gt 0 ]; then echo "validate.sh: $fails failure(s)"; exit 1; fi
 echo "validate.sh: OK (${#skills[@]} skills, ${#plugin_names[@]} plugins)"

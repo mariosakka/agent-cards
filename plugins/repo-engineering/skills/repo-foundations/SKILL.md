@@ -35,7 +35,8 @@ first; preserve existing work and avoid speculative infrastructure.
    Bundled helpers in `scripts/`: `check_slice_ownership.py`, `worktree.py`,
    `docs_check.py`, `verify.py`, `release_prepare.py`, `check_governance.py`
    (SECURITY.md, CODEOWNERS, label taxonomy), `foundations_gate.py` (audit plus
-   governance, the gate every specialization runs first).
+   governance, the gate every specialization runs first). Run
+   `check_governance.py` in CI, the local validate scripts and the pre-push hook.
 
 ## Specializations
 
