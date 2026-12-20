@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.19.0](https://github.com/mariosakka/agent-cards/compare/general-v0.18.0...general-v0.19.0) (2026-12-20)
+
+
+### Features
+
+* **general:** enforce governance and npm rules with scripts and tests ([#55](https://github.com/mariosakka/agent-cards/issues/55)) ([a74f056](https://github.com/mariosakka/agent-cards/commit/a74f0567861dfeafae47f31baed0e1b89e9eb7d3))
+
 ## [0.18.0](https://github.com/mariosakka/my-agent-skills/compare/general-v0.17.0...general-v0.18.0) (2026-12-20)
 
 
