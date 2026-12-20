@@ -4,7 +4,7 @@
 Usage: check_npm_package.py <package-dir> [--skip-foundations]
 
 Step 1 (gate): the sibling repo-foundations skill must be installed, and its
-foundations_audit.py and check_governance.py must pass. Nothing else runs until
+foundations_gate.py must pass. Nothing else runs until
 they do, so repo-foundations always comes first. Set REPO_FOUNDATIONS_DIR to use
 another copy of the skill.
 Step 2: package.json, exports, files, engines, lockfile and peer-dependency rules.
@@ -27,18 +27,16 @@ def foundations_dir():
 
 
 def run_gate(repo):
-    """Run the repo-foundations scripts; return a list of failures."""
+    """Run the repo-foundations gate script; return a list of failures."""
     skill = foundations_dir()
-    failures = []
-    for script in ("foundations_audit.py", "check_governance.py"):
-        path = skill / "scripts" / script
-        if not path.is_file():
-            return [f"repo-foundations skill not found at {skill}: install and apply it first ({script} missing)"]
-        result = subprocess.run([sys.executable, str(path), str(repo)], capture_output=True, text=True)
-        if result.returncode != 0:
-            lines = [l for l in result.stdout.splitlines() if l.startswith(("WARN", "FAIL", "  -"))]
-            failures.append(f"repo-foundations {script} failed: " + "; ".join(lines or [result.stdout.strip()]))
-    return failures
+    path = skill / "scripts" / "foundations_gate.py"
+    if not path.is_file():
+        return [f"repo-foundations skill not found at {skill}: install and apply it first (foundations_gate.py missing)"]
+    result = subprocess.run([sys.executable, str(path), str(repo)], capture_output=True, text=True)
+    if result.returncode == 0:
+        return []
+    lines = [line.strip("- ").strip() for line in result.stdout.splitlines() if line.startswith("  - ")]
+    return ["repo-foundations gate failed: " + "; ".join(lines or [result.stdout.strip()])]
 
 
 def type_first(conditions, path):

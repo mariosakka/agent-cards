@@ -5,7 +5,7 @@ description: Use when preparing a repository to be public and accept outside con
 
 # Open-Source Project Foundations
 
-Specialization of `repo-foundations`: apply that first. This skill covers only what a public project adds. Ecosystem skills (for example `npm-module-foundations`) defer here for the contribution surface.
+Specialization of `repo-foundations`. **Step 0, before anything else: call the Skill tool with `repo-foundations` (`general:repo-foundations` when installed as a plugin) and follow it.** Then run `python <skills-dir>/repo-foundations/scripts/foundations_gate.py <repo>` and do not continue until it passes. This skill covers only what a public project adds. Ecosystem skills (for example `npm-module-foundations`) defer here for the contribution surface.
 
 ## Before building
 

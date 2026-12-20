@@ -47,6 +47,10 @@
         "path": "skills/dependency-update-triage/SKILL.md"
       },
       {
+        "id": "cross-platform-app-foundations",
+        "path": "skills/cross-platform-app-foundations/SKILL.md"
+      },
+      {
         "id": "npm-module-foundations",
         "path": "skills/npm-module-foundations/SKILL.md"
       },

@@ -393,7 +393,7 @@ def test_npm_skill_forces_repo_foundations_first_and_ships_an_enforcing_checker(
     assert "Step 0" in intro and "Skill tool" in intro and "repo-foundations" in intro
     assert "check_npm_package.py" in intro
     script = (npm / "scripts" / "check_npm_package.py").read_text(encoding="utf-8")
-    assert "foundations_audit.py" in script and "check_governance.py" in script
+    assert "foundations_gate.py" in script
 
 
 def test_repo_foundations_enforces_governance_through_a_script_wired_into_ci():
@@ -401,3 +401,20 @@ def test_repo_foundations_enforces_governance_through_a_script_wired_into_ci():
     assert "check_governance.py" in (repo / "SKILL.md").read_text(encoding="utf-8")
     workflow = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "validate.yml").read_text(encoding="utf-8")
     assert "check_governance.py" in workflow
+
+
+def test_every_specialization_runs_repo_foundations_first_and_is_registered():
+    repo = next(skill for skill in SKILLS if skill.name == "repo-foundations")
+    text = (repo / "SKILL.md").read_text(encoding="utf-8")
+    section = text.split("## Specializations")[1].split("## Workflow")[0]
+    names = set(re.findall(r"`([a-z0-9-]+)`", section)) - {"repo-foundations"}
+    assert names, "no specializations listed"
+    readme = (Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8")
+    muse = (Path(__file__).resolve().parents[1] / "plugins" / "general" / ".muse-plugin" / "plugin.json").read_text(encoding="utf-8")
+    for name in sorted(names):
+        skill = next((s for s in SKILLS if s.name == name), None)
+        assert skill, f"{name} is listed as a specialization but has no skill folder"
+        intro = (skill / "SKILL.md").read_text(encoding="utf-8").split("\n## ")[0]
+        assert "Step 0" in intro and "Skill tool" in intro and "repo-foundations" in intro, name
+        assert "foundations_gate.py" in intro or "check_npm_package.py" in intro, name
+        assert f"skills/{name}" in readme and f'"skills/{name}/SKILL.md"' in muse, f"{name} not registered"

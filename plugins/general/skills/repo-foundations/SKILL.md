@@ -34,14 +34,16 @@ first; preserve existing work and avoid speculative infrastructure.
    disjoint `Owns` slices, a shared-files protocol, and a boundary check.
    Bundled helpers in `scripts/`: `check_slice_ownership.py`, `worktree.py`,
    `docs_check.py`, `verify.py`, `release_prepare.py`, `check_governance.py`
-   (SECURITY.md, CODEOWNERS, label taxonomy).
+   (SECURITY.md, CODEOWNERS, label taxonomy), `foundations_gate.py` (audit plus
+   governance, the gate every specialization runs first).
 
 ## Specializations
 
 Some project types add rules on top of these foundations. Apply this skill first,
 then the specialization; the specialization never repeats the rules above. A
-specialization must call this skill first with the Skill tool and should ship a
-checker that re-runs this skill's audit as a gate.
+specialization must open with a Step 0: call this skill with the Skill tool,
+then run `foundations_gate.py`. A structure test enforces this for every skill
+listed here.
 
 - **Open-source NPM packages** (libraries, CLIs, framework wrappers):
   `npm-module-foundations`.
@@ -52,6 +54,8 @@ checker that re-runs this skill's audit as a gate.
   runs): `release-automation`.
 - **Dependency-bot pull requests** (majors, raised runtime minimums, stale
   branches): `dependency-update-triage`.
+- **Cross-platform apps** (one product on several operating systems or form
+  factors, any technology): `cross-platform-app-foundations`.
 
 ## Workflow
 

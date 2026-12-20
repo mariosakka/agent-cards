@@ -59,6 +59,7 @@ gemini skills install $REPO --path plugins/general/skills/npm-module-foundations
 gemini skills install $REPO --path plugins/general/skills/open-source-project-foundations --consent
 gemini skills install $REPO --path plugins/general/skills/release-automation --consent
 gemini skills install $REPO --path plugins/general/skills/dependency-update-triage --consent
+gemini skills install $REPO --path plugins/general/skills/cross-platform-app-foundations --consent
 gemini skills install $REPO --path plugins/general/skills/course-lab-workflow --consent
 gemini skills install $REPO --path plugins/general/skills/exam-quiz-site --consent
 ```
@@ -87,6 +88,7 @@ Notes:
 | [`open-source-project-foundations`](plugins/general/skills/open-source-project-foundations/SKILL.md) | Specialization of `repo-foundations` for public projects in any ecosystem: name and license checks, README, examples and generated screenshots, contribution and security files, repository settings |
 | [`release-automation`](plugins/general/skills/release-automation/SKILL.md) | Specialization of `repo-foundations` for automated releases: release PRs, dispatched publish workflows, bot permissions, first-publish bootstrap, failed-run triage |
 | [`dependency-update-triage`](plugins/general/skills/dependency-update-triage/SKILL.md) | Specialization of `repo-foundations` for dependency-bot pull requests: majors, raised runtime minimums, lockfile rebases, stale branches, branch auto-delete |
+| [`cross-platform-app-foundations`](plugins/general/skills/cross-platform-app-foundations/SKILL.md) | Specialization of `repo-foundations` for apps on several platforms, in any technology: support matrix, shared core and platform shells, capability interfaces, parity matrix, per-platform CI and packaging, signing, updates and migrations |
 | [`course-lab-workflow`](plugins/general/skills/course-lab-workflow/SKILL.md) | Creates, solves and documents course labs end to end: repository setup, shared code and executed notebooks, a submission document and a cumulative course overview (replaces `lab-creation`) |
 | [`exam-quiz-site`](plugins/general/skills/exam-quiz-site/SKILL.md) | Builds a local quiz website (timed mode, prev/next, practice-wrong-only, reset) from an exam-dump PDF: parallel extraction agents, source and official-docs audits, doubtful-answer flags, plus a question-bank validator |
 
