@@ -40,7 +40,7 @@ SemVer. Breaking = removed/renamed export, changed default, raised `engines`, dr
 
 ## Release
 
-- Default model (matches the author's `sprouts` repo): **release-please** (config + `.release-please-manifest.json`, `bump-minor-pre-major`) opens a release PR from Conventional Commits; a **human merges it**; the created release dispatches `publish.yml` (`workflow_dispatch`, input `tag_name`). Do not auto-merge release PRs unless the owner asked.
+- Default model: **release-please** (config + `.release-please-manifest.json`, `bump-minor-pre-major`) opens a release PR from Conventional Commits; a **human merges it**; the created release dispatches `publish.yml` (`workflow_dispatch`, input `tag_name`). Do not auto-merge release PRs unless the owner asked.
 - `publish.yml`: checkout the tag, `npm ci`, `npm run verify`, then an **idempotent** publish script (template in [npm checklist and recipes](references/npm-details.md)) that fails if the tag differs from `package.json` and skips versions already on the registry, then `npm publish --access public --provenance`.
 - **Trusted publishing (OIDC)**: `permissions: id-token: write, contents: read`, **Node 24** (npm >= 11.5.1), no stored token, no `NPM_TOKEN` secret. The trusted publisher (owner, repo, workflow file `publish.yml`) is configured on npmjs.com in the package's settings, **after** the package exists.
 - **Bootstrap:** the first version must be published once by an authenticated maintainer (`npm publish --access public`), because trusted publishing attaches to an existing package. After that, only the workflow publishes. Say so in `docs/releasing.md`.

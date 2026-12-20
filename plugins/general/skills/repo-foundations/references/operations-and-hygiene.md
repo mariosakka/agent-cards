@@ -1,6 +1,6 @@
 # Operations And Hygiene
 
-Lessons from running a mobile project with hooks, CI, devices and delegated
+Practical guidance on hooks, CI, devices and delegated
 agents. Apply what fits the project.
 
 ## Git And CI

@@ -2,11 +2,9 @@
 
 <p align="center"><img src="plugins/general/assets/logo.png" alt="my-agent-skills logo" width="120"></p>
 
-Personal AI agent skill library, packaged as a plugin marketplace for Claude Code and kept compatible with GitHub Copilot CLI, Codex, Muse Code, and Gemini CLI.
+AI agent skill library, packaged as a plugin marketplace for Claude Code and kept compatible with GitHub Copilot CLI, Codex, Muse Code, and Gemini CLI.
 
 Skills live in one plugin (`general`). Each skill is a self-contained folder with a `SKILL.md` file that tells the agent what to do and how.
-
-The repo is private, so every install path needs git credentials for `mariosakka/my-agent-skills`.
 
 ---
 
@@ -66,7 +64,7 @@ Install only the skills you want. `--consent` skips the security confirmation pr
 
 Notes:
 - There is no auto-update. To pick up changes, uninstall a skill and install it again.
-- The repo is private, so the install needs git credentials for `mariosakka/my-agent-skills` (for example `gh auth login`). This has not been tested with Gemini.
+- This has not been tested with Gemini.
 - Command syntax is from the [Gemini CLI skills docs](https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/skills.md).
 ---
 
@@ -83,10 +81,8 @@ Notes:
 | [`report-to-pdf`](plugins/general/skills/report-to-pdf/SKILL.md) | Renders a Markdown report into a consistently styled PDF (title page, TOC, syntax-highlighted code, tables, SVG figures with captions, definition boxes, LaTeX or Unicode maths) |
 | [`repo-foundations`](plugins/general/skills/repo-foundations/SKILL.md) | Establishes project-specific structure, typed docs/scripts layout and index checks, testing, CI and one-command verification, release, parallel-agent worktree safety, privacy, and workspace standards |
 | [`npm-module-foundations`](plugins/general/skills/npm-module-foundations/SKILL.md) | Specialization of `repo-foundations` for open-source NPM packages: name conflicts, `exports` and types, tarball checks (publint, attw), release-please plus trusted publishing, supply chain, framework wrappers and CLI modules, contribution files |
-| [`course-lab-workflow`](plugins/general/skills/course-lab-workflow/SKILL.md) | Creates, solves and documents course labs end to end: repository setup, shared code and executed notebooks, a Moodle-style submission and a cumulative course overview (replaces `lab-creation`) |
-| [`exam-quiz-site`](plugins/general/skills/exam-quiz-site/SKILL.md) | Builds a local quiz website (timed mode, prev/next, practice-wrong-only, reset) from an exam-dump PDF: parallel extraction agents, source and Microsoft-docs audits, doubtful-answer flags, plus a question-bank validator |
-
-The old `homepage` skill is gone; the Desk VS Code extension (`mariosakka/vscode-desk`) replaces it.
+| [`course-lab-workflow`](plugins/general/skills/course-lab-workflow/SKILL.md) | Creates, solves and documents course labs end to end: repository setup, shared code and executed notebooks, a submission document and a cumulative course overview (replaces `lab-creation`) |
+| [`exam-quiz-site`](plugins/general/skills/exam-quiz-site/SKILL.md) | Builds a local quiz website (timed mode, prev/next, practice-wrong-only, reset) from an exam-dump PDF: parallel extraction agents, source and official-docs audits, doubtful-answer flags, plus a question-bank validator |
 
 ---
 

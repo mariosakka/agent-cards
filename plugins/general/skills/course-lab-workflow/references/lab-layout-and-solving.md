@@ -1,6 +1,6 @@
 # Lab layout and solving
 
-Follow the course repository's own layout when it has one. This is the layout that worked for a numbered course repository (worked example: an energy-management course, labs 2 to 6).
+Follow the course repository's own layout when it has one. This is a layout that suits a numbered course repository.
 
 ```
 lab-N/
@@ -9,7 +9,7 @@ lab-N/
   explanation-notebooks/
     jupyter notebooks/                   <name>-simple.ipynb, <name>-in-depth.ipynb, images/ (SVG diagrams)
     visual explanations/<name>/          <name>.md + figures/ (committed), <name>.pdf (never committed)
-  moodle-submission/                     submission source, runner script, figures (see moodle-submission.md)
+  submission/                     submission source, runner script, figures (see submission.md)
 overview/                                cumulative report (see course-overview.md)
 tools/                                   build scripts: docs, submission, overview
 ```
@@ -24,13 +24,13 @@ Register each new lab in the root README table and in the docs build script's jo
 4. **Write two executed notebooks** that answer every sub-question, including the optional extension: a simple one (plain words, analogies, minimal maths) and an in-depth one (precise definitions, formulas, assumptions, limits). Run them from their own folder, with `shared/` added to `sys.path` by a relative path. The writing rules (definitions in a box at first use, no opening glossary, interpretation of values, no tables, no meta comments) come from the `explanation-notebooks` skill; follow them instead of restating them.
 5. **Draw spatial and process ideas as real SVG files** in `images/`, with an italic `*Figure: ...*` caption line below each reference. Every device, instrument or piece of equipment that gets defined has its own labelled diagram right after its definition box. Render each SVG and look at it: labels must not overlap and arrows must show. Never use ASCII art.
 6. **Build the markdown companion and the PDF** with the `report-to-pdf` skill: notebook to markdown plus figures, then markdown to PDF. A full build rasterises every SVG and takes minutes: run it in the background and build only the labs you changed. Render a few PDF pages to PNG and look at them (figures present, boxes not clipped, no raw `$...$`).
-7. **Optional deliverables**: the Moodle submission and the course overview, when the user asks for them.
+7. **Optional deliverables**: the submission document and the course overview, when the user asks for them.
 
 ## Commit rules
 
 - Commit the notebooks, `shared/`, `images/`, the markdown companions and their `figures/`, the submission source and the overview parts. Never commit PDFs (the assignment's or the built ones) or `.docx` files.
 - Commit and push only when asked. Stage explicit paths; check `git status` for deletions or edits you did not make before committing.
-- A repository on Google Drive prints a harmless `bad object refs/desktop.ini` / repack error on every git command; the commit and push still succeed.
+- A repository in a cloud-synced folder (Google Drive, OneDrive) prints a harmless `bad object refs/desktop.ini` / repack error on every git command; the commit and push still succeed.
 
 ## Environment
 

@@ -38,7 +38,7 @@ Turns an exam-dump PDF into a local, single-file quiz site plus a verified `ques
 5. **Re-verify the suspects** in parallel: questions whose answer image was blank, whose answer came from the explanation, duplicates of an option text, garbled stems, options that do not fit the stem (a pasted-in wrong option pool is common).
 6. **Audit in two independent passes, in parallel** (agents write reports only, never edit `questions.json`):
    - *Source fidelity*: re-read every question from the PDF text and images and diff text, options, answer and matrix pools.
-   - *Docs correctness*: map each question to the official study-guide skill and fetch the matching Microsoft Learn/docs page. Every verdict must quote a page that was actually fetched; otherwise it is `unverified`, never `ok`. Expect outdated or renamed services and defective source items.
+   - *Docs correctness*: map each question to the official study-guide skill and fetch the matching page of the vendor's official documentation. Every verdict must quote a page that was actually fetched; otherwise it is `unverified`, never `ok`. Expect outdated or renamed services and defective source items.
 7. **Apply** fixes for extraction errors; turn real doubts into `sus` banners and `docs_*` fields. Agents often skip their own spot-checks, so run the validator and a few manual spot checks yourself.
 8. **Look for duplicates and patterns** (token overlap on question plus options; boilerplate stems like "Select Yes or No" make naive similarity useless). Dropping a duplicate changes the numbering, so ask first.
 9. **Serve and test in a browser**: load a question, check, wrong-only, timed (stop on pick, pause), reset. Clear the test answers from `localStorage` afterwards.

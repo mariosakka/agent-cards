@@ -100,14 +100,14 @@ function start(m){
 const H1=['Background','Current environment','Business requirements','Technical requirements','Issues and constraints','Problem statement'];
 const H2=['Channels','Identity and access','Data sources','Integration mechanisms','Omnichannel support','Self-service capabilities','Human escalation','Knowledge integration','Performance metrics','Platform constraints','Authentication','Compliance and security','Monitoring and maintenance'];
 const ABBR=/\b(Inc|e\.g|i\.e|vs|etc|No|Ltd|Corp)\.$/;
-// shortcut: headings are the known lists above (found in the AB-620 bank); unknown headings just render as plain text.
+// shortcut: headings are the known lists above; unknown headings just render as plain text.
 function splitCase(text){ // [{h, body, dashed}]; the text stays intact, headings and separators only drive the layout
  const dashed=/(?:^|\s)Background\s-\s/.test(text);
  const re=new RegExp('(?:^|\\s)('+H1.join('|')+')(?:\\s-\\s|\\s(?=[A-Z]))','g'),hits=[...text.matchAll(re)];
  if(!hits.length)return [{h:'Case study',body:text,dashed}];
  return hits.map((m,i)=>({dashed,h:m[1],body:text.slice(m.index+m[0].length,i+1<hits.length?hits[i+1].index:undefined).trim()}));
 }
-function labelSplit(s){ // break before "Label: text" runs, but not inside a capitalised name ("Microsoft Teams:")
+function labelSplit(s){ // break before "Label: text" runs, but not inside a capitalised name ("Acme Chat:")
  const cuts=[0];
  for(const m of s.matchAll(/\s(?=[A-Z][\w-]*(?: [\w/&-]+){0,3}: )/g)){
   const prev=s.slice(0,m.index).match(/(\S+)$/);
@@ -226,7 +226,7 @@ function feedback(q,sel){
  $('#fb').innerHTML=`<div class="result${ok?'':' bad'}"><h3 class="${ok?'ok':'bad'}">${ok?'✓ Correct':'✕ Incorrect'}</h3>`
   +(ok?'':`<h4>Correct answer</h4><p>${esc(correctText(q))}</p>`)
   +(q.explanation?`<h4>Explanation</h4><p>${esc(q.explanation)}</p>`:'')
-  +(q.docs_explanation&&q.docs_explanation!==q.explanation?`<h4>From Microsoft docs</h4><p>${esc(q.docs_explanation)}${q.docs_note?`\n${esc(q.docs_note)}`:''}</p>`:'')
+  +(q.docs_explanation&&q.docs_explanation!==q.explanation?`<h4>From the official docs</h4><p>${esc(q.docs_explanation)}${q.docs_note?`\n${esc(q.docs_note)}`:''}</p>`:'')
   +(q.sus&&vt?`<h4>Review note</h4><p>${esc(vt)}</p>`:'')+links(q)+'</div>';
 }
 document.addEventListener('keydown',e=>{if(!queue.length||!$('#chk'))return;if(e.key=='ArrowRight'&&idx<queue.length-1)go(1);if(e.key=='ArrowLeft'&&idx>0)go(-1)});

@@ -3,7 +3,7 @@ name: course-lab-workflow
 description: >-
   Create, solve and document coursework labs end to end: set up the course
   repository, solve each assignment with runnable shared code and executed
-  notebooks, write the explanation documents, the Moodle-style submission and
+  notebooks, write the explanation documents, the submission document and
   a cumulative course overview. Supersedes the former lab-creation skill; use
   it whenever a lab, assignment, practical exercise or course lab repository
   is created, completed, extended or submitted.
@@ -17,7 +17,7 @@ a notebook, or an AI exercise. Respect the user's requested depth and deliverabl
 
 It covers the whole life of a course lab repository: the repository itself
 (the Course Repository section below), understanding and building each lab, the optional deliverables
-(explanation notebooks, a Moodle-style submission, a course overview) and the
+(explanation notebooks, a submission document, a course overview) and the
 hand-off. The details of the deliverables live in `references/`; read only the
 file for the deliverable the user asked for.
 
@@ -26,7 +26,7 @@ file for the deliverable the user asked for.
 | Need | Read |
 |---|---|
 | Layout of a lab, where computation lives, solving every sub-question, building the documents | `references/lab-layout-and-solving.md` |
-| The document a team uploads to Moodle (Word-style PDF with code and results) | `references/moodle-submission.md` |
+| The document a team uploads (Word-style PDF with code and results) | `references/submission.md` |
 | A short cumulative report over all labs, extended lab by lab | `references/course-overview.md` |
 | Mistakes that cost time before (escape bugs, page gaps, stale edits) | `references/pitfalls.md` |
 
