@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "name": "general",
+  "displayName": "General",
+  "version": "0.20.0",
+  "description": "General-purpose skills: PR inspection, syntax explanation, humanizing text, Markdown-to-PDF reports, teaching explanations from any source material, repository foundations, course lab workflow, exam quiz websites",
+  "compat": {
+    "source": "native",
+    "manifestDir": ".muse-plugin"
+  },
+  "capabilities": {
+    "skills": [
+      {
+        "id": "explanation-notebooks",
+        "path": "skills/explanation-notebooks/SKILL.md"
+      },
+      {
+        "id": "explain-syntax",
+        "path": "skills/explain-syntax/SKILL.md"
+      },
+      {
+        "id": "humanizer",
+        "path": "skills/humanizer/SKILL.md"
+      },
+      {
+        "id": "pr-inspect-and-act",
+        "path": "skills/pr-inspect-and-act/SKILL.md"
+      },
+      {
+        "id": "report-to-pdf",
+        "path": "skills/report-to-pdf/SKILL.md"
+      },
+      {
+        "id": "repo-foundations",
+        "path": "skills/repo-foundations/SKILL.md"
+      },
+      {
+        "id": "open-source-project-foundations",
+        "path": "skills/open-source-project-foundations/SKILL.md"
+      },
+      {
+        "id": "release-automation",
+        "path": "skills/release-automation/SKILL.md"
+      },
+      {
+        "id": "dependency-update-triage",
+        "path": "skills/dependency-update-triage/SKILL.md"
+      },
+      {
+        "id": "cross-platform-app-foundations",
+        "path": "skills/cross-platform-app-foundations/SKILL.md"
+      },
+      {
+        "id": "npm-module-foundations",
+        "path": "skills/npm-module-foundations/SKILL.md"
+      },
+      {
+        "id": "course-lab-workflow",
+        "path": "skills/course-lab-workflow/SKILL.md"
+      },
+      {
+        "id": "exam-quiz-site",
+        "path": "skills/exam-quiz-site/SKILL.md"
+      }
+    ]
+  }
+}

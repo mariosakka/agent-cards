@@ -200,7 +200,7 @@ class FoundationsAuditTests(unittest.TestCase):
             scripts = repo / "scripts"
             scripts.mkdir()
             (scripts / "validate.sh").write_text(
-                "python plugins/general/skills/repo-foundations/scripts/check_agent_instructions.py .",
+                "python plugins/repo-engineering/skills/repo-foundations/scripts/check_agent_instructions.py .",
                 encoding="utf-8",
             )
             hook = repo / ".githooks" / "pre-push"
