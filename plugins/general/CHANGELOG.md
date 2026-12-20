@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.0](https://github.com/mariosakka/my-agent-skills/compare/general-v0.17.0...general-v0.18.0) (2026-12-20)
+
+
+### Features
+
+* **general:** add npm-module-foundations skill ([#49](https://github.com/mariosakka/my-agent-skills/issues/49)) ([f757857](https://github.com/mariosakka/my-agent-skills/commit/f757857408a46495378dbbd3773ba0b028f5a4b6))
+
 ## [0.17.0](https://github.com/mariosakka/my-agent-skills/compare/general-v0.16.0...general-v0.17.0) (2026-12-15)
 
 
