@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.0](https://github.com/mariosakka/agent-cards/compare/general-v0.19.0...general-v0.20.0) (2026-12-20)
+
+
+### Features
+
+* **general:** add open-source, release-automation and dependency-triage specializations ([#54](https://github.com/mariosakka/agent-cards/issues/54)) ([b0bdf06](https://github.com/mariosakka/agent-cards/commit/b0bdf06cd51e00a66775e3eb87f6400c2c042da0))
+
 ## [0.19.0](https://github.com/mariosakka/agent-cards/compare/general-v0.18.0...general-v0.19.0) (2026-12-20)
 
 
