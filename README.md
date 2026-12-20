@@ -56,6 +56,9 @@ gemini skills install $REPO --path plugins/general/skills/pr-inspect-and-act --c
 gemini skills install $REPO --path plugins/general/skills/report-to-pdf --consent
 gemini skills install $REPO --path plugins/general/skills/repo-foundations --consent
 gemini skills install $REPO --path plugins/general/skills/npm-module-foundations --consent
+gemini skills install $REPO --path plugins/general/skills/open-source-project-foundations --consent
+gemini skills install $REPO --path plugins/general/skills/release-automation --consent
+gemini skills install $REPO --path plugins/general/skills/dependency-update-triage --consent
 gemini skills install $REPO --path plugins/general/skills/course-lab-workflow --consent
 gemini skills install $REPO --path plugins/general/skills/exam-quiz-site --consent
 ```
@@ -81,6 +84,9 @@ Notes:
 | [`report-to-pdf`](plugins/general/skills/report-to-pdf/SKILL.md) | Renders a Markdown report into a consistently styled PDF (title page, TOC, syntax-highlighted code, tables, SVG figures with captions, definition boxes, LaTeX or Unicode maths) |
 | [`repo-foundations`](plugins/general/skills/repo-foundations/SKILL.md) | Establishes project-specific structure, typed docs/scripts layout and index checks, testing, CI and one-command verification, release, parallel-agent worktree safety, privacy, issue labels, and workspace standards |
 | [`npm-module-foundations`](plugins/general/skills/npm-module-foundations/SKILL.md) | Specialization of `repo-foundations` for open-source NPM packages: name conflicts, `exports` and types, tarball checks (publint, attw), release-please plus trusted publishing, supply chain, framework wrappers and CLI modules, contribution files, npm-specific issue labels, and `check_npm_package.py`, which runs the `repo-foundations` audit as a gate before checking `package.json` |
+| [`open-source-project-foundations`](plugins/general/skills/open-source-project-foundations/SKILL.md) | Specialization of `repo-foundations` for public projects in any ecosystem: name and license checks, README, examples and generated screenshots, contribution and security files, repository settings |
+| [`release-automation`](plugins/general/skills/release-automation/SKILL.md) | Specialization of `repo-foundations` for automated releases: release PRs, dispatched publish workflows, bot permissions, first-publish bootstrap, failed-run triage |
+| [`dependency-update-triage`](plugins/general/skills/dependency-update-triage/SKILL.md) | Specialization of `repo-foundations` for dependency-bot pull requests: majors, raised runtime minimums, lockfile rebases, stale branches, branch auto-delete |
 | [`course-lab-workflow`](plugins/general/skills/course-lab-workflow/SKILL.md) | Creates, solves and documents course labs end to end: repository setup, shared code and executed notebooks, a submission document and a cumulative course overview (replaces `lab-creation`) |
 | [`exam-quiz-site`](plugins/general/skills/exam-quiz-site/SKILL.md) | Builds a local quiz website (timed mode, prev/next, practice-wrong-only, reset) from an exam-dump PDF: parallel extraction agents, source and official-docs audits, doubtful-answer flags, plus a question-bank validator |
 

@@ -5,7 +5,7 @@ description: Use when creating, reviewing, or releasing an open-source NPM packa
 
 # NPM Module Foundations
 
-**Step 0, before anything else: call the Skill tool with `repo-foundations` (`general:repo-foundations` when installed as a plugin) and follow it**, even for a small npm change. Then run `python <skill-dir>/scripts/check_npm_package.py <package-dir>`: it runs the `repo-foundations` audit and governance check first and stops if either fails, so skipping step 0 cannot pass. This skill only adds npm-specific rules. Do not restate its CI, hooks, secrets, docs or roadmap rules. Detail and commands: [npm checklist and recipes](references/npm-details.md).
+**Step 0, before anything else: call the Skill tool with `repo-foundations` (`general:repo-foundations` when installed as a plugin) and follow it**, even for a small npm change. Then run `python <skill-dir>/scripts/check_npm_package.py <package-dir>`: it runs the `repo-foundations` audit and governance check first and stops if either fails, so skipping step 0 cannot pass. This skill only adds npm-specific rules. Registry-neutral release flow: `release-automation`; contribution files and README: `open-source-project-foundations`; bot PRs: `dependency-update-triage`. Do not restate its CI, hooks, secrets, docs or roadmap rules. Detail and commands: [npm checklist and recipes](references/npm-details.md).
 
 ## package.json
 
@@ -43,7 +43,9 @@ SemVer. Breaking = removed/renamed export, changed default, raised `engines`, dr
 - Default model: **release-please** (config + `.release-please-manifest.json`, `bump-minor-pre-major`) opens a release PR from Conventional Commits; a **human merges it**; the created release dispatches `publish.yml` (`workflow_dispatch`, input `tag_name`). Do not auto-merge release PRs unless the owner asked.
 - `publish.yml`: checkout the tag, `npm ci`, `npm run verify`, then an **idempotent** publish script (template in [npm checklist and recipes](references/npm-details.md)) that fails if the tag differs from `package.json` and skips versions already on the registry, then `npm publish --access public --provenance`.
 - **Trusted publishing (OIDC)**: `permissions: id-token: write, contents: read`, **Node 24** (npm >= 11.5.1), no stored token, no `NPM_TOKEN` secret. The trusted publisher (owner, repo, workflow file `publish.yml`) is configured on npmjs.com in the package's settings, **after** the package exists.
-- **Bootstrap:** the first version must be published once by an authenticated maintainer (`npm publish --access public`), because trusted publishing attaches to an existing package. After that, only the workflow publishes. Say so in `docs/releasing.md`.
+- **Bootstrap:** the first version must be published once by an authenticated maintainer, because trusted publishing attaches to an existing package. Run `npm publish --access public` in a **real interactive terminal**: an agent shell cannot wait for the security-key or browser approval and fails with `EOTP`. Accounts with staged publishing first create a `0.0.0-stage` placeholder version; the real version follows. After that, only the workflow publishes. Say so in `docs/releasing.md`.
+- **Trusted publisher form** (package Settings, GitHub Actions): owner, repository, workflow filename `publish.yml`; tick *Allow npm publish* if the workflow runs plain `npm publish` (otherwise it must use staged publishing). The settings page asks for the security key before showing and again before saving. The entry shows *Pending validation* until the first publish from that workflow succeeds, so merge the next release PR promptly; it then shows *Valid*.
+- **Verify the release:** `npm view <name> versions dist-tags`, check `dist.attestations` for provenance, and run `npx <name>` from a scratch directory. The registry can take a few minutes to list a new version.
 - 2FA enforced on the npm account. Agents never type npm passwords or one-time codes: ask the user to log in (`! npm login`) or complete the prompt.
 - Publishing is irreversible (versions can never be reused): confirm before the first publish unless the user already asked for it.
 
@@ -85,6 +87,7 @@ One core + thin wrappers as **subpath exports** (`./react`, `./vue`), each with 
 | No `files` → ships tests/secrets | allowlist + `npm pack --dry-run` in CI |
 | Works in repo, breaks installed | install tarball in temp project |
 | Peer dep as hard dependency | optional peer + subpath export |
+| `npm publish` fails with `EOTP` in an agent shell | Run it in a real terminal; agents never enter codes |
 | Long-lived `NPM_TOKEN`, repeat laptop publishes | OIDC trusted publishing; laptop only for the one-time bootstrap |
 | Bare package name taken, docs say `npx name` | scope the package, document `npx @scope/name` |
 | `node --test "test/*.js"` fails on Node 20; `.ts` under `test/` runs on 24 | plain `node --test`; types check outside `test/` |
@@ -105,7 +108,8 @@ One core + thin wrappers as **subpath exports** (`./react`, `./vue`), each with 
 - [ ] `check:pack`: dry-run list, tarball import of every export, publint, attw
 - [ ] CHANGELOG, SemVer, tag matches version
 - [ ] release-please + human-merged release PR, `publish.yml` (dispatch, idempotent, tag==version, `--provenance`, OIDC, Node 24)
-- [ ] first-publish bootstrap done, trusted publisher configured, no `NPM_TOKEN`
+- [ ] first-publish bootstrap done, trusted publisher configured and *Valid*, no `NPM_TOKEN`
+- [ ] GitHub repo homepage links to the npm package page
 - [ ] docs snippets run in real apps; versions stated
 - [ ] contribution files: CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, templates, releasing.md
 - [ ] lockfile, `npm ci`, `npm audit`, SHA-pinned actions, Dependabot
