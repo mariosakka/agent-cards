@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.21.0](https://github.com/mariosakka/agent-cards/compare/general-v0.20.0...general-v0.21.0) (2026-12-20)
+
+
+### Features
+
+* **general:** gate every specialization on repo-foundations; add cross-platform-app-foundations ([#58](https://github.com/mariosakka/agent-cards/issues/58)) ([eb95ff8](https://github.com/mariosakka/agent-cards/commit/eb95ff885a0e35248febec701c3da97ea24fe91e))
+
 ## [0.20.0](https://github.com/mariosakka/agent-cards/compare/general-v0.19.0...general-v0.20.0) (2026-12-20)
 
 
