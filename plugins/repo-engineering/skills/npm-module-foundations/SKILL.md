@@ -71,7 +71,17 @@ Besides the package: `LICENSE`, `README` (written as a project, not a research r
 
 ## Framework-wrapper modules
 
-One core + thin wrappers as **subpath exports** (`./react`, `./vue`), each with own `types`. Framework is an **optional peer**; the core must import without it installed (test that). Add **parity tests**: wrapper output equals core output for the same input. Wrappers add no logic of their own.
+One zero-dependency **core** + thin wrappers. Decide the layout before the first publish, because splitting later is a breaking change:
+
+- **Split into packages when the module has a browser-safe part and a Node-only part** (file system, DOM shims, parsers, headless browsers, CLI). A single package forces front-end users to install the heavy Node dependencies and breaks their bundlers. Typical set: `core` (browser-safe, no dependencies, no `node:` imports), `node`/`cli` (heavy dependencies, bin, re-exports core), and one package per framework (`react`, `vue`, ...).
+- **Subpath exports of one package are fine only when everything stays light** and every optional framework is an optional peer.
+- **Name them as one family.** Use one scope for all (`@you/x`, `@you/x-core`, `@you/x-react`), including the CLI, even if the bare name is free: mixing a bare CLI with scoped siblings is confusing and hard to undo. `npx @you/x` works when the bin is named `x`.
+- **npm workspaces** under `packages/*`, a private root, all packages on **one lockstep version** (release-please `extra-files` bumps each `package.json`), internal dependencies as `*`.
+- **Core must be browser-safe, by test:** no `node:` imports, no optional peers, empty `dependencies`. Read assets (CSS, templates) at build time into a generated JS module with a check that it is in sync (normalise line endings so Windows checkouts pass), never with `readFileSync` at import.
+- Wrappers add no logic and have **parity tests** (wrapper output equals core output); each framework is an **optional peer** of its wrapper only.
+- Every package needs its own `README`, `LICENSE`, `files`, `check:pack` and trusted publisher; the publish script loops in dependency order (core first) and is idempotent. Each new package needs its own first manual publish.
+- Declare every module you import; a package that works only because a dependency hoists it breaks for consumers.
+- **Prove it with a real bundler:** `npm pack` each package, install the tarballs in a scratch Vite (or webpack) app, run the production build, and load the result in a browser. A `node:fs` "externalized for browser compatibility" warning means the core is not browser-safe.
 
 ## CLI modules
 
@@ -88,7 +98,10 @@ One core + thin wrappers as **subpath exports** (`./react`, `./vue`), each with 
 | `types` after `default` in `exports` | `types` first |
 | No `files` → ships tests/secrets | allowlist + `npm pack --dry-run` in CI |
 | Works in repo, breaks installed | install tarball in temp project |
-| Peer dep as hard dependency | optional peer + subpath export |
+| Peer dep as hard dependency | optional peer, declared on the wrapper only |
+| One package mixes browser code with Node-only dependencies (jsdom, parsers, `node:fs` at import) | split core / node / wrappers; test core for no `node:` imports |
+| CLI left on a bare name while siblings are scoped | one scope for the whole family before the first publish |
+| Generated file compared byte-for-byte fails on Windows CI | normalise CRLF in the generator and the check |
 | `npm publish` fails with `EOTP` in an agent shell | Run it in a real terminal; agents never enter codes |
 | Long-lived `NPM_TOKEN`, repeat laptop publishes | OIDC trusted publishing; laptop only for the one-time bootstrap |
 | Bare package name taken, docs say `npx name` | scope the package, document `npx @scope/name` |
@@ -105,7 +118,8 @@ One core + thin wrappers as **subpath exports** (`./react`, `./vue`), each with 
 
 - [ ] name free/scoped; metadata + SPDX license + LICENSE
 - [ ] `exports` (types first), `files`, `engines`, `type`, `sideEffects`, `bin` shebang
-- [ ] deps minimal; peers optional where needed
+- [ ] deps minimal; peers optional where needed; browser-safe core split from Node-only code, one scope for all packages, lockstep versions
+- [ ] packed tarballs build in a scratch Vite app and run in a browser
 - [ ] typecheck + types usage test in verify
 - [ ] `check:pack`: dry-run list, tarball import of every export, publint, attw
 - [ ] CHANGELOG, SemVer, tag matches version
