@@ -174,8 +174,41 @@ At repository creation or hardening, check:
 - Automatic deletion of merged head branches (`delete_branch_on_merge` on
   GitHub).
 - A `### Verification evidence` section in the pull request template.
+- A `SECURITY.md` (root, `.github/` or `docs/`): supported versions, a private
+  reporting channel (enable GitHub private vulnerability reporting), and what
+  response to expect. Never ask reporters to post details in a public issue.
+- A `CODEOWNERS` file (root, `.github/` or `docs/`): a default `*` owner plus
+  explicit owners for security-sensitive paths (workflows, hooks, release
+  config, `SECURITY.md`, `CODEOWNERS` itself). Keep every owner valid; where the
+  team allows it, require code-owner review in branch protection. A solo
+  maintainer owns everything.
+- A label taxonomy file synced by script (see Issue Labels).
 - `.gitattributes` with LF endings, the secret-scanner config, issue templates,
   and the PR template kept in step with the repository's checks.
+
+## Issue Labels
+
+Define labels deliberately instead of accepting the platform defaults:
+
+- **One source of truth.** Keep the taxonomy in `.github/labels.yml` (name,
+  color, description) and sync it with a script (`gh label create --force`),
+  so labels are reviewable and reproducible. Every label has a description.
+- **One label per axis, prefixed by axis.**
+  - `type:` bug, feature, docs, chore, question. Mirror the Conventional Commit
+    types so issues, PRs and release notes group the same way.
+  - `area:` one per module, package or layer, taken from the architecture
+    index. Add one when a new boundary appears; remove it when the boundary goes.
+  - `priority:` p0 to p3, aligned with the severity scale of the known-issues
+    register.
+  - `status:` needs-triage, needs-info, blocked. Do not duplicate GitHub's
+    open/closed state, assignees, milestones or project board status.
+  - Contributor and resolution labels keep their conventional names:
+    `good first issue`, `help wanted`, `duplicate`, `wontfix`, `invalid`.
+- **Triage by default.** Issue templates apply `needs-triage` and the matching
+  `type:` label. Every template references only labels that exist.
+- **Keep it small.** Aim for about 25 labels or fewer; delete labels nobody
+  uses; color by axis. Leave labels owned by bots (`dependencies`,
+  `autorelease: *`) alone.
 
 ## Mobile Signing
 

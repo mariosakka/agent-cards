@@ -1,6 +1,6 @@
-# my-agent-skills
+# AgentCards
 
-<p align="center"><img src="plugins/general/assets/logo.png" alt="my-agent-skills logo" width="120"></p>
+<p align="center"><img src="plugins/general/assets/logo.png" alt="AgentCards logo" width="120"></p>
 
 AI agent skill library, packaged as a plugin marketplace for Claude Code and kept compatible with GitHub Copilot CLI, Codex, Muse Code, and Gemini CLI.
 
@@ -13,8 +13,8 @@ Skills live in one plugin (`general`). Each skill is a self-contained folder wit
 ### Claude Code
 
 ```
-/plugin marketplace add mariosakka/my-agent-skills
-/plugin install general@mario-agent-skills
+/plugin marketplace add mariosakka/agent-cards
+/plugin install general@agent-cards
 ```
 
 Notes for a private repo:
@@ -24,7 +24,7 @@ Notes for a private repo:
 ### GitHub Copilot CLI
 
 ```bash
-copilot plugin marketplace add mariosakka/my-agent-skills
+copilot plugin marketplace add mariosakka/agent-cards
 ```
 
 Copilot CLI reads `.claude-plugin/marketplace.json`. For installing a plugin from it, run `copilot plugin --help` or see the [Copilot CLI plugin docs](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/plugins-marketplace).
@@ -32,7 +32,7 @@ Copilot CLI reads `.claude-plugin/marketplace.json`. For installing a plugin fro
 ### Codex
 
 ```bash
-codex plugin marketplace add mariosakka/my-agent-skills
+codex plugin marketplace add mariosakka/agent-cards
 ```
 
 Then install the plugins from the marketplace, see the [Codex plugin docs](https://developers.openai.com/codex/plugins/build).
@@ -46,7 +46,7 @@ Muse plugins are behind `MUSE_EXPERIMENTAL_PLUGINS=1`. The `.muse-plugin/marketp
 **Gemini has no plugin marketplace, so it can't install this repo automatically.** Its extensions only auto-discover a root `skills/` directory, and this repo keeps skills under `plugins/`. Install each skill yourself with `gemini skills install`, using `--path` to point at the skill's folder:
 
 ```bash
-REPO=https://github.com/mariosakka/my-agent-skills.git
+REPO=https://github.com/mariosakka/agent-cards.git
 
 # general
 gemini skills install $REPO --path plugins/general/skills/explanation-notebooks --consent
@@ -82,8 +82,8 @@ Notes:
 | [`humanizer`](plugins/general/skills/humanizer/SKILL.md) | Removes AI-writing patterns from text to make it sound natural |
 | [`pr-inspect-and-act`](plugins/general/skills/pr-inspect-and-act/SKILL.md) | Standard `gh` commands for reading, inspecting and acting on pull requests (comments, CI, reviews) |
 | [`report-to-pdf`](plugins/general/skills/report-to-pdf/SKILL.md) | Renders a Markdown report into a consistently styled PDF (title page, TOC, syntax-highlighted code, tables, SVG figures with captions, definition boxes, LaTeX or Unicode maths) |
-| [`repo-foundations`](plugins/general/skills/repo-foundations/SKILL.md) | Establishes project-specific structure, typed docs/scripts layout and index checks, testing, CI and one-command verification, release, parallel-agent worktree safety, privacy, and workspace standards |
-| [`npm-module-foundations`](plugins/general/skills/npm-module-foundations/SKILL.md) | Specialization of `repo-foundations` for open-source NPM packages: name conflicts, `exports` and types, tarball checks (publint, attw), release-please plus trusted publishing, supply chain, framework wrappers and CLI modules, contribution files |
+| [`repo-foundations`](plugins/general/skills/repo-foundations/SKILL.md) | Establishes project-specific structure, typed docs/scripts layout and index checks, testing, CI and one-command verification, release, parallel-agent worktree safety, privacy, issue labels, and workspace standards |
+| [`npm-module-foundations`](plugins/general/skills/npm-module-foundations/SKILL.md) | Specialization of `repo-foundations` for open-source NPM packages: name conflicts, `exports` and types, tarball checks (publint, attw), release-please plus trusted publishing, supply chain, framework wrappers and CLI modules, contribution files, npm-specific issue labels, and `check_npm_package.py`, which runs the `repo-foundations` audit as a gate before checking `package.json` |
 | [`open-source-project-foundations`](plugins/general/skills/open-source-project-foundations/SKILL.md) | Specialization of `repo-foundations` for public projects in any ecosystem: name and license checks, README, examples and generated screenshots, contribution and security files, repository settings |
 | [`release-automation`](plugins/general/skills/release-automation/SKILL.md) | Specialization of `repo-foundations` for automated releases: release PRs, dispatched publish workflows, bot permissions, first-publish bootstrap, failed-run triage |
 | [`dependency-update-triage`](plugins/general/skills/dependency-update-triage/SKILL.md) | Specialization of `repo-foundations` for dependency-bot pull requests: majors, raised runtime minimums, lockfile rebases, stale branches, branch auto-delete |
@@ -112,7 +112,7 @@ Notes:
 4. Update: marketplace tools pick it up on marketplace update. For Gemini, add a `gemini skills install` line to the Gemini section above.
 
 ```
-my-agent-skills/
+agent-cards/
 └── plugins/
     └── general/
         └── skills/
@@ -168,7 +168,7 @@ Standard-library Python tools in `plugins/general/skills/repo-foundations/script
 
 | Script | Purpose |
 | --- | --- |
-| `foundations_audit.py <repo>` | Heuristic gap check: CI, hooks, secret scanning, test strategy, loose docs/scripts, docs-check and known-issues wiring, slice-ownership guard. |
+| `foundations_audit.py <repo>` | Heuristic gap check: CI, hooks, secret scanning, SECURITY.md and CODEOWNERS, test strategy, loose docs/scripts, docs-check and known-issues wiring, slice-ownership guard. |
 | `check_agent_instructions.py <repo>` | Line ceiling and inline-link check for `AGENTS.md` / `CLAUDE.md`. |
 | `repo_check.py <repo>` | Read-only status, worktree, and staged-filename inventory. |
 | `check_release.py <repo> <tag> <commit>` | Local tag/commit/clean-tree provenance check. |
@@ -176,6 +176,7 @@ Standard-library Python tools in `plugins/general/skills/repo-foundations/script
 | `check_slice_ownership.py --base REF --owns PATH...` | Fails when a slice's diff leaves its owned paths; `--wave FILE` finds overlapping ownership. |
 | `worktree.py new\|sync\|verify\|clean NAME` | Parallel-agent worktree lifecycle; `clean` refuses unsafe removal. |
 | `verify.py --config verify.json` | One-command verification with skip reporting, a Markdown table, and `--pr` evidence. |
+| `check_governance.py <repo>` | Fails on a missing or malformed `SECURITY.md`, `CODEOWNERS`, or `.github/labels.yml` (axis prefixes, colors, size limit, issue-template labels). |
 | `release_prepare.py [patch\|minor\|major] [--dry-run]` | Local release prep from conventional commits; `--check` verifies version parity. |
 
 Run the same repository checks natively on Windows with `powershell -NoProfile -File scripts/validate.ps1`; CI continues to use the Bash version.

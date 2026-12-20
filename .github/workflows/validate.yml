@@ -83,6 +83,9 @@ jobs:
       - name: Repository foundations audit
         run: python plugins/general/skills/repo-foundations/scripts/foundations_audit.py .
 
+      - name: Governance files and labels
+        run: python plugins/general/skills/repo-foundations/scripts/check_governance.py .
+
       - name: Skill unit tests
         run: |
           python -m pip install -r requirements-dev.txt
@@ -102,7 +105,7 @@ jobs:
         run: |
           export HOME="$(mktemp -d)"
           claude plugin marketplace add "$GITHUB_WORKSPACE"
-          claude plugin install general@mario-agent-skills
+          claude plugin install general@agent-cards
           claude plugin list | tee "$HOME/list.txt"
           grep -q general "$HOME/list.txt"
 
