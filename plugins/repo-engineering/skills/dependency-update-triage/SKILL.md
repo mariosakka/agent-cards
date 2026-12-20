@@ -5,7 +5,7 @@ description: Use when dependency-update bot pull requests (Dependabot, Renovate)
 
 # Dependency Update Triage
 
-Specialization of `repo-foundations` (dependency-update automation). **Step 0, before anything else: call the Skill tool with `repo-foundations` (`general:repo-foundations` when installed as a plugin) and follow it.** Then run `python <skills-dir>/repo-foundations/scripts/foundations_gate.py <repo>` and do not continue until it passes. This is the procedure for acting on the pull requests the bot opens.
+Specialization of `repo-foundations` (dependency-update automation). **Step 0, before anything else: call the Skill tool with `repo-foundations` (`repo-engineering:repo-foundations` when installed as a plugin) and follow it.** Then run `python <skills-dir>/repo-foundations/scripts/foundations_gate.py <repo>` and do not continue until it passes. This is the procedure for acting on the pull requests the bot opens.
 
 ## Procedure
 

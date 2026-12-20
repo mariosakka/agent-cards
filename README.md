@@ -1,10 +1,12 @@
 # AgentCards
 
-<p align="center"><img src="plugins/general/assets/logo.png" alt="AgentCards logo" width="120"></p>
+<p align="center"><img src="plugins/repo-engineering/assets/logo.png" alt="AgentCards logo" width="120"></p>
 
 AI agent skill library, packaged as a plugin marketplace for Claude Code and kept compatible with GitHub Copilot CLI, Codex, Muse Code, and Gemini CLI.
 
-Skills live in one plugin (`general`). Each skill is a self-contained folder with a `SKILL.md` file that tells the agent what to do and how.
+Skills are grouped into two plugins, `repo-engineering` and `study-and-docs`; install only the one you need. Each skill is a self-contained folder with a `SKILL.md` file that tells the agent what to do and how.
+
+**Migrating from `general`:** the old `general` plugin no longer exists, so `general@agent-cards` stops updating. Remove it (`/plugin uninstall general@agent-cards`) and install the plugins below.
 
 ---
 
@@ -14,12 +16,9 @@ Skills live in one plugin (`general`). Each skill is a self-contained folder wit
 
 ```
 /plugin marketplace add mariosakka/agent-cards
-/plugin install general@agent-cards
+/plugin install repo-engineering@agent-cards
+/plugin install study-and-docs@agent-cards
 ```
-
-Notes for a private repo:
-- Manual add/install uses your existing git credentials (`gh auth login` or an SSH key).
-- Background auto-update of the marketplace can't prompt for credentials, so set `GITHUB_TOKEN` in your environment for it to work.
 
 ### GitHub Copilot CLI
 
@@ -27,7 +26,7 @@ Notes for a private repo:
 copilot plugin marketplace add mariosakka/agent-cards
 ```
 
-Copilot CLI reads `.claude-plugin/marketplace.json`. For installing a plugin from it, run `copilot plugin --help` or see the [Copilot CLI plugin docs](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/plugins-marketplace).
+Copilot CLI reads `.claude-plugin/marketplace.json`. For installing `repo-engineering` or `study-and-docs` from it, run `copilot plugin --help` or see the [Copilot CLI plugin docs](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/plugins-marketplace).
 
 ### Codex
 
@@ -35,7 +34,7 @@ Copilot CLI reads `.claude-plugin/marketplace.json`. For installing a plugin fro
 codex plugin marketplace add mariosakka/agent-cards
 ```
 
-Then install the plugins from the marketplace, see the [Codex plugin docs](https://developers.openai.com/codex/plugins/build).
+Then install `repo-engineering` and/or `study-and-docs` from the marketplace, see the [Codex plugin docs](https://developers.openai.com/codex/plugins/build).
 
 ### Muse Code (experimental, unverified)
 
@@ -48,20 +47,22 @@ Muse plugins are behind `MUSE_EXPERIMENTAL_PLUGINS=1`. The `.muse-plugin/marketp
 ```bash
 REPO=https://github.com/mariosakka/agent-cards.git
 
-# general
-gemini skills install $REPO --path plugins/general/skills/explanation-notebooks --consent
-gemini skills install $REPO --path plugins/general/skills/explain-syntax --consent
-gemini skills install $REPO --path plugins/general/skills/humanizer --consent
-gemini skills install $REPO --path plugins/general/skills/pr-inspect-and-act --consent
-gemini skills install $REPO --path plugins/general/skills/report-to-pdf --consent
-gemini skills install $REPO --path plugins/general/skills/repo-foundations --consent
-gemini skills install $REPO --path plugins/general/skills/npm-module-foundations --consent
-gemini skills install $REPO --path plugins/general/skills/open-source-project-foundations --consent
-gemini skills install $REPO --path plugins/general/skills/release-automation --consent
-gemini skills install $REPO --path plugins/general/skills/dependency-update-triage --consent
-gemini skills install $REPO --path plugins/general/skills/cross-platform-app-foundations --consent
-gemini skills install $REPO --path plugins/general/skills/course-lab-workflow --consent
-gemini skills install $REPO --path plugins/general/skills/exam-quiz-site --consent
+# repo-engineering
+gemini skills install $REPO --path plugins/repo-engineering/skills/pr-inspect-and-act --consent
+gemini skills install $REPO --path plugins/repo-engineering/skills/repo-foundations --consent
+gemini skills install $REPO --path plugins/repo-engineering/skills/npm-module-foundations --consent
+gemini skills install $REPO --path plugins/repo-engineering/skills/open-source-project-foundations --consent
+gemini skills install $REPO --path plugins/repo-engineering/skills/release-automation --consent
+gemini skills install $REPO --path plugins/repo-engineering/skills/dependency-update-triage --consent
+gemini skills install $REPO --path plugins/repo-engineering/skills/cross-platform-app-foundations --consent
+
+# study-and-docs
+gemini skills install $REPO --path plugins/study-and-docs/skills/explanation-notebooks --consent
+gemini skills install $REPO --path plugins/study-and-docs/skills/explain-syntax --consent
+gemini skills install $REPO --path plugins/study-and-docs/skills/humanizer --consent
+gemini skills install $REPO --path plugins/study-and-docs/skills/report-to-pdf --consent
+gemini skills install $REPO --path plugins/study-and-docs/skills/course-lab-workflow --consent
+gemini skills install $REPO --path plugins/study-and-docs/skills/exam-quiz-site --consent
 ```
 
 Install only the skills you want. `--consent` skips the security confirmation prompt; drop it to review each one. Check the result with `gemini skills list`, and remove one with `gemini skills uninstall <name>`.
@@ -74,23 +75,32 @@ Notes:
 
 ## Plugins and skills
 
-### `general`
+### `repo-engineering`
+
+Repository engineering: foundations, specializations and pull request work. Install with `/plugin install repo-engineering@agent-cards`. The specializations require `repo-foundations` first, so they live in the same plugin.
 
 | Skill | Description |
 |-------|-------------|
-| [`explain-syntax`](plugins/general/skills/explain-syntax/SKILL.md) | Explains framework/language syntax to learners by anchoring it to something they already know |
-| [`explanation-notebooks`](plugins/general/skills/explanation-notebooks/SKILL.md) | Teaches any subject from any source (docx, pptx, xlsx, csv, pdf, md): scripts extract metadata, text and images; simple and in-depth rules; define each concept at first use |
-| [`humanizer`](plugins/general/skills/humanizer/SKILL.md) | Removes AI-writing patterns from text to make it sound natural |
-| [`pr-inspect-and-act`](plugins/general/skills/pr-inspect-and-act/SKILL.md) | Standard `gh` commands for reading, inspecting and acting on pull requests (comments, CI, reviews) |
-| [`report-to-pdf`](plugins/general/skills/report-to-pdf/SKILL.md) | Renders a Markdown report into a consistently styled PDF (title page, TOC, syntax-highlighted code, tables, SVG figures with captions, definition boxes, LaTeX or Unicode maths) |
-| [`repo-foundations`](plugins/general/skills/repo-foundations/SKILL.md) | Establishes project-specific structure, typed docs/scripts layout and index checks, testing, CI and one-command verification, release, parallel-agent worktree safety, privacy, issue labels, and workspace standards |
-| [`npm-module-foundations`](plugins/general/skills/npm-module-foundations/SKILL.md) | Specialization of `repo-foundations` for open-source NPM packages: name conflicts, `exports` and types, tarball checks (publint, attw), release-please plus trusted publishing, supply chain, framework wrappers and CLI modules, contribution files, npm-specific issue labels, and `check_npm_package.py`, which runs the `repo-foundations` audit as a gate before checking `package.json` |
-| [`open-source-project-foundations`](plugins/general/skills/open-source-project-foundations/SKILL.md) | Specialization of `repo-foundations` for public projects in any ecosystem: name and license checks, README, examples and generated screenshots, contribution and security files, repository settings |
-| [`release-automation`](plugins/general/skills/release-automation/SKILL.md) | Specialization of `repo-foundations` for automated releases: release PRs, dispatched publish workflows, bot permissions, first-publish bootstrap, failed-run triage |
-| [`dependency-update-triage`](plugins/general/skills/dependency-update-triage/SKILL.md) | Specialization of `repo-foundations` for dependency-bot pull requests: majors, raised runtime minimums, lockfile rebases, stale branches, branch auto-delete |
-| [`cross-platform-app-foundations`](plugins/general/skills/cross-platform-app-foundations/SKILL.md) | Specialization of `repo-foundations` for apps on several platforms, in any technology: support matrix, shared core and platform shells, capability interfaces, parity matrix, per-platform CI and packaging, signing, updates and migrations |
-| [`course-lab-workflow`](plugins/general/skills/course-lab-workflow/SKILL.md) | Creates, solves and documents course labs end to end: repository setup, shared code and executed notebooks, a submission document and a cumulative course overview (replaces `lab-creation`) |
-| [`exam-quiz-site`](plugins/general/skills/exam-quiz-site/SKILL.md) | Builds a local quiz website (timed mode, prev/next, practice-wrong-only, reset) from an exam-dump PDF: parallel extraction agents, source and official-docs audits, doubtful-answer flags, plus a question-bank validator |
+| [`pr-inspect-and-act`](plugins/repo-engineering/skills/pr-inspect-and-act/SKILL.md) | Standard `gh` commands for reading, inspecting and acting on pull requests (comments, CI, reviews) |
+| [`repo-foundations`](plugins/repo-engineering/skills/repo-foundations/SKILL.md) | Establishes project-specific structure, typed docs/scripts layout and index checks, testing, CI and one-command verification, release, parallel-agent worktree safety, privacy, issue labels, and workspace standards |
+| [`npm-module-foundations`](plugins/repo-engineering/skills/npm-module-foundations/SKILL.md) | Specialization of `repo-foundations` for open-source NPM packages: name conflicts, `exports` and types, tarball checks (publint, attw), release-please plus trusted publishing, supply chain, framework wrappers and CLI modules, contribution files, npm-specific issue labels, and `check_npm_package.py`, which runs the `repo-foundations` audit as a gate before checking `package.json` |
+| [`open-source-project-foundations`](plugins/repo-engineering/skills/open-source-project-foundations/SKILL.md) | Specialization of `repo-foundations` for public projects in any ecosystem: name and license checks, README, examples and generated screenshots, contribution and security files, repository settings |
+| [`release-automation`](plugins/repo-engineering/skills/release-automation/SKILL.md) | Specialization of `repo-foundations` for automated releases: release PRs, dispatched publish workflows, bot permissions, first-publish bootstrap, failed-run triage |
+| [`dependency-update-triage`](plugins/repo-engineering/skills/dependency-update-triage/SKILL.md) | Specialization of `repo-foundations` for dependency-bot pull requests: majors, raised runtime minimums, lockfile rebases, stale branches, branch auto-delete |
+| [`cross-platform-app-foundations`](plugins/repo-engineering/skills/cross-platform-app-foundations/SKILL.md) | Specialization of `repo-foundations` for apps on several platforms, in any technology: support matrix, shared core and platform shells, capability interfaces, parity matrix, per-platform CI and packaging, signing, updates and migrations |
+
+### `study-and-docs`
+
+Study, teaching and document skills. Install with `/plugin install study-and-docs@agent-cards`.
+
+| Skill | Description |
+|-------|-------------|
+| [`explain-syntax`](plugins/study-and-docs/skills/explain-syntax/SKILL.md) | Explains framework/language syntax to learners by anchoring it to something they already know |
+| [`explanation-notebooks`](plugins/study-and-docs/skills/explanation-notebooks/SKILL.md) | Teaches any subject from any source (docx, pptx, xlsx, csv, pdf, md): scripts extract metadata, text and images; simple and in-depth rules; define each concept at first use |
+| [`humanizer`](plugins/study-and-docs/skills/humanizer/SKILL.md) | Removes AI-writing patterns from text to make it sound natural |
+| [`report-to-pdf`](plugins/study-and-docs/skills/report-to-pdf/SKILL.md) | Renders a Markdown report into a consistently styled PDF (title page, TOC, syntax-highlighted code, tables, SVG figures with captions, definition boxes, LaTeX or Unicode maths) |
+| [`course-lab-workflow`](plugins/study-and-docs/skills/course-lab-workflow/SKILL.md) | Creates, solves and documents course labs end to end: repository setup, shared code and executed notebooks, a submission document and a cumulative course overview (replaces `lab-creation`) |
+| [`exam-quiz-site`](plugins/study-and-docs/skills/exam-quiz-site/SKILL.md) | Builds a local quiz website (timed mode, prev/next, practice-wrong-only, reset) from an exam-dump PDF: parallel extraction agents, source and official-docs audits, doubtful-answer flags, plus a question-bank validator |
 
 ---
 
@@ -108,7 +118,7 @@ Notes:
 
 ## Add a new skill
 
-1. Create `plugins/<group>/skills/<name>/`
+1. Create `plugins/<plugin>/skills/<name>/` in the plugin that fits (`repo-engineering` or `study-and-docs`; keep a skill in the same plugin as the skills it depends on)
 2. Add a `SKILL.md` inside it with frontmatter `name` (equal to the folder name) and a non-empty `description`
 3. Commit and push
 4. Update: marketplace tools pick it up on marketplace update. For Gemini, add a `gemini skills install` line to the Gemini section above.
@@ -116,10 +126,12 @@ Notes:
 ```
 agent-cards/
 └── plugins/
-    └── general/
+    ├── repo-engineering/
+    │   └── skills/
+    │       └── my-skill/
+    │           └── SKILL.md   ← required; marks this folder as a skill
+    └── study-and-docs/
         └── skills/
-            └── my-skill/
-                └── SKILL.md   ← required; marks this folder as a skill
 ```
 
 ---
@@ -144,12 +156,12 @@ when behavior changes, and remove or rewrite tests when their feature is removed
 | Layer | Decision and evidence |
 | --- | --- |
 | Drift/contract | Covered by `tests/test_manifests.py` and `scripts/validate.sh`. |
-| Unit | Covered by `tests/` and `plugins/general/skills/repo-foundations/tests/`. |
-| Integration | Covered by `plugins/general/skills/repo-foundations/tests/test_check_release.py`, `test_worktree.py`, `test_release_prepare.py` (temporary git repositories) and subprocess-based tool tests. |
+| Unit | Covered by `tests/` and `plugins/repo-engineering/skills/repo-foundations/tests/`. |
+| Integration | Covered by `plugins/repo-engineering/skills/repo-foundations/tests/test_check_release.py`, `test_worktree.py`, `test_release_prepare.py` (temporary git repositories) and subprocess-based tool tests. |
 | UI/component/accessibility | N/A: this repository provides agent skills and has no interactive product UI. |
 | End-to-end/smoke | Covered by `.github/workflows/validate.yml` plugin-install smoke test. |
 | Performance/load | N/A: there is no long-running product runtime to profile. |
-| Security/privacy/data integrity | Covered by `plugins/general/skills/repo-foundations/tests/test_repo_check.py`. |
+| Security/privacy/data integrity | Covered by `plugins/repo-engineering/skills/repo-foundations/tests/test_repo_check.py`. |
 | Domain-specific | N/A: reassess when a new feature introduces additional domain risks. |
 
 ---
@@ -162,11 +174,11 @@ Dependabot checks the repository's Python development dependencies and GitHub Ac
 
 The Gitleaks action receives the read-only workflow token needed for PR scans; comments remain disabled. Its scan is part of the `validate` check used by the Dependabot merge gate.
 
-Run `python plugins/general/skills/repo-foundations/scripts/check_agent_instructions.py .` to check every `AGENTS.md` and `CLAUDE.md` for the 300-line ceiling and broken inline local Markdown links. It uses only the Python standard library and is also called by both validators and the installed pre-push hook.
+Run `python plugins/repo-engineering/skills/repo-foundations/scripts/check_agent_instructions.py .` to check every `AGENTS.md` and `CLAUDE.md` for the 300-line ceiling and broken inline local Markdown links. It uses only the Python standard library and is also called by both validators and the installed pre-push hook.
 
 ### repo-foundations helper scripts
 
-Standard-library Python tools in `plugins/general/skills/repo-foundations/scripts/`, each with tests in the skill's `tests/` folder:
+Standard-library Python tools in `plugins/repo-engineering/skills/repo-foundations/scripts/`, each with tests in the skill's `tests/` folder:
 
 | Script | Purpose |
 | --- | --- |
@@ -200,7 +212,7 @@ feedback, not a substitute for CI. Test deletions without a related source
 change are blocked so feature coverage is not removed by itself.
 
 `.github/workflows/release-please.yml` manages releases for the
-`general` plugin. Use Conventional Commits for plugin
+`repo-engineering` and `study-and-docs` plugins (each versioned and tagged separately). Use Conventional Commits for plugin
 changes (`feat(scope):` for new behavior, `fix(scope):` for corrections,
 `perf(scope):` for meaningful performance changes); scopes should identify the
 plugin or skill. Release Please opens a version/changelog PR, and merging that
@@ -217,4 +229,4 @@ PR head.
 
 ## License
 
-[MIT](LICENSE). The bundled `humanizer` skill keeps its own MIT license and copyright in `plugins/general/skills/humanizer/LICENSE`.
+[MIT](LICENSE). The bundled `humanizer` skill keeps its own MIT license and copyright in `plugins/study-and-docs/skills/humanizer/LICENSE`.

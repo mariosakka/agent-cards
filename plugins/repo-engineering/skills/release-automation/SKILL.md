@@ -5,7 +5,7 @@ description: Use when setting up, debugging, or changing automated releases from
 
 # Release Automation
 
-Specialization of `repo-foundations` (CI and release reference). **Step 0, before anything else: call the Skill tool with `repo-foundations` (`general:repo-foundations` when installed as a plugin) and follow it.** Then run `python <skills-dir>/repo-foundations/scripts/foundations_gate.py <repo>` and do not continue until it passes. Ecosystem skills add registry-specific steps; this skill covers the registry-neutral pipeline.
+Specialization of `repo-foundations` (CI and release reference). **Step 0, before anything else: call the Skill tool with `repo-foundations` (`repo-engineering:repo-foundations` when installed as a plugin) and follow it.** Then run `python <skills-dir>/repo-foundations/scripts/foundations_gate.py <repo>` and do not continue until it passes. Ecosystem skills add registry-specific steps; this skill covers the registry-neutral pipeline.
 
 ## Model
 

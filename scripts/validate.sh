@@ -122,7 +122,7 @@ while IFS= read -r sh; do
   if [ "$(tr -cd '\015' < "$sh" | wc -c)" -gt 0 ]; then fail "$sh: contains CRLF line endings"; fi
 done < <(find . -name '*.sh' -not -path './.git/*' -not -path './node_modules/*')
 
-python plugins/general/skills/repo-foundations/scripts/check_agent_instructions.py . \
+python plugins/repo-engineering/skills/repo-foundations/scripts/check_agent_instructions.py . \
   || fail "agent instruction file checks"
 
 if [ "$fails" -gt 0 ]; then echo "validate.sh: $fails failure(s)"; exit 1; fi

@@ -28,18 +28,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          branch=release-please--branches--master--components--general
-          pr_json="$(gh pr list --state open --base master --head "$branch" \
-            --json number,headRefName,headRefOid,author --jq '.[0]')"
-          if [[ -z "$pr_json" || "$pr_json" == "null" ]]; then
-            echo "No open Release Please PR; nothing to validate."
-            exit 0
-          fi
+          for component in repo-engineering study-and-docs; do
+            branch=release-please--branches--master--components--$component
+            pr_json="$(gh pr list --state open --base master --head "$branch" \
+              --json number,headRefName,headRefOid,author --jq '.[0]')"
+            if [[ -z "$pr_json" || "$pr_json" == "null" ]]; then
+              echo "No open Release Please PR for $component; nothing to validate."
+              continue
+            fi
 
-          author="$(jq -r '.author.login' <<<"$pr_json")"
-          if [[ "$author" != "app/github-actions" ]]; then
-            echo "Unexpected author for $branch: $author" >&2
-            exit 1
-          fi
+            author="$(jq -r '.author.login' <<<"$pr_json")"
+            if [[ "$author" != "app/github-actions" ]]; then
+              echo "Unexpected author for $branch: $author" >&2
+              exit 1
+            fi
 
-          gh workflow run validate.yml --ref master -f target_ref="$branch"
+            gh workflow run validate.yml --ref master -f target_ref="$branch"
+          done
