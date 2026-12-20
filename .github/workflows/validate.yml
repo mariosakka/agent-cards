@@ -178,7 +178,17 @@ jobs:
             -f description="Validated by dispatched validate run" \
             -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
 
-          gh pr merge "$pr_number" --squash --match-head-commit "$VALIDATED_SHA"
+          # GitHub re-evaluates the ruleset asynchronously after a status is posted, so the
+          # first merge attempt can be refused as "base branch policy prohibits the merge".
+          for attempt in 1 2 3 4 5 6; do
+            if gh pr merge "$pr_number" --squash --match-head-commit "$VALIDATED_SHA"; then
+              merged=1
+              break
+            fi
+            echo "Merge attempt $attempt refused; waiting for the ruleset to see the status." >&2
+            sleep 10
+          done
+          [[ "${merged:-0}" == 1 ]] || { echo "Release PR could not be merged." >&2; exit 1; }
 
           # Merges made with GITHUB_TOKEN do not fire the push trigger, so Release Please
           # would never tag the release. workflow_dispatch is exempt from that rule.
