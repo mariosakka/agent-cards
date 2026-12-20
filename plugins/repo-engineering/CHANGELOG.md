@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.22.0](https://github.com/mariosakka/agent-cards/compare/repo-engineering-v0.21.0...repo-engineering-v0.22.0) (2026-12-20)
+
+
+### Features
+
+* **repo-engineering:** require matching npm and GitHub READMEs in npm-module-foundations ([#63](https://github.com/mariosakka/agent-cards/issues/63)) ([66f6f97](https://github.com/mariosakka/agent-cards/commit/66f6f97ac890ec6901fbd96d5ade43396833d35d))
+* split the general plugin into repo-engineering and study-and-docs ([#60](https://github.com/mariosakka/agent-cards/issues/60)) ([7a5ae98](https://github.com/mariosakka/agent-cards/commit/7a5ae986681a720fb4f0a269addef86d9dba96de))
+
 ## [0.21.0](https://github.com/mariosakka/agent-cards/compare/general-v0.20.0...general-v0.21.0) (2026-12-20)
 
 
