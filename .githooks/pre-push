@@ -7,4 +7,5 @@ if ! command -v gitleaks >/dev/null 2>&1; then
 fi
 gitleaks git --redact --no-banner --log-opts="--all --full-history"
 python "$repo_root/plugins/repo-engineering/skills/repo-foundations/scripts/check_agent_instructions.py" "$repo_root"
+python "$repo_root/plugins/repo-engineering/skills/repo-foundations/scripts/check_governance.py" "$repo_root"
 exec python "$repo_root/scripts/check_docs_sync.py" --pre-push --remote "$1"

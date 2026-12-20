@@ -177,6 +177,12 @@ if (Test-Path -LiteralPath $InstructionCheck -PathType Leaf) {
     if ($LASTEXITCODE -ne 0) { Add-Failure "agent instruction file checks" }
 }
 
+$GovernanceCheck = Join-Path $RepoRoot "plugins/repo-engineering/skills/repo-foundations/scripts/check_governance.py"
+if (Test-Path -LiteralPath $GovernanceCheck -PathType Leaf) {
+    & python $GovernanceCheck $RepoRoot
+    if ($LASTEXITCODE -ne 0) { Add-Failure "governance file checks" }
+}
+
 if ($Failures.Count -gt 0) {
     foreach ($Failure in $Failures) { Write-Output "FAIL: $Failure" }
     Write-Output "validate.ps1: $($Failures.Count) failure(s)"
