@@ -24,7 +24,7 @@ Optional-peer subpaths (react/vue) will fail to import if the peer is absent; in
 
 ## Release workflow skeleton
 
-Working copy: <https://github.com/mariosakka/broadsheet> (`.github/workflows/release-please.yml`, `publish.yml`, `scripts/publish.mjs`, `docs/releasing.md`, `release-please-config.json`). Multi-package variant: <https://github.com/mariosakka/sprouts>.
+Working copy: <https://github.com/mariosakka/newsprinter> (`.github/workflows/release-please.yml`, `publish.yml`, `scripts/publish.mjs`, `docs/releasing.md`, `release-please-config.json`). Multi-package variant: <https://github.com/mariosakka/sprouts>.
 
 `release-please.yml` (on push to main): run `googleapis/release-please-action@<sha>` with config + manifest; `if: release_created`, dispatch `publish.yml` with `tag_name`. Merging the release PR stays manual.
 
