@@ -55,6 +55,8 @@ Commit `package-lock.json`; CI uses `npm ci` only. Test script is plain `node --
 
 ## Package README must-haves
 
+**The README on npm and the README on GitHub are the same file.** The package ships exactly the repository README: a single `README.md` at the package root, or in a monorepo a copy of the root README made by `prepack` (or a symlink resolved at pack time) and committed so the check can compare them. Never maintain two versions. Use absolute `https://` URLs for images and badges, and for links to repository files, so they render on both sites. `check_npm_package.py` fails when the package has no README or when it differs from the repository README.
+
 Badges (npm version, CI, license); one-line pitch; **Install** (`npm i x`, plus peer deps needed); **Quickstart** that runs as pasted; **API** (every export, in short); **CLI usage** if any; **Limits/Non-goals**; Node/browser support; Contributing link; License. README ships in tarball.
 
 ## Docs you ship must be proven
@@ -114,4 +116,4 @@ One core + thin wrappers as **subpath exports** (`./react`, `./vue`), each with 
 - [ ] contribution files: CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, templates, releasing.md
 - [ ] lockfile, `npm ci`, `npm audit`, SHA-pinned actions, Dependabot
 - [ ] CI matrix ubuntu+windows (CLI/native), Node versions from `engines`
-- [ ] README: badges, install, quickstart, API, limits, license
+- [ ] README: badges, install, quickstart, API, limits, license; identical on npm and GitHub (absolute URLs)

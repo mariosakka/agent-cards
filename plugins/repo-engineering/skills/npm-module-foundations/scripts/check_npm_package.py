@@ -7,7 +7,8 @@ Step 1 (gate): the sibling repo-foundations skill must be installed, and its
 foundations_gate.py must pass. Nothing else runs until
 they do, so repo-foundations always comes first. Set REPO_FOUNDATIONS_DIR to use
 another copy of the skill.
-Step 2: package.json, exports, files, engines, lockfile and peer-dependency rules.
+Step 2: package.json, exports, files, engines, lockfile and peer-dependency rules,
+and the README (present, and identical to the repository README).
 Standard library only. Exit 1 on any failure.
 """
 import argparse
@@ -78,6 +79,32 @@ def check_package(directory):
     return errors
 
 
+def find_readme(directory):
+    return next((p for p in sorted(directory.iterdir()) if p.is_file() and p.name.lower() == "readme.md"), None)
+
+
+def repo_root(directory):
+    for parent in (directory, *directory.resolve().parents):
+        if (parent / ".git").exists():
+            return parent
+    return directory.resolve()
+
+
+def check_readme(directory, root=None):
+    """The package README must exist and equal the repository README."""
+    readme = find_readme(directory)
+    if not readme:
+        return ["README.md missing in the package directory"]
+    root = Path(root) if root else repo_root(directory)
+    if root.resolve() == directory.resolve():
+        return []
+    repo_readme = find_readme(root)
+    if repo_readme and readme.read_bytes().replace(b"\r\n", b"\n") != repo_readme.read_bytes().replace(b"\r\n", b"\n"):
+        return [f"package README differs from the repository README ({repo_readme.name}): "
+                "copy it in prepack, commit the copy, and keep one source"]
+    return []
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory")
@@ -94,7 +121,7 @@ def main():
                 print(f"  - {failure}")
             return 1
         print("PASS repo-foundations gate")
-    errors = check_package(directory)
+    errors = check_package(directory) + check_readme(directory)
     print(f"{'FAIL' if errors else 'PASS'} npm package rules")
     for error in errors:
         print(f"  - {error}")

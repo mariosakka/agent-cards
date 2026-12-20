@@ -20,6 +20,7 @@ def package(tmp_path, **changes):
     pkg = {k: v for k, v in pkg.items() if v is not None}
     (tmp_path / "package.json").write_text(json.dumps(pkg), encoding="utf-8")
     (tmp_path / "package-lock.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "README.md").write_bytes(b"# readme\n")
     return tmp_path
 
 
@@ -65,3 +66,23 @@ def test_gate_runs_the_real_audit_and_blocks_a_bare_package(tmp_path):
     result = run(package(tmp_path))
     assert result.returncode == 1
     assert "FAIL repo-foundations gate" in result.stdout
+
+
+def test_package_readme_must_exist(tmp_path):
+    package(tmp_path)
+    (tmp_path / "README.md").unlink()
+    assert "README.md missing" in run(tmp_path, "--skip-foundations").stdout
+
+
+def test_package_readme_must_match_the_repository_readme(tmp_path):
+    (tmp_path / ".git").mkdir()
+    (tmp_path / "README.md").write_bytes(b"# Project\r\nsame\r\n")
+    sub = tmp_path / "packages" / "a"
+    sub.mkdir(parents=True)
+    pkg = package(sub)
+    pkg.joinpath("README.md").write_bytes(b"# Project\nsame\n")  # line-ending differences are ignored
+    ok = run(pkg, "--skip-foundations")
+    assert ok.returncode == 0, ok.stdout
+    pkg.joinpath("README.md").write_bytes(b"# Project\ndifferent\n")
+    bad = run(pkg, "--skip-foundations")
+    assert bad.returncode == 1 and "differs from the repository README" in bad.stdout
