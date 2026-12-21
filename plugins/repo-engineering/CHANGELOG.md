@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.24.0](https://github.com/mariosakka/agent-cards/compare/repo-engineering-v0.23.0...repo-engineering-v0.24.0) (2026-12-21)
+
+
+### Features
+
+* **npm-module-foundations:** generate a GitHub Pages project site from site.json ([#77](https://github.com/mariosakka/agent-cards/issues/77)) ([5ebd63e](https://github.com/mariosakka/agent-cards/commit/5ebd63ec42279984b7e7c90e8852b02059d37207))
+
 ## [0.23.0](https://github.com/mariosakka/agent-cards/compare/repo-engineering-v0.22.1...repo-engineering-v0.23.0) (2026-12-20)
 
 
