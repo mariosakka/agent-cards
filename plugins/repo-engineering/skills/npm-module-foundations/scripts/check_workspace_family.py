@@ -5,7 +5,7 @@ Usage: check_workspace_family.py <repo-root> [--independent]
 
 Reads the root `workspaces` and checks each public package: one scope, one
 version (unless --independent), internal dependencies use `*` or `workspace:`,
-LICENSE and README present, `files` allowlist, `publishConfig.access` for scoped
+LICENSE and README present, `files` allowlist (not for ng-packagr packages, which publish `dist/`), `publishConfig.access` for scoped
 names, a `check:pack` script, and, when release-please-config.json exists, that its
 `extra-files` bump every package version. Standard library only. Exit 1 on failure.
 """
@@ -50,7 +50,8 @@ def check(root, independent=False):
         for f in ("LICENSE", "README.md"):
             if not (d / f).is_file():
                 errors.append(f"{label}: {f} missing")
-        if not p.get("files"):
+        built = (d / "ng-package.json").is_file()  # ng-packagr publishes dist/, which carries its own file list
+        if not p.get("files") and not built:
             errors.append(f"{label}: 'files' allowlist missing")
         if p["name"].startswith("@") and (p.get("publishConfig") or {}).get("access") != "public":
             errors.append(f"{label}: publishConfig.access must be 'public' for a scoped package")

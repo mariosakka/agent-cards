@@ -59,3 +59,10 @@ def test_missing_files_access_script_and_release_config(tmp_path):
 def test_independent_versions_allowed(tmp_path):
     root = repo(tmp_path, ("@me/core", {}), ("@me/vue", {"version": "3.0.0"}), release=False)
     assert run(root, "--independent").returncode == 0
+
+
+def test_ng_packagr_package_needs_no_files_allowlist(tmp_path):
+    root = repo(tmp_path, ("@me/core", {}), ("@me/angular", {"files": None}))
+    assert "allowlist" in run(root).stdout
+    (root / "packages/angular/ng-package.json").write_text("{}", encoding="utf-8")
+    assert run(root).returncode == 0
