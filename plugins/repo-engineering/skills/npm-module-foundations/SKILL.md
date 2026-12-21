@@ -29,6 +29,8 @@ Hand-written `.d.ts` is fine for small APIs; generate (`tsc --declaration`) when
 
 **Ship declaration files, never TypeScript source.** `exports["."].types` (and the top-level `types`) must point to a built `.d.ts`/`.d.cts` file that is in the tarball. Pointing it at `./src/index.ts` makes consumers' compilers read raw `.ts` from `node_modules` (often rejected or slow), and npm then omits the "built-in TypeScript declarations" badge next to the package name, which is the quick visible symptom. Check: `npm pack --dry-run --json` lists a `.d.ts` file for every `types` target.
 
+Concrete checks, all standard-library Python, exit 1 on failure: `python <skill-dir>/scripts/check_declarations.py <package-dir>` (every `types` target is a built, existing `.d.ts`); `python <skill-dir>/scripts/check_workspace_family.py <repo-root>` (one scope, lockstep version, internal deps `*`, LICENSE/README/`files`/`check:pack`/public access per package, release-please `extra-files` cover every package; `--independent` for separately versioned packages; ng-packagr packages, which publish `dist/`, are exempt from the `files` allowlist).
+
 ## Verify the tarball (before every release)
 
 1. `npm pack --dry-run --json`: file list matches expectation (no tests, secrets, `.env`, big fixtures; has every `exports`/`bin` target).
@@ -92,6 +94,22 @@ One zero-dependency **core** + thin wrappers. Decide the layout before the first
 ## License
 
 `LICENSE` file at root, SPDX `license` field matching it, copyright holder and year. Check dependency licenses are compatible.
+
+## Adapter package READMEs
+
+Every framework adapter package (`-react`, `-vue`, `-angular`, ...) gets its own README that stands alone on npm, written to the same template so a reader of one can find things in all:
+
+1. Title and badges (npm version, CI, license).
+2. One bold line: what it is for this framework, plus the supported framework versions.
+3. A hero image or GIF with an absolute `https://` URL.
+4. Feature bullets (deterministic, typed, themeable, ...).
+5. `Install` with the adapter and its core package.
+6. `Quick start`: one complete, copy-pasteable component in the framework's own idiom, plus the one-time stylesheet or setup step.
+7. A props/inputs table: name, type, required or default, what it does; and what is thrown on invalid input.
+8. `Building blocks` for the smaller components, then optional feature sections (paging, theming) with a gallery.
+9. `Documentation`, `Other packages` (a table linking every sibling), `Contributing`, `License`.
+
+Generate the set from one script or template so they cannot drift, keep snippets compiled or run against the real package before release, and state which framework versions were actually tested. The reference set is the sprouts adapter READMEs; the newsprinter ones follow the same outline.
 
 ## Common mistakes
 
