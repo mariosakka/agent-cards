@@ -13,6 +13,7 @@ description: Use when creating, reviewing, or releasing an open-source NPM packa
 - `exports` map is the public API; anything unlisted is private. Put `types` **first** in each condition block; list every subpath, including `./package.json` if tools need it.
 - `files` allowlist, never rely on `.npmignore`. Ship only what runtime needs (+ README, LICENSE, CHANGELOG).
 - `engines.node` = oldest version you actually test in CI. `type` is explicit (`module` or `commonjs`).
+- **Enforce engines, do not only declare them.** The workspace/repo root gets `engines.node` for the oldest Node that runs its own tooling (TypeScript scripts run by type stripping need `>=22.18`) and a committed `.npmrc` with `engine-strict=true`, so `npm install` fails on an older Node. `.npmrc` is not published, so consumers are unaffected. Published packages declare `engines` only when they run in Node (CLI, server libraries), never for browser-only libraries. State the requirement in CONTRIBUTING.
 - `sideEffects: false` if importing has none (CSS files excepted: list them).
 - `bin`: target file starts with `#!/usr/bin/env node`; path uses `/`; test `--help` on Windows and Linux.
 - Dependencies: runtime deps only if imported at runtime; dev tools in `devDependencies`. Never add a dependency for a few lines.
@@ -25,9 +26,15 @@ Default to **ESM-only** (`type: module`) if `engines.node >= 20`; modern Node ca
 
 ## Types
 
+### TypeScript everywhere
+
+Write **all** code in TypeScript: library source, the CLI (`src/cli.ts`, built as a second bundler entry; never copy a `.js` file into `dist`) and repo scripts (every script a `.ts` file, run with `node <file>.ts` through Node type stripping: explicit `.ts` import extensions, no enums or namespaces, `allowImportingTsExtensions` in tsconfig). Put `scripts/` in the typecheck, and have scripts import the package by name (resolved by `paths`) rather than from its `dist`, so the typecheck works before a build. The only acceptable JS is a config whose tool cannot load TypeScript (for example `eslint.config.js` without a loader); name it in CONTRIBUTING.
+
 Hand-written `.d.ts` is fine for small APIs; generate (`tsc --declaration`) when source is TS. Either way: `tsc --noEmit` in `verify`, plus a **types usage test** (a `.ts` file importing every export and calling it, with `@ts-expect-error` for misuse) under `strict` + `nodenext`. Keep that file **outside `test/`** (e.g. `types-check/`): Node 22.18+/24 `node --test` executes `.ts` files it finds there.
 
 **Ship declaration files, never TypeScript source.** `exports["."].types` (and the top-level `types`) must point to a built `.d.ts`/`.d.cts` file that is in the tarball. Pointing it at `./src/index.ts` makes consumers' compilers read raw `.ts` from `node_modules` (often rejected or slow), and npm then omits the "built-in TypeScript declarations" badge next to the package name, which is the quick visible symptom. Check: `npm pack --dry-run --json` lists a `.d.ts` file for every `types` target.
+
+**A bundler plugin can emit no declarations without failing** (`vite-plugin-dts` logged "Declaration files built" and wrote nothing): always confirm with `npm pack --dry-run` that the `.d.ts` files are listed. `tsc -p tsconfig.build.json --emitDeclarationOnly` after the bundler is the dependable route. In a workspace, dependents resolve the core's declarations from its `dist`, so build the core first (`npm run build -w <core> && npm run build --workspaces`).
 
 Concrete checks, all standard-library Python, exit 1 on failure: `python <skill-dir>/scripts/check_declarations.py <package-dir>` (every `types` target is a built, existing `.d.ts`); `python <skill-dir>/scripts/check_workspace_family.py <repo-root>` (one scope, lockstep version, internal deps `*`, LICENSE/README/`files`/`check:pack`/public access per package, release-please `extra-files` cover every package; `--independent` for separately versioned packages; ng-packagr packages, which publish `dist/`, are exempt from the `files` allowlist).
 
@@ -116,6 +123,9 @@ Generate the set from one script or template so they cannot drift, keep snippets
 | Mistake | Fix |
 |---|---|
 | `types` after `default` in `exports` | `types` first |
+| `engines` declared but nothing stops an old Node | root `engines` plus `.npmrc` `engine-strict=true` |
+| CLI or repo scripts left as `.js`/`.mjs` | port to `.ts`, typecheck them with the package |
+| Declaration plugin reports success, tarball has no `.d.ts` | emit with `tsc --emitDeclarationOnly`, check `npm pack --dry-run` |
 | `types` points at `src/*.ts`, no `.d.ts` in the tarball, no TS badge on npm | emit declarations (`tsc --emitDeclarationOnly`) into `dist/` and point `types` there |
 | No `files` → ships tests/secrets | allowlist + `npm pack --dry-run` in CI |
 | Works in repo, breaks installed | install tarball in temp project |
@@ -138,6 +148,7 @@ Generate the set from one script or template so they cannot drift, keep snippets
 ## One-page checklist
 
 - [ ] name free/scoped; metadata + SPDX license + LICENSE
+- [ ] all source, CLI and scripts are `.ts`; `engines` enforced with `engine-strict`
 - [ ] `exports` (types first), `files`, `engines`, `type`, `sideEffects`, `bin` shebang
 - [ ] deps minimal; peers optional where needed; browser-safe core split from Node-only code, one scope for all packages, lockstep versions
 - [ ] packed tarballs build in a scratch Vite app and run in a browser
