@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.23.0](https://github.com/mariosakka/agent-cards/compare/study-and-docs-v0.22.1...study-and-docs-v0.23.0) (2026-12-21)
+
+
+### Features
+
+* **study-and-docs:** write course repo docs for human readers ([#78](https://github.com/mariosakka/agent-cards/issues/78)) ([1042631](https://github.com/mariosakka/agent-cards/commit/10426314e7f45d97c2b1a923f7edbab05858e504))
+
 ## [0.22.1](https://github.com/mariosakka/agent-cards/compare/study-and-docs-v0.22.0...study-and-docs-v0.22.1) (2026-12-20)
 
 
