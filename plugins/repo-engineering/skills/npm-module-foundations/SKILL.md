@@ -29,7 +29,7 @@ Hand-written `.d.ts` is fine for small APIs; generate (`tsc --declaration`) when
 
 **Ship declaration files, never TypeScript source.** `exports["."].types` (and the top-level `types`) must point to a built `.d.ts`/`.d.cts` file that is in the tarball. Pointing it at `./src/index.ts` makes consumers' compilers read raw `.ts` from `node_modules` (often rejected or slow), and npm then omits the "built-in TypeScript declarations" badge next to the package name, which is the quick visible symptom. Check: `npm pack --dry-run --json` lists a `.d.ts` file for every `types` target.
 
-Concrete checks, all standard-library Python, exit 1 on failure: `python <skill-dir>/scripts/check_declarations.py <package-dir>` (every `types` target is a built, existing `.d.ts`); `python <skill-dir>/scripts/check_workspace_family.py <repo-root>` (one scope, lockstep version, internal deps `*`, LICENSE/README/`files`/`check:pack`/public access per package, release-please `extra-files` cover every package; `--independent` for separately versioned packages).
+Concrete checks, all standard-library Python, exit 1 on failure: `python <skill-dir>/scripts/check_declarations.py <package-dir>` (every `types` target is a built, existing `.d.ts`); `python <skill-dir>/scripts/check_workspace_family.py <repo-root>` (one scope, lockstep version, internal deps `*`, LICENSE/README/`files`/`check:pack`/public access per package, release-please `extra-files` cover every package; `--independent` for separately versioned packages; ng-packagr packages, which publish `dist/`, are exempt from the `files` allowlist).
 
 ## Verify the tarball (before every release)
 
