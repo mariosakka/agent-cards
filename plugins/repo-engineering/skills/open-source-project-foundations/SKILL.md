@@ -27,6 +27,8 @@ Specialization of `repo-foundations`. **Step 0, before anything else: call the S
 
 Repository settings: description, topics, homepage, issues on, branch auto-delete, squash merge, default branch protected, Actions allowed to open PRs only if a release bot needs it. Treat settings as part of the repo: write them down in a doc and prefer a test or script that checks them.
 
+Topics ("labels") are how people find the repo, so set them on day one with `gh repo edit <owner>/<repo> --add-topic <name>` (up to 20, lowercase, hyphenated). Cover: what it does (`newspaper`, `pdf`), the language (`typescript`), each framework it supports (`react`, `vue`, `angular`), the artifact type (`npm-package`, `web-component`), and one or two niche terms. Match sibling repos by the same owner so the set reads consistently; list theirs with `gh repo view <owner>/<sibling> --json repositoryTopics`. Also set the description (one line, no trailing period needed) and the homepage (the npm page).
+
 ## Examples and pictures
 
 - Every README claim has a runnable example under `examples/`, executed in CI or by a test.
