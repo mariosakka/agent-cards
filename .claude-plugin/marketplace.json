@@ -13,7 +13,7 @@
     {
       "name": "study-and-docs",
       "source": "./plugins/study-and-docs",
-      "description": "Study and documentation skills: humanizing text, Markdown-to-PDF reports, teaching explanations, syntax explanations, course lab workflow, exam quiz websites"
+      "description": "Study and documentation skills: humanizing text, Markdown-to-PDF reports, teaching explanations, syntax explanations, course lab workflow, exam quiz websites, project explanations"
     }
   ]
 }

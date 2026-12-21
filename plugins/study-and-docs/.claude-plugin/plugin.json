@@ -1,7 +1,7 @@
 {
   "name": "study-and-docs",
   "version": "0.22.1",
-  "description": "Study and documentation skills: humanizing text, Markdown-to-PDF reports, teaching explanations, syntax explanations, course lab workflow, exam quiz websites",
+  "description": "Study and documentation skills: humanizing text, Markdown-to-PDF reports, teaching explanations, syntax explanations, course lab workflow, exam quiz websites, project explanations",
   "license": "MIT",
   "author": {
     "name": "mariosakka"
