@@ -1,0 +1,227 @@
+#!/usr/bin/env python3
+"""Generate a static GitHub Pages site for an npm package or workspace from package.json and docs/site.json.
+
+Usage:
+  make_pages_site.py <repo> --init            write a starter docs/site.json inferred from the repo
+  make_pages_site.py <repo> [--out DIR]       build the site into DIR (default <repo>/site)
+  make_pages_site.py <repo> --check           validate docs/site.json and its files, write nothing
+
+The site is one index.html with inline CSS (no JavaScript, no external requests), the
+images and demo pages that docs/site.json names (copied under their repo-relative
+paths), and a .nojekyll file. Text is HTML-escaped; links must be https:// or relative.
+Standard library only. Exit 1 on any problem.
+
+docs/site.json (all keys optional except what --init infers):
+  title, tagline, install, accent, hero {src, alt}, features [str],
+  demos [{title, src, height}], gallery [{src, alt, caption}],
+  sections [{title, text, code, lang, image {src, alt}}], links [{label, href}]
+"""
+import argparse
+import html
+import json
+import re
+import shutil
+import sys
+from pathlib import Path
+from urllib.parse import urlparse
+
+CONFIG = Path("docs/site.json")
+IMAGE_EXT = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg")
+
+
+def load_packages(repo):
+    root = json.loads((repo / "package.json").read_text(encoding="utf-8"))
+    found = [] if root.get("private") else [root]
+    for manifest in sorted(repo.glob("packages/*/package.json")):
+        pkg = json.loads(manifest.read_text(encoding="utf-8"))
+        if not pkg.get("private") and pkg.get("name"):
+            found.append(pkg)
+    return found
+
+
+def repo_slug(pkgs):
+    for pkg in pkgs:
+        repo = pkg.get("repository")
+        url = repo.get("url", "") if isinstance(repo, dict) else (repo or "")
+        m = re.search(r"github\.com[/:]([\w.-]+)/([\w.-]+?)(?:\.git)?(?:/|$)", url)
+        if m:
+            return m.group(1), m.group(2)
+    return None
+
+
+def init_config(repo, pkgs):
+    main = pkgs[0]
+    images = sorted(p for p in (repo / "docs").rglob("*") if p.suffix.lower() in IMAGE_EXT) if (repo / "docs").is_dir() else []
+    hero = next((p for p in images if re.search(r"hero|front|banner", p.stem)), images[0] if images else None)
+    return {
+        "title": main["name"].split("/")[-1],
+        "tagline": main.get("description", ""),
+        "install": f"npm install {main['name']}",
+        "accent": "#1f6f4a",
+        "hero": {"src": hero.relative_to(repo).as_posix(), "alt": "TODO: describe the picture"} if hero else None,
+        "features": ["TODO: three to five short, concrete benefits"],
+        "gallery": [{"src": p.relative_to(repo).as_posix(), "alt": "TODO: describe the picture", "caption": p.stem.replace("-", " ")} for p in images[:6] if p != hero],
+    }
+
+
+def safe_url(value, errors, where):
+    if value.startswith(("http://", "https://")) or not urlparse(value).scheme:
+        return value
+    errors.append(f"{where}: link {value!r} must be https:// or relative")
+    return "#"
+
+
+def asset(repo, rel, errors, where, files):
+    path = (repo / rel).resolve()
+    try:
+        path.relative_to(repo.resolve())
+    except ValueError:
+        errors.append(f"{where}: {rel} leaves the repository")
+        return rel
+    if not path.is_file():
+        errors.append(f"{where}: {rel} does not exist (build or generate it first)")
+    else:
+        files.add(rel)
+    return rel
+
+
+def image_tag(repo, img, errors, where, files, cls=""):
+    if not isinstance(img, dict) or not img.get("src"):
+        errors.append(f"{where}: needs src and alt")
+        return ""
+    if not img.get("alt") or img["alt"].startswith("TODO"):
+        errors.append(f"{where}: write real alt text for {img['src']}")
+    src = asset(repo, img["src"], errors, where, files)
+    return f'<img src="{html.escape(src)}" alt="{html.escape(img.get("alt", ""))}" loading="lazy"{f" class={chr(34)}{cls}{chr(34)}" if cls else ""}>'
+
+
+def render(repo, cfg, pkgs, errors, files):
+    e = html.escape
+    slug = repo_slug(pkgs)
+    gh = f"https://github.com/{slug[0]}/{slug[1]}" if slug else None
+    site_url = f"https://{slug[0]}.github.io/{slug[1]}/" if slug else None
+    title, tagline = cfg.get("title"), cfg.get("tagline")
+    if not title or not tagline or "TODO" in tagline:
+        errors.append("title and a real tagline are required")
+    accent = cfg.get("accent", "#1f6f4a")
+    if not re.fullmatch(r"#[0-9a-fA-F]{6}", accent):
+        errors.append("accent must be a #rrggbb colour")
+        accent = "#1f6f4a"
+    main = pkgs[0]
+    hero = cfg.get("hero")
+    og = f'<meta property="og:image" content="{e(site_url + hero["src"])}">' if hero and site_url else ""
+    out = [f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(title or "")}: {e(tagline or "")}</title>
+<meta name="description" content="{e(tagline or "")}">
+<meta property="og:title" content="{e(title or "")}"><meta property="og:description" content="{e(tagline or "")}">{og}
+{f'<link rel="canonical" href="{e(site_url)}">' if site_url else ""}
+<style>
+:root{{--accent:{accent};--bg:#fbfaf6;--fg:#1b1b18;--muted:#5d5b53;--card:#fff;--line:#e3e0d6}}
+@media(prefers-color-scheme:dark){{:root{{--bg:#15160f;--fg:#ecebe3;--muted:#a9a79b;--card:#1d1e16;--line:#33342a}}}}
+*{{box-sizing:border-box}}body{{margin:0;font:1rem/1.6 system-ui,sans-serif;background:var(--bg);color:var(--fg)}}
+main{{max-width:60rem;margin:0 auto;padding:0 1.25rem 4rem}}a{{color:var(--accent)}}
+header{{padding:4rem 0 2rem}}h1{{font-size:clamp(2.2rem,6vw,3.6rem);margin:0 0 .5rem;line-height:1.1}}
+.tag{{font-size:1.25rem;color:var(--muted);margin:0 0 1.5rem;max-width:42rem}}
+pre{{background:var(--card);border:1px solid var(--line);border-radius:.5rem;padding:.9rem 1rem;overflow-x:auto;font-size:.9rem}}
+.btns a{{display:inline-block;margin:.25rem .5rem .25rem 0;padding:.5rem 1rem;border-radius:.5rem;border:1px solid var(--accent);text-decoration:none;font-weight:600}}
+.btns a.primary{{background:var(--accent);color:#fff}}h2{{margin:3rem 0 1rem;font-size:1.6rem}}
+img{{max-width:100%;height:auto;border-radius:.5rem;border:1px solid var(--line)}}
+.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem}}figure{{margin:0}}figcaption{{font-size:.85rem;color:var(--muted)}}
+iframe{{width:100%;border:1px solid var(--line);border-radius:.5rem;background:#fff}}
+table{{width:100%;border-collapse:collapse}}td,th{{text-align:left;padding:.5rem;border-bottom:1px solid var(--line)}}
+footer{{margin-top:4rem;color:var(--muted);font-size:.9rem}}
+</style></head><body><main>
+<header><h1>{e(title or "")}</h1><p class="tag">{e(tagline or "")}</p>"""]
+    if cfg.get("install"):
+        out.append(f"<pre><code>{e(cfg['install'])}</code></pre>")
+    btns = []
+    if gh:
+        btns.append(f'<a class="primary" href="{e(gh)}">GitHub</a>')
+    btns.append(f'<a href="https://www.npmjs.com/package/{e(main["name"])}">npm</a>')
+    for link in cfg.get("links", []):
+        btns.append(f'<a href="{e(safe_url(link["href"], errors, "links"))}">{e(link["label"])}</a>')
+    out.append(f'<p class="btns">{"".join(btns)}</p></header>')
+    if hero:
+        out.append(image_tag(repo, hero, errors, "hero", files))
+    features = [f for f in cfg.get("features", []) if f]
+    if any("TODO" in f for f in features):
+        errors.append("features still contain TODO")
+    if features:
+        out.append("<h2>Why use it</h2><ul>" + "".join(f"<li>{e(f)}</li>" for f in features) + "</ul>")
+    for d in cfg.get("demos", []):
+        src = asset(repo, d.get("src", ""), errors, "demos", files)
+        out.append(f'<h2>{e(d.get("title", "Demo"))}</h2><iframe src="{e(src)}" title="{e(d.get("title", "Demo"))}" height="{int(d.get("height", 520))}" loading="lazy"></iframe>')
+    for s in cfg.get("sections", []):
+        out.append(f'<h2>{e(s.get("title", ""))}</h2>')
+        if s.get("text"):
+            out.append(f'<p>{e(s["text"])}</p>')
+        if s.get("code"):
+            out.append(f'<pre><code class="language-{e(s.get("lang", "text"))}">{e(s["code"])}</code></pre>')
+        if s.get("image"):
+            out.append(image_tag(repo, s["image"], errors, f'section {s.get("title", "")}', files))
+    if cfg.get("gallery"):
+        out.append('<h2>Gallery</h2><div class="grid">')
+        for g in cfg["gallery"]:
+            cap = f'<figcaption>{e(g["caption"])}</figcaption>' if g.get("caption") else ""
+            out.append(f"<figure>{image_tag(repo, g, errors, 'gallery', files)}{cap}</figure>")
+        out.append("</div>")
+    if len(pkgs) > 1:
+        out.append("<h2>Packages</h2><table><tr><th>Package</th><th>What it is</th></tr>")
+        for p in pkgs:
+            out.append(f'<tr><td><a href="https://www.npmjs.com/package/{e(p["name"])}"><code>{e(p["name"])}</code></a></td><td>{e(p.get("description", ""))}</td></tr>')
+        out.append("</table>")
+    lic = main.get("license", "")
+    out.append(f'<footer><p>{e(lic)} licensed. Version {e(main.get("version", ""))}.{f" Source on <a href={chr(34)}{e(gh)}{chr(34)}>GitHub</a>." if gh else ""}</p></footer></main></body></html>')
+    return "\n".join(out)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("repo")
+    ap.add_argument("--out")
+    ap.add_argument("--init", action="store_true")
+    ap.add_argument("--check", action="store_true")
+    a = ap.parse_args()
+    repo = Path(a.repo).resolve()
+    if not (repo / "package.json").is_file():
+        print("package.json missing")
+        return 1
+    pkgs = load_packages(repo)
+    if not pkgs:
+        print("no public package found")
+        return 1
+    cfg_path = repo / CONFIG
+    if a.init:
+        if cfg_path.exists():
+            print(f"{CONFIG} exists; not overwriting")
+            return 1
+        cfg_path.parent.mkdir(parents=True, exist_ok=True)
+        cfg_path.write_text(json.dumps({k: v for k, v in init_config(repo, pkgs).items() if v}, indent=2) + "\n", encoding="utf-8")
+        print(f"wrote {CONFIG}: replace every TODO, then run again without --init")
+        return 0
+    if not cfg_path.is_file():
+        print(f"{CONFIG} missing: run with --init first")
+        return 1
+    errors, files = [], set()
+    page = render(repo, json.loads(cfg_path.read_text(encoding="utf-8")), pkgs, errors, files)
+    if errors:
+        print("\n".join(errors))
+        return 1
+    if not a.check:
+        out = Path(a.out) if a.out else repo / "site"
+        shutil.rmtree(out, ignore_errors=True)
+        out.mkdir(parents=True)
+        (out / "index.html").write_text(page, encoding="utf-8")
+        (out / ".nojekyll").write_text("", encoding="utf-8")
+        for rel in sorted(files):
+            (out / rel).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(repo / rel, out / rel)
+        print(f"site written to {out} ({len(files)} files)")
+    else:
+        print("site config OK")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
