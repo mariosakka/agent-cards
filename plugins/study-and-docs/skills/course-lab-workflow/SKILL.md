@@ -135,6 +135,28 @@ tools or a general framework for a one-off lab.
   submitting in the lab's normal files. Commit `AGENTS.md` and `CLAUDE.md`
   only if the repository's own conventions call for them.
 
+## Write For People
+
+Teachers, partners and classmates read the repository, so every committed
+document is written for a person, not for a coding agent:
+
+- Make the root README the front page: what the project is, its main
+  results or a picture, how to run it, the folder layout and links to the
+  other documents. Do not add `START_HERE.md`-style entry files or several
+  overlapping run guides; merge them into the README.
+- State facts instead of instructions to an assistant. Write "the pilot has
+  one collector" rather than "do not claim 13 partners", and "the import
+  worked" rather than "if it imports, do not state it works". Drop "accuracy
+  guard", "do not treat X as evidence" and similar guardrails.
+- Leave out the work log: when things were done, which session did them,
+  steps that were renamed or redone, and progress checklists. Keep only dates
+  that belong to the content, such as a citation.
+- Do not mention agents, skills, prompts or models in documents or code
+  comments unless they are the subject of the lab.
+- Describe what exists and was verified, without hedged words such as
+  "candidate", "starter" or "deliberately", and without telling the reader
+  what to avoid saying.
+
 ## Verify And Hand Off
 
 Map each requirement to its implementation and evidence. Run relevant scripts,
