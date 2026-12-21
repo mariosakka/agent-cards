@@ -93,6 +93,22 @@ One zero-dependency **core** + thin wrappers. Decide the layout before the first
 
 `LICENSE` file at root, SPDX `license` field matching it, copyright holder and year. Check dependency licenses are compatible.
 
+## Adapter package READMEs
+
+Every framework adapter package (`-react`, `-vue`, `-angular`, ...) gets its own README that stands alone on npm, written to the same template so a reader of one can find things in all:
+
+1. Title and badges (npm version, CI, license).
+2. One bold line: what it is for this framework, plus the supported framework versions.
+3. A hero image or GIF with an absolute `https://` URL.
+4. Feature bullets (deterministic, typed, themeable, ...).
+5. `Install` with the adapter and its core package.
+6. `Quick start`: one complete, copy-pasteable component in the framework's own idiom, plus the one-time stylesheet or setup step.
+7. A props/inputs table: name, type, required or default, what it does; and what is thrown on invalid input.
+8. `Building blocks` for the smaller components, then optional feature sections (paging, theming) with a gallery.
+9. `Documentation`, `Other packages` (a table linking every sibling), `Contributing`, `License`.
+
+Generate the set from one script or template so they cannot drift, keep snippets compiled or run against the real package before release, and state which framework versions were actually tested. The reference set is the sprouts adapter READMEs; the newsprinter ones follow the same outline.
+
 ## Common mistakes
 
 | Mistake | Fix |
