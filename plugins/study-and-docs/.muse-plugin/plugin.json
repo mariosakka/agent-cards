@@ -3,7 +3,7 @@
   "name": "study-and-docs",
   "displayName": "Study & Docs",
   "version": "0.23.0",
-  "description": "Study and documentation skills: humanizing text, Markdown-to-PDF reports, teaching explanations, syntax explanations, course lab workflow, exam quiz websites",
+  "description": "Study and documentation skills: humanizing text, Markdown-to-PDF reports, teaching explanations, syntax explanations, course lab workflow, exam quiz websites, project explanations",
   "compat": {
     "source": "native",
     "manifestDir": ".muse-plugin"
@@ -33,6 +33,10 @@
       {
         "id": "exam-quiz-site",
         "path": "skills/exam-quiz-site/SKILL.md"
+      },
+      {
+        "id": "explain-project",
+        "path": "skills/explain-project/SKILL.md"
       }
     ]
   }
