@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.30.0](https://github.com/mariosakka/agent-cards/compare/repo-engineering-v0.29.0...repo-engineering-v0.30.0) (2026-12-22)
+
+
+### Features
+
+* **project-site:** pixel theme, embedded display font, card-deck intro; fix marquee loop and mobile overflow ([#95](https://github.com/mariosakka/agent-cards/issues/95)) ([148ea1c](https://github.com/mariosakka/agent-cards/commit/148ea1cdeaba43668b11637a5f225aeea3f39e06))
+
 ## [0.29.0](https://github.com/mariosakka/agent-cards/compare/repo-engineering-v0.28.0...repo-engineering-v0.29.0) (2026-12-22)
 
 
