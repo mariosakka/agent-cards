@@ -165,6 +165,7 @@ pre{{background:var(--card);border:1px solid var(--line);border-radius:.5rem;pad
 .btns a.primary{{background:var(--accent);color:#fff}}h2{{margin:3rem 0 1rem;font-size:1.6rem}}
 img{{max-width:100%;height:auto;border-radius:.5rem;border:1px solid var(--line)}}
 .grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem}}figure{{margin:0}}figcaption{{font-size:.85rem;color:var(--muted)}}
+.demo-head{{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;margin:3rem 0 1rem}}.demo-head h2{{margin:0}}.demo-head a{{display:inline-block;padding:.35rem .8rem;border-radius:.5rem;border:1px solid var(--accent);text-decoration:none;font-weight:600;font-size:.9rem;white-space:nowrap}}
 iframe{{width:100%;border:1px solid var(--line);border-radius:.5rem;background:#fff}}
 table{{width:100%;border-collapse:collapse}}td,th{{text-align:left;padding:.5rem;border-bottom:1px solid var(--line)}}
 footer{{margin-top:4rem;color:var(--muted);font-size:.9rem}}
@@ -189,7 +190,9 @@ footer{{margin-top:4rem;color:var(--muted);font-size:.9rem}}
         out.append("<h2>Why use it</h2><ul>" + "".join(f"<li>{e(f)}</li>" for f in features) + "</ul>")
     for d in cfg.get("demos", []):
         src = asset(repo, d.get("src", ""), errors, "demos", files)
-        out.append(f'<h2>{e(d.get("title", "Demo"))}</h2><iframe src="{e(src)}" title="{e(d.get("title", "Demo"))}" height="{int(d.get("height", 520))}" loading="lazy"></iframe>')
+        t = e(d.get("title", "Demo"))
+        out.append(f'<div class="demo-head"><h2>{t}</h2><a href="{e(src)}" target="_blank" rel="noopener" aria-label="Open full page: {t}">Open full page</a></div>'
+                   f'<iframe src="{e(src)}" title="{t}" height="{int(d.get("height", 520))}" loading="lazy" allow="fullscreen" allowfullscreen></iframe>')
     for s in cfg.get("sections", []):
         out.append(f'<h2>{e(s.get("title", ""))}</h2>')
         if s.get("text"):

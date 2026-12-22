@@ -122,3 +122,15 @@ def test_workflow_template_pins_actions_to_commits():
     for line in text.splitlines():
         if "uses:" in line:
             assert len(line.split("@")[1].split()[0]) == 40, line
+
+
+def test_demos_get_an_open_full_page_link_and_fullscreen_iframe(tmp_path):
+    repo(tmp_path, {**GOOD, "demos": [{"title": "Try <script>x</script>", "src": "out/demo.html"}]})
+    (tmp_path / "out").mkdir()
+    (tmp_path / "out" / "demo.html").write_text("<p>demo</p>", encoding="utf-8")
+    out = tmp_path / "site"
+    assert run(tmp_path, "--out", out).returncode == 0
+    page = (out / "index.html").read_text(encoding="utf-8")
+    assert 'href="out/demo.html" target="_blank" rel="noopener"' in page and ">Open full page</a>" in page
+    assert 'aria-label="Open full page: Try &lt;script&gt;x&lt;/script&gt;"' in page
+    assert "allowfullscreen" in page and 'allow="fullscreen"' in page and "<script>x" not in page
