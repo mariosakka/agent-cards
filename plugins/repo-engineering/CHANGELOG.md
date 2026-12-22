@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.29.0](https://github.com/mariosakka/agent-cards/compare/repo-engineering-v0.28.0...repo-engineering-v0.29.0) (2026-12-22)
+
+
+### Features
+
+* **project-site:** detail modals, stats, marquee, animated highlight cards and sticky nav ([#93](https://github.com/mariosakka/agent-cards/issues/93)) ([16ca730](https://github.com/mariosakka/agent-cards/commit/16ca7302cdc428af163b6cefac12a6e33e6fd810))
+
 ## [0.28.0](https://github.com/mariosakka/agent-cards/compare/repo-engineering-v0.27.0...repo-engineering-v0.28.0) (2026-12-22)
 
 
