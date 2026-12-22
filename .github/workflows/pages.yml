@@ -4,7 +4,7 @@ name: Pages
 on:
   push:
     branches: [master]
-    paths: [docs/**, package.json, packages/*/package.json, scripts/make_pages_site.py, .github/workflows/pages.yml]
+    paths: [docs/**, package.json, packages/*/package.json, scripts/site/make_pages_site.py, .github/workflows/pages.yml]
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,7 +25,7 @@ jobs:
         with:
           python-version: "3.13"
       # Add a step here for anything docs/site.json names that is generated (build, examples).
-      - run: python scripts/make_pages_site.py . --out site
+      - run: python scripts/site/make_pages_site.py . --out site
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
