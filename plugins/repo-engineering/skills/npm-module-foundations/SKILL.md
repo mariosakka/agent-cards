@@ -72,7 +72,7 @@ Badges (npm version, CI, license); one-line pitch; **Install** (`npm i x`, plus 
 
 ## Project site (GitHub Pages)
 
-A public package benefits from a one-page project site (install line, live demos, gallery). The generator, workflow template and instructions are the `project-site` plugin in the `mariosakka/newsprinter` repository (`/plugin marketplace add mariosakka/newsprinter`), not part of this skill.
+A public package benefits from a one-page project site (install line, live demos, gallery). Use the `project-site` skill: it generates the page from `package.json` and `docs/site.json`, with a pinned deploy workflow and checks.
 
 ## Docs you ship must be proven
 
