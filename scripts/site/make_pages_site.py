@@ -17,7 +17,8 @@ Standard library only. Exit 1 on any problem.
 
 docs/site.json (all keys optional except what --init infers):
   title, tagline, install, accent, hero {src, alt}, features [str],
-  groups [{title, text, items [{name, text}]}] (a card grid), theme {bg, fg, muted, card, line, accent, accent2, accent3, on} (#rrggbb),
+  groups [{title, nav, text, items [{name, text, long, when, bullets [str], code, lang}]}] (a card grid; an item with extra fields opens a modal),
+  stats [{value, label}], marquee {label, items [str]}, highlights [{title, text}] and highlights_title (animated cards), sections [{..., nav}], theme {bg, fg, muted, card, line, accent, accent2, accent3, on} (#rrggbb),
   hero.float (true: borderless, gently floating), demos [{title, src, height}], gallery [{src, alt, caption}],
   sections [{title, text, code, lang, image {src, alt}}], links [{label, href}]
 """
@@ -69,6 +70,10 @@ def load_packages(repo):
             found.append({"name": c["name"], "version": c.get("version", ""), "description": c.get("description", ""), "license": c.get("license", ""),
                           "repository": c.get("repository", ""), "registry": f"https://crates.io/crates/{c['name']}", "install": f"cargo add {c['name']}"})
     return found
+
+
+def anchor(text):
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
 
 
 def manifestless(cfg):
@@ -155,6 +160,9 @@ def render(repo, cfg, pkgs, errors, files):
     theme_css = ":root{" + ";".join(theme_vars) + "}" if theme_vars else ""
     main = pkgs[0]
     hero = cfg.get("hero")
+    split = bool(hero and hero.get("float"))
+    nav = "".join(f'<a href="#{anchor(x["title"])}">{e(x["nav"])}</a>' for x in cfg.get("groups", []) + cfg.get("sections", []) if x.get("nav"))
+    nav = f'<nav class="top" aria-label="Page sections">{nav}</nav>' if nav else ""
     og = f'<meta property="og:image" content="{e(site_url + hero["src"])}">' if hero and site_url else ""
     out = [f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -191,11 +199,44 @@ header>*{{animation:rise .7s both}}header>:nth-child(2){{animation-delay:.1s}}he
 .card:nth-child(2){{animation-delay:.05s}}.card:nth-child(3){{animation-delay:.1s}}.card:nth-child(4){{animation-delay:.15s}}.card:nth-child(5){{animation-delay:.2s}}.card:nth-child(6){{animation-delay:.25s}}
 .card:hover{{transform:translateY(-5px);box-shadow:0 .8rem 1.6rem rgba(0,0,0,.25)}}
 .card h3{{margin:.1rem 0 .4rem;font-size:1.05rem}}.card p{{margin:0;color:var(--muted);font-size:.93rem}}.lead{{color:var(--muted);max-width:42rem}}
-@supports(animation-timeline:view()){{.card,h2,pre,figure,iframe{{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 35%}}.card:nth-child(n){{animation-delay:0s}}}}
+@supports(animation-timeline:view()){{.card,h2,main>pre,figure,iframe{{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 35%}}.card:nth-child(n){{animation-delay:0s}}}}
 @media(prefers-reduced-motion:reduce){{*{{animation:none!important;transition:none!important}}}}
+html{{scroll-behavior:smooth}}
+.orbs{{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}}.orbs i{{position:absolute;border-radius:50%;filter:blur(70px);opacity:.2;animation:drift 22s ease-in-out infinite alternate}}
+.orbs i:nth-child(1){{width:26rem;height:26rem;background:var(--accent);top:-6rem;left:-6rem}}.orbs i:nth-child(2){{width:24rem;height:24rem;background:var(--accent2);right:-6rem;top:30vh;animation-delay:-7s}}.orbs i:nth-child(3){{width:22rem;height:22rem;background:var(--accent3);left:30vw;bottom:-8rem;animation-delay:-14s}}
+@keyframes drift{{to{{transform:translate(8vw,6vh) scale(1.2)}}}}
+@keyframes pop{{from{{opacity:0;transform:scale(.85)}}to{{opacity:1;transform:none}}}}
+@keyframes scroll{{to{{transform:translateX(-50%)}}}}
+@property --a{{syntax:"<angle>";initial-value:0deg;inherits:false}}
+@keyframes spin{{to{{--a:360deg}}}}
+nav.top{{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:.2rem 1.4rem;padding:.7rem max(1.25rem,calc(50% - 30rem));backdrop-filter:blur(10px);background:color-mix(in srgb,var(--bg) 75%,transparent);border-bottom:1px solid var(--line)}}
+nav.top a{{position:relative;text-decoration:none;color:var(--muted);font-weight:600;font-size:.92rem;transition:color .2s}}nav.top a:hover{{color:var(--fg)}}
+nav.top a::after{{content:"";position:absolute;left:0;right:0;bottom:-3px;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .25s}}nav.top a:hover::after{{transform:scaleX(1)}}
+.split{{display:grid;grid-template-columns:1.25fr 1fr;gap:2rem;align-items:center}}@media(max-width:46rem){{.split{{grid-template-columns:1fr}}}}
+.intro>*{{animation:rise .7s both}}.intro>:nth-child(2){{animation-delay:.1s}}.intro>:nth-child(3){{animation-delay:.2s}}.intro>:nth-child(4){{animation-delay:.3s}}
+.stats{{display:flex;flex-wrap:wrap;gap:.75rem;margin:1.25rem 0 0}}.stat{{padding:.6rem 1rem;border:1px solid var(--line);border-radius:.7rem;background:var(--card);animation:pop .6s .4s both}}
+.stat:nth-child(2){{animation-delay:.5s}}.stat:nth-child(3){{animation-delay:.6s}}.stat:nth-child(4){{animation-delay:.7s}}
+.stat b{{display:block;font-size:1.6rem;line-height:1.1;color:var(--accent)}}.stat span{{font-size:.8rem;color:var(--muted)}}
+.marquee{{overflow:hidden;border-block:1px solid var(--line);margin:1rem 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}}
+.marquee div{{display:flex;gap:2.5rem;width:max-content;padding:.8rem 0;animation:scroll 28s linear infinite}}.marquee:hover div{{animation-play-state:paused}}
+.marquee span{{color:var(--muted);font-weight:600;white-space:nowrap}}.marquee span::before{{content:"\\2726";color:var(--accent);margin-right:.8rem}}
+.hl{{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1.1rem}}
+.hl div{{position:relative;padding:1.4rem;border-radius:1rem;background:var(--card);transition:transform .3s}}.hl div:hover{{transform:translateY(-6px) scale(1.02)}}
+.hl div::before{{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--a),var(--accent),var(--accent2),var(--accent3),var(--accent));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 6s linear infinite;pointer-events:none}}
+.hl b{{display:block;font-size:2rem;color:var(--accent)}}.hl h3{{margin:.3rem 0}}.hl p{{margin:0;color:var(--muted)}}
+.card{{position:relative;overflow:hidden}}button.card{{font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%}}
+.card::after{{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,transparent 30%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 70%);transform:translateX(-100%);transition:transform .6s}}.card:hover::after{{transform:translateX(100%)}}
+.more{{display:inline-block;margin-top:.7rem;font-size:.82rem;font-weight:700;color:var(--accent);transition:transform .2s}}.more::after{{content:" \\2192"}}.card:hover .more{{transform:translateX(4px)}}
+.modal{{margin:auto;width:min(40rem,92vw);max-height:85vh;overflow:auto;padding:1.5rem 1.6rem;border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:1rem;background:var(--card);color:var(--fg);opacity:0;transform:translateY(24px) scale(.96);transition:opacity .28s,transform .28s,overlay .28s allow-discrete,display .28s allow-discrete}}
+.modal:popover-open{{opacity:1;transform:none}}@starting-style{{.modal:popover-open{{opacity:0;transform:translateY(24px) scale(.96)}}}}
+.modal::backdrop{{background:rgba(4,8,12,.72);backdrop-filter:blur(6px);opacity:0;transition:opacity .28s,overlay .28s allow-discrete,display .28s allow-discrete}}.modal:popover-open::backdrop{{opacity:1}}@starting-style{{.modal:popover-open::backdrop{{opacity:0}}}}
+.mhead{{display:flex;justify-content:space-between;align-items:start;gap:1rem}}.mhead h3{{margin:0;font-size:1.4rem}}
+.x{{font:inherit;font-size:1.5rem;line-height:1;background:none;border:1px solid var(--line);color:var(--muted);border-radius:.5rem;width:2.2rem;height:2.2rem;cursor:pointer;transition:transform .2s,color .2s}}.x:hover{{color:var(--fg);transform:rotate(90deg)}}
+.modal h4{{margin:1.1rem 0 .3rem;color:var(--accent);font-size:.78rem;text-transform:uppercase;letter-spacing:.08em}}.modal ul{{margin:.3rem 0;padding-left:1.2rem}}.modal li{{margin:.25rem 0}}
+@supports not selector(:popover-open){{.modal,.more{{display:none}}}}
 {theme_css}
-</style></head><body><main>
-<header><h1>{e(title or "")}</h1><p class="tag">{e(tagline or "")}</p>"""]
+</style></head><body><div class="orbs"><i></i><i></i><i></i></div>{nav}<main>
+<header{' class="split"' if split else ""}>{'<div class="intro">' if split else ""}<h1>{e(title or "")}</h1><p class="tag">{e(tagline or "")}</p>"""]
     if cfg.get("install"):
         out.append(f"<pre><code>{e(cfg['install'])}</code></pre>")
     btns = []
@@ -205,26 +246,58 @@ header>*{{animation:rise .7s both}}header>:nth-child(2){{animation-delay:.1s}}he
         btns.append(f'<a href="{e(main["registry"])}">{e(LABEL.get(urlparse(main["registry"]).hostname, "registry"))}</a>')
     for link in cfg.get("links", []):
         btns.append(f'<a href="{e(safe_url(link["href"], errors, "links"))}">{e(link["label"])}</a>')
-    out.append(f'<p class="btns">{"".join(btns)}</p></header>')
-    if hero:
-        out.append(image_tag(repo, hero, errors, "hero", files, "float" if hero.get("float") else ""))
+    out.append(f'<p class="btns">{"".join(btns)}</p>')
+    if cfg.get("stats"):
+        out.append('<div class="stats">' + "".join(f'<div class="stat"><b>{e(str(x["value"]))}</b><span>{e(x["label"])}</span></div>' for x in cfg["stats"]) + "</div>")
+    if split:
+        out.append("</div>")
+    if hero and split:
+        out.append(image_tag(repo, hero, errors, "hero", files, "float"))
+    out.append("</header>")
+    if hero and not split:
+        out.append(image_tag(repo, hero, errors, "hero", files))
+    mq = cfg.get("marquee")
+    if mq and mq.get("items"):
+        spans = "".join(f"<span>{e(x)}</span>" for x in mq["items"])
+        out.append(f'<div class="marquee" role="img" aria-label="{e(mq.get("label", "Works with"))}: {e(", ".join(mq["items"]))}"><div aria-hidden="true">{spans}{spans}</div></div>')
+    if cfg.get("highlights"):
+        out.append(f'<h2>{e(cfg.get("highlights_title", "Why use it"))}</h2><div class="hl">' + "".join(f'<div><b>{n:02d}</b><h3>{e(h["title"])}</h3><p>{e(h["text"])}</p></div>' for n, h in enumerate(cfg["highlights"], 1)) + "</div>")
+    modals = []
     features = [f for f in cfg.get("features", []) if f]
     if any("TODO" in f for f in features):
         errors.append("features still contain TODO")
     if features:
         out.append("<h2>Why use it</h2><ul>" + "".join(f"<li>{e(f)}</li>" for f in features) + "</ul>")
     for g in cfg.get("groups", []):
-        out.append(f'<h2>{e(g.get("title", ""))}</h2>')
+        out.append(f'<h2 id="{anchor(g.get("title", ""))}">{e(g.get("title", ""))}</h2>')
         if g.get("text"):
             out.append(f'<p class="lead">{e(g["text"])}</p>')
-        out.append('<div class="cards">' + "".join(f'<div class="card"><h3>{e(i.get("name", ""))}</h3><p>{e(i.get("text", ""))}</p></div>' for i in g.get("items", [])) + "</div>")
+        cards = []
+        for i in g.get("items", []):
+            name, text = e(i.get("name", "")), e(i.get("text", ""))
+            if not any(i.get(k) for k in ("long", "bullets", "when", "code")):
+                cards.append(f'<div class="card"><h3>{name}</h3><p>{text}</p></div>')
+                continue
+            mid = f'm-{anchor(g.get("title", ""))}-{anchor(i.get("name", ""))}'
+            cards.append(f'<button class="card" type="button" popovertarget="{mid}"><h3>{name}</h3><p>{text}</p><span class="more">Details</span></button>')
+            body = f'<p class="lead">{text}</p>'
+            if i.get("long"):
+                body += f'<p>{e(i["long"])}</p>'
+            if i.get("when"):
+                body += f'<h4>Use it when</h4><p>{e(i["when"])}</p>'
+            if i.get("bullets"):
+                body += "<h4>What it does</h4><ul>" + "".join(f"<li>{e(b)}</li>" for b in i["bullets"]) + "</ul>"
+            if i.get("code"):
+                body += f'<h4>Try it</h4><pre><code class="language-{e(i.get("lang", "text"))}">{e(i["code"])}</code></pre>'
+            modals.append(f'<div id="{mid}" popover class="modal"><div class="mhead"><h3>{name}</h3><button class="x" type="button" popovertarget="{mid}" popovertargetaction="hide" aria-label="Close">&times;</button></div>{body}</div>')
+        out.append('<div class="cards">' + "".join(cards) + "</div>")
     for d in cfg.get("demos", []):
         src = asset(repo, d.get("src", ""), errors, "demos", files)
         t = e(d.get("title", "Demo"))
         out.append(f'<div class="demo-head"><h2>{t}</h2><a href="{e(src)}" target="_blank" rel="noopener" aria-label="Open full page: {t}">Open full page</a></div>'
                    f'<iframe src="{e(src)}" title="{t}" height="{int(d.get("height", 520))}" loading="lazy" allow="fullscreen" allowfullscreen></iframe>')
     for s in cfg.get("sections", []):
-        out.append(f'<h2>{e(s.get("title", ""))}</h2>')
+        out.append(f'<h2 id="{anchor(s.get("title", ""))}">{e(s.get("title", ""))}</h2>')
         if s.get("text"):
             out.append(f'<p>{e(s["text"])}</p>')
         if s.get("code"):
@@ -242,6 +315,7 @@ header>*{{animation:rise .7s both}}header>:nth-child(2){{animation-delay:.1s}}he
         for p in pkgs:
             out.append(f'<tr><td><a href="{e(p["registry"])}"><code>{e(p["name"])}</code></a></td><td>{e(p.get("description", ""))}</td></tr>')
         out.append("</table>")
+    out.extend(modals)
     lic = main.get("license", "")
     out.append(f'<footer><p>{e(lic)} licensed.{f" Version {e(main['version'])}." if main.get("version") else ""}{f" Source on <a href={chr(34)}{e(gh)}{chr(34)}>GitHub</a>." if gh else ""}</p></footer></main></body></html>')
     return "\n".join(out)
