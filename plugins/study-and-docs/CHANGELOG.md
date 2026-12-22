@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.24.0](https://github.com/mariosakka/agent-cards/compare/study-and-docs-v0.23.0...study-and-docs-v0.24.0) (2026-12-22)
+
+
+### Features
+
+* **study-and-docs:** add explain-project skill ([#80](https://github.com/mariosakka/agent-cards/issues/80)) ([a644e05](https://github.com/mariosakka/agent-cards/commit/a644e0562554b5c0961e2c29beaf414615968c0b))
+
 ## [0.23.0](https://github.com/mariosakka/agent-cards/compare/study-and-docs-v0.22.1...study-and-docs-v0.23.0) (2026-12-21)
 
 
