@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.28.0](https://github.com/mariosakka/agent-cards/compare/repo-engineering-v0.27.0...repo-engineering-v0.28.0) (2026-12-22)
+
+
+### Features
+
+* **project-site:** theme, card groups and CSS animation; redesign the AgentCards site ([#91](https://github.com/mariosakka/agent-cards/issues/91)) ([4b78fc6](https://github.com/mariosakka/agent-cards/commit/4b78fc6ce3427fd47e1f2c6340da1b3f2c5349b0))
+
 ## [0.27.0](https://github.com/mariosakka/agent-cards/compare/repo-engineering-v0.26.0...repo-engineering-v0.27.0) (2026-12-22)
 
 
