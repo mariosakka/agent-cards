@@ -70,6 +70,10 @@ Commit `package-lock.json`; CI uses `npm ci` only. Test script is plain `node --
 
 Badges (npm version, CI, license); one-line pitch; **Install** (`npm i x`, plus peer deps needed); **Quickstart** that runs as pasted; **API** (every export, in short); **CLI usage** if any; **Limits/Non-goals**; Node/browser support; Contributing link; License. README ships in tarball.
 
+## Project site (GitHub Pages)
+
+A public package benefits from a one-page project site (install line, live demos, gallery). Use the `project-site` skill: it generates the page from `package.json` and `docs/site.json`, with a pinned deploy workflow and checks.
+
 ## Docs you ship must be proven
 
 Every install command, import and framework snippet in README/docs is run in a real scratch app (fresh `npm pack` tarball, production build, load in a browser) before release, and the doc states the versions tested (e.g. "Angular 22.3 only"). Untested versions are listed as untested, not implied.
