@@ -72,14 +72,7 @@ Badges (npm version, CI, license); one-line pitch; **Install** (`npm i x`, plus 
 
 ## Project site (GitHub Pages)
 
-A package people can try in the browser gets found, shared and trusted faster than one with only a README. Give every public package or workspace a one-page site, generated from data so it cannot drift:
-
-1. `python <skill-dir>/scripts/make_pages_site.py <repo> --init` writes `docs/site.json` inferred from `package.json` (title, tagline, install line, packages, a hero and gallery from `docs/images`). Replace every `TODO` (real alt text, three to five concrete features), and add `demos` (self-contained HTML pages the build produces, shown in iframes), `sections` (a short code sample with a sentence each) and `links`.
-2. Copy the script to the repo's `scripts/` and `<skill-dir>/assets/pages.yml` to `.github/workflows/pages.yml`. Add build steps before the `make_pages_site.py` line for anything `site.json` names that is generated (build, example output). Actions in the template are pinned to commits.
-3. Add a test that runs `make_pages_site.py . --check` after generating the demos, so a renamed image or demo breaks `npm run verify`, not the live site. Git-ignore `site/`.
-4. Switch Settings > Pages > Source to GitHub Actions (`gh api -X POST repos/<owner>/<repo>/pages -f build_type=workflow`; an owner action, not a code change), then run the workflow once. Put the site URL in the repo homepage and at the top of the README.
-
-The generated page has inline CSS, no JavaScript and no external requests; text is escaped, links must be `https://` or relative, and `--check` rejects missing files, paths leaving the repo and placeholder alt text. For a site that needs search, versioned docs or an API reference, use a docs framework instead and keep this page as the landing page. Several repos in one owner account should share one `accent`-and-layout convention so the sites read as a family.
+A public package benefits from a one-page project site (install line, live demos, gallery). The generator, workflow template and instructions are the `project-site` plugin in the `mariosakka/newsprinter` repository (`/plugin marketplace add mariosakka/newsprinter`), not part of this skill.
 
 ## Docs you ship must be proven
 
