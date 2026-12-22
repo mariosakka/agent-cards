@@ -318,5 +318,25 @@
       "title": "Released automatically",
       "text": "Conventional commits drive release PRs, changelogs and tags, one version per plugin."
     }
+  ],
+  "pixel": true,
+  "font": {
+    "family": "Press Start 2P",
+    "regular": "docs/fonts/PressStart2P-Regular.ttf",
+    "body": "ui-monospace, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace"
+  },
+  "deck": [
+    {
+      "title": "repo-engineering",
+      "text": "8 skills to build, check and release a repository."
+    },
+    {
+      "title": "study-and-docs",
+      "text": "7 skills to write, teach and make reports."
+    },
+    {
+      "title": "Any agent",
+      "text": "Claude Code, Codex, Copilot CLI, Muse Code, Gemini CLI."
+    }
   ]
 }
