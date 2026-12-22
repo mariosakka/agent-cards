@@ -4,10 +4,11 @@
   "install": "/plugin marketplace add mariosakka/agent-cards",
   "repository": "https://github.com/mariosakka/agent-cards",
   "license": "MIT",
-  "accent": "#1f7a70",
+  "accent": "#ffc846",
   "hero": {
     "src": "plugins/repo-engineering/assets/logo.png",
-    "alt": "Three pixel-art skill cards fanned out, the middle one with a gold star"
+    "alt": "Three pixel-art skill cards fanned out, the middle one with a gold star",
+    "float": true
   },
   "features": [
     "Two plugins, install only what you need: repo-engineering and study-and-docs.",
@@ -27,14 +28,6 @@
       "text": "Both read the same marketplace files. Gemini CLI has no marketplace; the README lists a per-skill install.",
       "code": "codex plugin marketplace add mariosakka/agent-cards\ncopilot plugin marketplace add mariosakka/agent-cards",
       "lang": "bash"
-    },
-    {
-      "title": "repo-engineering",
-      "text": "Repository foundations and its specializations (npm packages, open-source projects, cross-platform apps, release automation, dependency-update triage, project sites) plus pull request inspection."
-    },
-    {
-      "title": "study-and-docs",
-      "text": "Writing and teaching: humanizing text, Markdown to PDF reports, explanation notebooks, syntax explanations, coursework labs and exam quiz sites."
     }
   ],
   "links": [
@@ -45,6 +38,91 @@
     {
       "label": "Releases",
       "href": "https://github.com/mariosakka/agent-cards/releases"
+    }
+  ],
+  "theme": {
+    "bg": "#0c131b",
+    "fg": "#ecf4f4",
+    "muted": "#9fb3bd",
+    "card": "#16222d",
+    "line": "#27394a",
+    "accent": "#ffc846",
+    "accent2": "#2ec4b6",
+    "accent3": "#f46c8c",
+    "on": "#101820"
+  },
+  "groups": [
+    {
+      "title": "repo-engineering",
+      "text": "Build and run a repository the way a careful maintainer would.",
+      "items": [
+        {
+          "name": "repo-foundations",
+          "text": "Structure, tests, CI, hooks, docs and releases for any repository, with an audit script and a gate every specialization runs first."
+        },
+        {
+          "name": "npm-module-foundations",
+          "text": "Publish an npm package properly: exports, files allowlist, provenance, trusted publishing and matching READMEs."
+        },
+        {
+          "name": "open-source-project-foundations",
+          "text": "Get a repo ready for strangers: license, README, contributing and security files, templates and topics."
+        },
+        {
+          "name": "project-site",
+          "text": "Generate a GitHub Pages landing page from your manifest and one config file, deployed by a pinned workflow."
+        },
+        {
+          "name": "release-automation",
+          "text": "Release PRs, tags, changelogs and publish workflows from conventional commits, and what to do when a release fails."
+        },
+        {
+          "name": "dependency-update-triage",
+          "text": "Decide what to merge from Dependabot or Renovate, handle major bumps and fix stale update branches."
+        },
+        {
+          "name": "cross-platform-app-foundations",
+          "text": "Shared core plus platform shells, support matrix, per-platform CI, packaging and signing."
+        },
+        {
+          "name": "pr-inspect-and-act",
+          "text": "Read pull requests, comments and CI, and post reviews through one helper instead of ad-hoc shell pipelines."
+        }
+      ]
+    },
+    {
+      "title": "study-and-docs",
+      "text": "Write, teach and document with repeatable output.",
+      "items": [
+        {
+          "name": "humanizer",
+          "text": "Strip the tells of machine-written text and make prose read like a person wrote it."
+        },
+        {
+          "name": "report-to-pdf",
+          "text": "Turn a Markdown report into a polished PDF with title page, clickable table of contents and highlighted code."
+        },
+        {
+          "name": "explanation-notebooks",
+          "text": "Explain any subject from source files as notebooks, Markdown and PDF, with diagrams and no undefined terms."
+        },
+        {
+          "name": "explain-syntax",
+          "text": "Teach a framework or language feature by mapping it to what the learner already knows."
+        },
+        {
+          "name": "explain-project",
+          "text": "Understand, present or defend a project you built or inherited, down to where each number comes from."
+        },
+        {
+          "name": "course-lab-workflow",
+          "text": "Set up, solve and document coursework labs with runnable code, executed notebooks and a submission file."
+        },
+        {
+          "name": "exam-quiz-site",
+          "text": "Build a local quiz website from an exam question dump, with timed mode and practice-wrong-only."
+        }
+      ]
     }
   ]
 }

@@ -117,6 +117,21 @@ def test_no_manifest_works_when_site_json_names_the_repository(tmp_path):
     assert "github.com/me/thing" in page and "npmjs" not in page and "Version" not in page and "MIT licensed." in page
 
 
+def test_groups_theme_and_floating_hero(tmp_path):
+    repo(tmp_path, {**GOOD, "hero": {**GOOD["hero"], "float": True}, "theme": {"bg": "#101820", "accent": "#ffc846", "on": "#101820"},
+                    "groups": [{"title": "Skills", "text": "All of them.", "items": [{"name": "a<b>", "text": "does a"}, {"name": "b", "text": "does b"}]}]})
+    assert run(tmp_path).returncode == 0
+    page = (tmp_path / "site" / "index.html").read_text(encoding="utf-8")
+    assert page.count('class="card"') == 2 and "a&lt;b&gt;" in page and "<b>" not in page
+    assert ":root{--bg:#101820;--accent:#ffc846;--on:#101820}" in page and 'class="float"' in page and "prefers-reduced-motion" in page
+
+
+def test_bad_theme_colour_is_rejected(tmp_path):
+    repo(tmp_path, {**GOOD, "theme": {"bg": "red", "nope": "#000000"}})
+    r = run(tmp_path, "--check")
+    assert r.returncode == 1 and "theme.bg" in r.stdout and "theme.nope" in r.stdout
+
+
 def test_workflow_template_pins_actions_to_commits():
     text = (Path(__file__).resolve().parents[1] / "assets" / "pages.yml").read_text(encoding="utf-8")
     for line in text.splitlines():
