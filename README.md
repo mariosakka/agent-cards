@@ -51,6 +51,7 @@ REPO=https://github.com/mariosakka/agent-cards.git
 gemini skills install $REPO --path plugins/repo-engineering/skills/pr-inspect-and-act --consent
 gemini skills install $REPO --path plugins/repo-engineering/skills/repo-foundations --consent
 gemini skills install $REPO --path plugins/repo-engineering/skills/npm-module-foundations --consent
+gemini skills install $REPO --path plugins/repo-engineering/skills/project-site --consent
 gemini skills install $REPO --path plugins/repo-engineering/skills/open-source-project-foundations --consent
 gemini skills install $REPO --path plugins/repo-engineering/skills/release-automation --consent
 gemini skills install $REPO --path plugins/repo-engineering/skills/dependency-update-triage --consent
@@ -84,6 +85,7 @@ Repository engineering: foundations, specializations and pull request work. Inst
 | [`pr-inspect-and-act`](plugins/repo-engineering/skills/pr-inspect-and-act/SKILL.md) | Standard `gh` commands for reading, inspecting and acting on pull requests (comments, CI, reviews) |
 | [`repo-foundations`](plugins/repo-engineering/skills/repo-foundations/SKILL.md) | Establishes project-specific structure, typed docs/scripts layout and index checks, testing, CI and one-command verification, release, parallel-agent worktree safety, privacy, issue labels, and workspace standards |
 | [`npm-module-foundations`](plugins/repo-engineering/skills/npm-module-foundations/SKILL.md) | Specialization of `repo-foundations` for open-source NPM packages: name conflicts, `exports` and types, tarball checks (publint, attw), release-please plus trusted publishing, supply chain, framework wrappers and CLI modules, contribution files, npm-specific issue labels, and `check_npm_package.py`, which runs the `repo-foundations` audit as a gate before checking `package.json` and README parity with GitHub |
+| [`project-site`](plugins/repo-engineering/skills/project-site/SKILL.md) | Generates a one-page GitHub Pages site for a project in any ecosystem (npm, PyPI, crates.io) from its manifest and one config file, with live demos, a gallery, checks and a pinned deploy workflow |
 | [`open-source-project-foundations`](plugins/repo-engineering/skills/open-source-project-foundations/SKILL.md) | Specialization of `repo-foundations` for public projects in any ecosystem: name and license checks, README, examples and generated screenshots, contribution and security files, repository settings |
 | [`release-automation`](plugins/repo-engineering/skills/release-automation/SKILL.md) | Specialization of `repo-foundations` for automated releases: release PRs, dispatched publish workflows, bot permissions, first-publish bootstrap, failed-run triage |
 | [`dependency-update-triage`](plugins/repo-engineering/skills/dependency-update-triage/SKILL.md) | Specialization of `repo-foundations` for dependency-bot pull requests: majors, raised runtime minimums, lockfile rebases, stale branches, branch auto-delete |
