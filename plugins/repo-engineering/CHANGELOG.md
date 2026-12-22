@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.27.0](https://github.com/mariosakka/agent-cards/compare/repo-engineering-v0.26.0...repo-engineering-v0.27.0) (2026-12-22)
+
+
+### Features
+
+* **project-site:** every demo gets an Open full page link ([#88](https://github.com/mariosakka/agent-cards/issues/88)) ([39b39c9](https://github.com/mariosakka/agent-cards/commit/39b39c9c74ffe1a5f42912d1cfb568fef4f2f485))
+
 ## [0.26.0](https://github.com/mariosakka/agent-cards/compare/repo-engineering-v0.25.0...repo-engineering-v0.26.0) (2026-12-22)
 
 
