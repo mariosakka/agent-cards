@@ -2,6 +2,8 @@
 
 <p align="center"><img src="plugins/repo-engineering/assets/logo.png" alt="AgentCards logo" width="120"></p>
 
+**Website: <https://mariosakka.github.io/agent-cards/>**
+
 AI agent skill library, packaged as a plugin marketplace for Claude Code and kept compatible with GitHub Copilot CLI, Codex, Muse Code, and Gemini CLI.
 
 Skills are grouped into two plugins, `repo-engineering` and `study-and-docs`; install only the one you need. Each skill is a self-contained folder with a `SKILL.md` file that tells the agent what to do and how.
