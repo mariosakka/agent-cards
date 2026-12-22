@@ -18,7 +18,8 @@ Standard library only. Exit 1 on any problem.
 docs/site.json (all keys optional except what --init infers):
   title, tagline, install, accent, hero {src, alt}, features [str],
   groups [{title, nav, text, items [{name, text, long, when, bullets [str], code, lang}]}] (a card grid; an item with extra fields opens a modal),
-  stats [{value, label}], marquee {label, items [str]}, highlights [{title, text}] and highlights_title (animated cards), sections [{..., nav}], theme {bg, fg, muted, card, line, accent, accent2, accent3, on} (#rrggbb),
+  pixel (true: flat pixel-art look with stepped motion and a typed title), font {family, regular, bold, body} (display font files in the repo, copied into the site, used for headings, buttons and labels; body is an optional font stack for running text),
+  deck [{title, text}] (up to 3 cards that deal in and fan out in the header), stats [{value, label}], marquee {label, items [str]}, highlights [{title, text}] and highlights_title (animated cards), sections [{..., nav}], theme {bg, fg, muted, card, line, accent, accent2, accent3, on} (#rrggbb),
   hero.float (true: borderless, gently floating), demos [{title, src, height}], gallery [{src, alt, caption}],
   sections [{title, text, code, lang, image {src, alt}}], links [{label, href}]
 """
@@ -70,6 +71,49 @@ def load_packages(repo):
             found.append({"name": c["name"], "version": c.get("version", ""), "description": c.get("description", ""), "license": c.get("license", ""),
                           "repository": c.get("repository", ""), "registry": f"https://crates.io/crates/{c['name']}", "install": f"cargo add {c['name']}"})
     return found
+
+
+PIXEL_CSS = """
+body.pixel{background-image:linear-gradient(45deg,rgba(255,255,255,.03) 25%,transparent 25% 75%,rgba(255,255,255,.03) 75%),linear-gradient(45deg,rgba(255,255,255,.03) 25%,transparent 25% 75%,rgba(255,255,255,.03) 75%);background-size:16px 16px;background-position:0 0,8px 8px}
+body.pixel img{image-rendering:pixelated}body.pixel .orbs{display:none}
+body.pixel h1{background:none;-webkit-text-fill-color:currentColor;color:var(--accent);text-shadow:4px 4px 0 #000;animation:type 1.1s steps(12) both}
+body.pixel h1::after{content:"";display:inline-block;width:.4em;height:.75em;margin-left:.2em;background:var(--accent2);animation:blink 1s steps(1) infinite}
+@keyframes type{from{clip-path:inset(-12px 100% -12px -12px)}to{clip-path:inset(-12px -24px -12px -12px)}}@keyframes blink{50%{opacity:0}}
+body.pixel h1{font-size:clamp(1.5rem,5.2vw,2.5rem)}body.pixel h2{font-size:1.15rem}body.pixel h3{font-size:.8rem}body.pixel h4{font-size:.65rem}
+body.pixel nav.top{font-size:.62rem}body.pixel .btns a{font-size:.7rem}body.pixel .stat b,body.pixel .hl b{font-size:1.1rem}body.pixel .dcard b{font-size:.58em;overflow-wrap:anywhere}body.pixel .more{font-size:.6rem}
+body.pixel h2::before{content:"";display:inline-block;width:.5em;height:.5em;margin-right:.6rem;background:var(--accent)}
+body.pixel :is(.card,.stat,.hl div,pre,.modal,.x,.dcard){border-radius:0;box-shadow:5px 5px 0 #000}
+body.pixel :is(.card,.stat,.hl div,pre,.modal,.x){border-width:3px}body.pixel .card{border-top-width:6px}
+body.pixel .hl div::before{display:none}body.pixel .hl div{border-style:solid;border-color:var(--line)}
+body.pixel .card:hover,body.pixel .hl div:hover{transform:translate(-3px,-3px);box-shadow:8px 8px 0 #000}
+body.pixel .float{width:384px;max-width:100%;animation:bob 3s steps(6) infinite}body.pixel .deck{animation-timing-function:steps(6)}
+body.pixel .marquee div{animation-timing-function:steps(80)}
+body.pixel :is(.card,.stat,h2,.intro>*){animation-timing-function:steps(5)}body.pixel .dcard{animation-timing-function:steps(8)}
+body.pixel .btns a{border:3px solid var(--accent);border-radius:0;box-shadow:4px 4px 0 #000;text-transform:uppercase;letter-spacing:.05em}
+body.pixel .btns a:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 #000}body.pixel .btns a:active{transform:translate(3px,3px);box-shadow:none}
+body.pixel nav.top{text-transform:uppercase;letter-spacing:.06em;border-bottom:3px solid var(--line);backdrop-filter:none;background:var(--bg)}
+body.pixel .modal{transition-timing-function:steps(5)}body.pixel .modal::backdrop{backdrop-filter:none;background:rgba(4,8,12,.82)}
+"""
+
+
+def font_css(repo, cfg, errors, files):
+    f = cfg.get("font")
+    if not f:
+        return ""
+    fam = f.get("family", "")
+    if not re.fullmatch(r"[\w -]+", fam):
+        errors.append("font.family must be letters, digits, spaces or hyphens")
+        return ""
+    faces = []
+    for key, weight in (("regular", 400), ("bold", 700)):
+        if f.get(key):
+            faces.append(f'@font-face{{font-family:"{fam}";src:url("{html.escape(asset(repo, f[key], errors, "font", files))}");font-weight:{weight};font-display:swap}}')
+    body = f.get("body", "")
+    if body and not re.fullmatch(r"[\w ,'\"-]+", body):
+        errors.append("font.body must be a CSS font stack of names, commas, quotes and hyphens")
+        body = ""
+    display = 'h1,h2,h3,h4,nav.top,.btns a,.stat b,.hl b,.dcard b,.more,.x{font-family:"%s",system-ui,sans-serif%s}' % (fam, "" if f.get("bold") else ";font-weight:400;line-height:1.35")
+    return "".join(faces) + display + (f"body{{font-family:{body}}}" if body else "") + "pre,code{font-family:ui-monospace,Consolas,monospace}"
 
 
 def anchor(text):
@@ -158,9 +202,12 @@ def render(repo, cfg, pkgs, errors, files):
         else:
             errors.append(f"theme.{key} must be a #rrggbb colour and one of {', '.join(sorted(THEME_KEYS))}")
     theme_css = ":root{" + ";".join(theme_vars) + "}" if theme_vars else ""
+    pixel_css = PIXEL_CSS if cfg.get("pixel") else ""
+    font_css_ = font_css(repo, cfg, errors, files)
     main = pkgs[0]
     hero = cfg.get("hero")
-    split = bool(hero and hero.get("float"))
+    deck = cfg.get("deck", [])[:3]
+    split = bool(hero and hero.get("float")) or bool(deck)
     nav = "".join(f'<a href="#{anchor(x["title"])}">{e(x["nav"])}</a>' for x in cfg.get("groups", []) + cfg.get("sections", []) if x.get("nav"))
     nav = f'<nav class="top" aria-label="Page sections">{nav}</nav>' if nav else ""
     og = f'<meta property="og:image" content="{e(site_url + hero["src"])}">' if hero and site_url else ""
@@ -204,6 +251,13 @@ header>*{{animation:rise .7s both}}header>:nth-child(2){{animation-delay:.1s}}he
 html{{scroll-behavior:smooth}}
 .orbs{{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}}.orbs i{{position:absolute;border-radius:50%;filter:blur(70px);opacity:.2;animation:drift 22s ease-in-out infinite alternate}}
 .orbs i:nth-child(1){{width:26rem;height:26rem;background:var(--accent);top:-6rem;left:-6rem}}.orbs i:nth-child(2){{width:24rem;height:24rem;background:var(--accent2);right:-6rem;top:30vh;animation-delay:-7s}}.orbs i:nth-child(3){{width:22rem;height:22rem;background:var(--accent3);left:30vw;bottom:-8rem;animation-delay:-14s}}
+.deck{{position:relative;width:100%;max-width:26em;height:21em;margin:0 auto;overflow:hidden;font-size:clamp(.62rem,3.6vw,1rem);animation:bob 6s ease-in-out 2s infinite}}
+.dcard{{position:absolute;left:50%;top:50%;width:11em;height:15em;margin:-7.5em 0 0 -5.5em;padding:2.4em .9em .9em;display:flex;flex-direction:column;gap:.5em;background:var(--fg);color:var(--bg);border:3px solid var(--bg);box-shadow:6px 6px 0 rgba(0,0,0,.5);transform:translate(var(--x),0) rotate(var(--r));transform-origin:50% 120%;transition:transform .3s;animation:deal 1s cubic-bezier(.2,.9,.3,1.15) backwards}}
+.dcard::before{{content:"";position:absolute;inset:0 0 auto 0;height:1.6em;background:var(--c)}}.dcard b{{font-size:1.05em}}.dcard span{{font-size:.82em;opacity:.8}}
+.dcard:nth-child(1){{--c:var(--accent3);--r:-16deg;--x:-3em;animation-delay:.2s}}.dcard:nth-child(2){{--c:var(--accent);--r:0deg;--x:0em;animation-delay:.55s;z-index:2}}.dcard:nth-child(3){{--c:var(--accent2);--r:16deg;--x:3em;animation-delay:.9s}}
+.deck:hover .dcard:nth-child(1){{transform:translate(-4.2em,-.5em) rotate(-20deg)}}.deck:hover .dcard:nth-child(2){{transform:translate(0,-1.2em)}}.deck:hover .dcard:nth-child(3){{transform:translate(4.2em,-.5em) rotate(20deg)}}
+@keyframes deal{{from{{transform:translate(0,-26em) rotate(0) scale(.6);opacity:0}}}}
+.split>*{{min-width:0}}
 @keyframes drift{{to{{transform:translate(8vw,6vh) scale(1.2)}}}}
 @keyframes pop{{from{{opacity:0;transform:scale(.85)}}to{{opacity:1;transform:none}}}}
 @keyframes scroll{{to{{transform:translateX(-50%)}}}}
@@ -212,14 +266,14 @@ html{{scroll-behavior:smooth}}
 nav.top{{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:.2rem 1.4rem;padding:.7rem max(1.25rem,calc(50% - 30rem));backdrop-filter:blur(10px);background:color-mix(in srgb,var(--bg) 75%,transparent);border-bottom:1px solid var(--line)}}
 nav.top a{{position:relative;text-decoration:none;color:var(--muted);font-weight:600;font-size:.92rem;transition:color .2s}}nav.top a:hover{{color:var(--fg)}}
 nav.top a::after{{content:"";position:absolute;left:0;right:0;bottom:-3px;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .25s}}nav.top a:hover::after{{transform:scaleX(1)}}
-.split{{display:grid;grid-template-columns:1.25fr 1fr;gap:2rem;align-items:center}}@media(max-width:46rem){{.split{{grid-template-columns:1fr}}}}
+.split{{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:2rem;align-items:center}}@media(max-width:46rem){{.split{{grid-template-columns:minmax(0,1fr)}}}}
 .intro>*{{animation:rise .7s both}}.intro>:nth-child(2){{animation-delay:.1s}}.intro>:nth-child(3){{animation-delay:.2s}}.intro>:nth-child(4){{animation-delay:.3s}}
 .stats{{display:flex;flex-wrap:wrap;gap:.75rem;margin:1.25rem 0 0}}.stat{{padding:.6rem 1rem;border:1px solid var(--line);border-radius:.7rem;background:var(--card);animation:pop .6s .4s both}}
 .stat:nth-child(2){{animation-delay:.5s}}.stat:nth-child(3){{animation-delay:.6s}}.stat:nth-child(4){{animation-delay:.7s}}
 .stat b{{display:block;font-size:1.6rem;line-height:1.1;color:var(--accent)}}.stat span{{font-size:.8rem;color:var(--muted)}}
 .marquee{{overflow:hidden;border-block:1px solid var(--line);margin:1rem 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}}
-.marquee div{{display:flex;gap:2.5rem;width:max-content;padding:.8rem 0;animation:scroll 28s linear infinite}}.marquee:hover div{{animation-play-state:paused}}
-.marquee span{{color:var(--muted);font-weight:600;white-space:nowrap}}.marquee span::before{{content:"\\2726";color:var(--accent);margin-right:.8rem}}
+.marquee div{{display:flex;width:max-content;padding:.8rem 0;animation:scroll 28s linear infinite}}.marquee:hover div{{animation-play-state:paused}}
+.marquee span{{color:var(--muted);font-weight:600;white-space:nowrap;padding-right:2.5rem}}.marquee span::before{{content:"\\2726";color:var(--accent);margin-right:.8rem}}
 .hl{{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1.1rem}}
 .hl div{{position:relative;padding:1.4rem;border-radius:1rem;background:var(--card);transition:transform .3s}}.hl div:hover{{transform:translateY(-6px) scale(1.02)}}
 .hl div::before{{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--a),var(--accent),var(--accent2),var(--accent3),var(--accent));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 6s linear infinite;pointer-events:none}}
@@ -234,8 +288,8 @@ nav.top a::after{{content:"";position:absolute;left:0;right:0;bottom:-3px;height
 .x{{font:inherit;font-size:1.5rem;line-height:1;background:none;border:1px solid var(--line);color:var(--muted);border-radius:.5rem;width:2.2rem;height:2.2rem;cursor:pointer;transition:transform .2s,color .2s}}.x:hover{{color:var(--fg);transform:rotate(90deg)}}
 .modal h4{{margin:1.1rem 0 .3rem;color:var(--accent);font-size:.78rem;text-transform:uppercase;letter-spacing:.08em}}.modal ul{{margin:.3rem 0;padding-left:1.2rem}}.modal li{{margin:.25rem 0}}
 @supports not selector(:popover-open){{.modal,.more{{display:none}}}}
-{theme_css}
-</style></head><body><div class="orbs"><i></i><i></i><i></i></div>{nav}<main>
+{theme_css}{font_css_}{pixel_css}
+</style></head><body{' class="pixel"' if cfg.get('pixel') else ''}><div class="orbs"><i></i><i></i><i></i></div>{nav}<main>
 <header{' class="split"' if split else ""}>{'<div class="intro">' if split else ""}<h1>{e(title or "")}</h1><p class="tag">{e(tagline or "")}</p>"""]
     if cfg.get("install"):
         out.append(f"<pre><code>{e(cfg['install'])}</code></pre>")
@@ -251,7 +305,9 @@ nav.top a::after{{content:"";position:absolute;left:0;right:0;bottom:-3px;height
         out.append('<div class="stats">' + "".join(f'<div class="stat"><b>{e(str(x["value"]))}</b><span>{e(x["label"])}</span></div>' for x in cfg["stats"]) + "</div>")
     if split:
         out.append("</div>")
-    if hero and split:
+    if deck:
+        out.append('<div class="deck">' + "".join(f'<div class="dcard"><b>{e(d["title"])}</b><span>{e(d.get("text", ""))}</span></div>' for d in deck) + "</div>")
+    elif hero and split:
         out.append(image_tag(repo, hero, errors, "hero", files, "float"))
     out.append("</header>")
     if hero and not split:
@@ -259,7 +315,7 @@ nav.top a::after{{content:"";position:absolute;left:0;right:0;bottom:-3px;height
     mq = cfg.get("marquee")
     if mq and mq.get("items"):
         spans = "".join(f"<span>{e(x)}</span>" for x in mq["items"])
-        out.append(f'<div class="marquee" role="img" aria-label="{e(mq.get("label", "Works with"))}: {e(", ".join(mq["items"]))}"><div aria-hidden="true">{spans}{spans}</div></div>')
+        out.append(f'<div class="marquee" role="img" aria-label="{e(mq.get("label", "Works with"))}: {e(", ".join(mq["items"]))}"><div aria-hidden="true">{spans * 4}</div></div>')
     if cfg.get("highlights"):
         out.append(f'<h2>{e(cfg.get("highlights_title", "Why use it"))}</h2><div class="hl">' + "".join(f'<div><b>{n:02d}</b><h3>{e(h["title"])}</h3><p>{e(h["text"])}</p></div>' for n, h in enumerate(cfg["highlights"], 1)) + "</div>")
     modals = []

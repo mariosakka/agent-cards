@@ -146,6 +146,27 @@ def test_modals_stats_marquee_highlights_and_nav(tmp_path):
     assert page.count('class="card"') == 2  # one button card, one plain card
 
 
+def test_pixel_font_deck_and_seamless_marquee(tmp_path):
+    repo(tmp_path, {**GOOD, "pixel": True, "deck": [{"title": "A<b>", "text": "a"}, {"title": "B", "text": "b"}, {"title": "C", "text": "c"}, {"title": "D", "text": "dropped"}],
+                    "font": {"family": "Pixel One", "regular": "docs/images/hero.png", "body": "ui-monospace, 'Cascadia Mono'"},
+                    "marquee": {"items": ["X", "Y"]}})
+    assert run(tmp_path).returncode == 0
+    page = (tmp_path / "site" / "index.html").read_text(encoding="utf-8")
+    assert '<body class="pixel">' in page and page.count('class="dcard"') == 3 and "A&lt;b&gt;" in page
+    assert '@font-face{font-family:"Pixel One";src:url("docs/images/hero.png")' in page and "body{font-family:ui-monospace" in page
+    assert (tmp_path / "site" / "docs" / "images" / "hero.png").is_file()
+    assert page.count("<span>X</span>") == 4 and "gap:2.5rem" not in page  # 4 padded copies, no gap: -50% lands exactly on a repeat
+
+
+def test_bad_font_values_are_rejected(tmp_path):
+    repo(tmp_path, {**GOOD, "font": {"family": "x;}body{display:none", "regular": "docs/images/hero.png"}})
+    r = run(tmp_path, "--check")
+    assert r.returncode == 1 and "font.family" in r.stdout
+    (tmp_path / "docs" / "site.json").write_text(json.dumps({**GOOD, "font": {"family": "Ok", "regular": "docs/images/hero.png", "body": "a}b"}}), encoding="utf-8")
+    r = run(tmp_path, "--check")
+    assert r.returncode == 1 and "font.body" in r.stdout
+
+
 def test_workflow_template_pins_actions_to_commits():
     text = (Path(__file__).resolve().parents[1] / "assets" / "pages.yml").read_text(encoding="utf-8")
     for line in text.splitlines():
