@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.26.0](https://github.com/mariosakka/agent-cards/compare/repo-engineering-v0.25.0...repo-engineering-v0.26.0) (2026-12-22)
+
+
+### Features
+
+* GitHub Pages site for the marketplace; project-site supports repos without a manifest ([#85](https://github.com/mariosakka/agent-cards/issues/85)) ([93791fb](https://github.com/mariosakka/agent-cards/commit/93791fbc15772540beaa5722d4030f2c4f06fb1e))
+
 ## [0.25.0](https://github.com/mariosakka/agent-cards/compare/repo-engineering-v0.24.0...repo-engineering-v0.25.0) (2026-12-22)
 
 
