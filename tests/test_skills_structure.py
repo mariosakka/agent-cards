@@ -441,3 +441,10 @@ def test_no_reference_to_the_former_general_plugin_remains():
     hits = [f"{name}: {needle}" for name in tracked if in_scope(name) and (root / name).is_file()
             for needle in needles if needle in text_of(name)]
     assert not hits, hits
+
+
+def test_uni_project_workflow_defers_labs_and_leaves_hand_in_to_the_user():
+    skill = next(skill for skill in SKILLS if skill.name == "uni-project-workflow")
+    text = " ".join((skill / "SKILL.md").read_text(encoding="utf-8").lower().split())
+    assert "use course-lab-workflow instead" in text
+    assert "leave the hand-in to them" in text
