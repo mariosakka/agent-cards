@@ -110,6 +110,13 @@ def test_no_manifest_is_a_clear_error(tmp_path):
     assert r.returncode == 1 and "no public package found" in r.stdout
 
 
+def test_no_manifest_works_when_site_json_names_the_repository(tmp_path):
+    repo(tmp_path, {**GOOD, "install": "/plugin marketplace add me/thing", "repository": "https://github.com/me/thing", "license": "MIT"}, manifest=False)
+    assert run(tmp_path).returncode == 0
+    page = (tmp_path / "site" / "index.html").read_text(encoding="utf-8")
+    assert "github.com/me/thing" in page and "npmjs" not in page and "Version" not in page and "MIT licensed." in page
+
+
 def test_workflow_template_pins_actions_to_commits():
     text = (Path(__file__).resolve().parents[1] / "assets" / "pages.yml").read_text(encoding="utf-8")
     for line in text.splitlines():

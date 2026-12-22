@@ -5,7 +5,7 @@ description: Use when a public software project (library, CLI, framework wrapper
 
 # Project site (GitHub Pages)
 
-A project people can try in the browser gets found, shared and trusted faster than one with only a README. This skill generates a one-page site from data, for any project with a `package.json`, `pyproject.toml` or `Cargo.toml` (or none, by writing `title`, `tagline` and `install` yourself). The generated page has inline CSS, no JavaScript and no external requests; text is escaped, links must be `https://` or relative, and `--check` rejects missing files, paths that leave the repo and placeholder alt text. For search, versioned docs or an API reference use a docs framework and keep this page as the landing page.
+A project people can try in the browser gets found, shared and trusted faster than one with only a README. This skill generates a one-page site from data, for any project with a `package.json`, `pyproject.toml` or `Cargo.toml` (or none: write `title`, `tagline`, `install` and `repository`, plus optional `license`, in `docs/site.json` yourself; `--init` needs a manifest). The generated page has inline CSS, no JavaScript and no external requests; text is escaped, links must be `https://` or relative, and `--check` rejects missing files, paths that leave the repo and placeholder alt text. For search, versioned docs or an API reference use a docs framework and keep this page as the landing page.
 
 Apply `repo-foundations` first (CI, hooks, docs rules). This skill adds only the site.
 

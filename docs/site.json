@@ -1,0 +1,50 @@
+{
+  "title": "AgentCards",
+  "tagline": "A marketplace of agent skills for Claude Code, kept compatible with GitHub Copilot CLI, Codex, Muse Code and Gemini CLI.",
+  "install": "/plugin marketplace add mariosakka/agent-cards",
+  "repository": "https://github.com/mariosakka/agent-cards",
+  "license": "MIT",
+  "accent": "#1f7a70",
+  "hero": {
+    "src": "plugins/repo-engineering/assets/logo.png",
+    "alt": "Three pixel-art skill cards fanned out, the middle one with a gold star"
+  },
+  "features": [
+    "Two plugins, install only what you need: repo-engineering and study-and-docs.",
+    "Each skill is a plain folder with a SKILL.md, so any agent that reads skills can use it.",
+    "Bundled scripts and tests enforce the rules instead of relying on the agent remembering them.",
+    "Releases are automated from conventional commits, one version per plugin."
+  ],
+  "sections": [
+    {
+      "title": "Install in Claude Code",
+      "text": "Add the marketplace once, then install either plugin.",
+      "code": "/plugin marketplace add mariosakka/agent-cards\n/plugin install repo-engineering@agent-cards\n/plugin install study-and-docs@agent-cards",
+      "lang": "text"
+    },
+    {
+      "title": "Install in Codex or Copilot CLI",
+      "text": "Both read the same marketplace files. Gemini CLI has no marketplace; the README lists a per-skill install.",
+      "code": "codex plugin marketplace add mariosakka/agent-cards\ncopilot plugin marketplace add mariosakka/agent-cards",
+      "lang": "bash"
+    },
+    {
+      "title": "repo-engineering",
+      "text": "Repository foundations and its specializations (npm packages, open-source projects, cross-platform apps, release automation, dependency-update triage, project sites) plus pull request inspection."
+    },
+    {
+      "title": "study-and-docs",
+      "text": "Writing and teaching: humanizing text, Markdown to PDF reports, explanation notebooks, syntax explanations, coursework labs and exam quiz sites."
+    }
+  ],
+  "links": [
+    {
+      "label": "README",
+      "href": "https://github.com/mariosakka/agent-cards#readme"
+    },
+    {
+      "label": "Releases",
+      "href": "https://github.com/mariosakka/agent-cards/releases"
+    }
+  ]
+}

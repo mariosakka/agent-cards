@@ -8,7 +8,7 @@ Usage:
 
 Manifests understood: package.json (plus packages/*/package.json workspaces), pyproject.toml ([project]) and
 Cargo.toml ([package]); the first found names the project. Works for any language that publishes to
-npm, PyPI or crates.io, and for others by giving title, tagline and install in docs/site.json.
+npm, PyPI or crates.io, and for projects with no manifest by giving title, tagline, install and `repository` (and optionally `license`) in docs/site.json.
 
 The site is one index.html with inline CSS (no JavaScript, no external requests), the
 images and demo pages that docs/site.json names (copied under their repo-relative
@@ -67,6 +67,14 @@ def load_packages(repo):
             found.append({"name": c["name"], "version": c.get("version", ""), "description": c.get("description", ""), "license": c.get("license", ""),
                           "repository": c.get("repository", ""), "registry": f"https://crates.io/crates/{c['name']}", "install": f"cargo add {c['name']}"})
     return found
+
+
+def manifestless(cfg):
+    """A project with no package manifest (a content repo, a marketplace): docs/site.json names the repository."""
+    if not cfg.get("repository"):
+        return []
+    return [{"name": cfg.get("title", ""), "version": "", "description": cfg.get("tagline", ""), "license": cfg.get("license", ""),
+             "repository": cfg["repository"], "registry": "", "install": cfg.get("install", "")}]
 
 
 def repo_slug(pkgs):
@@ -167,7 +175,8 @@ footer{{margin-top:4rem;color:var(--muted);font-size:.9rem}}
     btns = []
     if gh:
         btns.append(f'<a class="primary" href="{e(gh)}">GitHub</a>')
-    btns.append(f'<a href="{e(main["registry"])}">{e(LABEL.get(urlparse(main["registry"]).hostname, "registry"))}</a>')
+    if main["registry"]:
+        btns.append(f'<a href="{e(main["registry"])}">{e(LABEL.get(urlparse(main["registry"]).hostname, "registry"))}</a>')
     for link in cfg.get("links", []):
         btns.append(f'<a href="{e(safe_url(link["href"], errors, "links"))}">{e(link["label"])}</a>')
     out.append(f'<p class="btns">{"".join(btns)}</p></header>')
@@ -201,7 +210,7 @@ footer{{margin-top:4rem;color:var(--muted);font-size:.9rem}}
             out.append(f'<tr><td><a href="{e(p["registry"])}"><code>{e(p["name"])}</code></a></td><td>{e(p.get("description", ""))}</td></tr>')
         out.append("</table>")
     lic = main.get("license", "")
-    out.append(f'<footer><p>{e(lic)} licensed. Version {e(main.get("version", ""))}.{f" Source on <a href={chr(34)}{e(gh)}{chr(34)}>GitHub</a>." if gh else ""}</p></footer></main></body></html>')
+    out.append(f'<footer><p>{e(lic)} licensed.{f" Version {e(main['version'])}." if main.get("version") else ""}{f" Source on <a href={chr(34)}{e(gh)}{chr(34)}>GitHub</a>." if gh else ""}</p></footer></main></body></html>')
     return "\n".join(out)
 
 
@@ -214,10 +223,12 @@ def main():
     a = ap.parse_args()
     repo = Path(a.repo).resolve()
     pkgs = load_packages(repo)
-    if not pkgs:
-        print("no public package found: need a non-private package.json, pyproject.toml [project] or Cargo.toml [package]")
-        return 1
     cfg_path = repo / CONFIG
+    if not pkgs and cfg_path.is_file():
+        pkgs = manifestless(json.loads(cfg_path.read_text(encoding="utf-8")))
+    if not pkgs:
+        print("no public package found: need a non-private package.json, pyproject.toml [project] or Cargo.toml [package], or `repository` in docs/site.json")
+        return 1
     if a.init:
         if cfg_path.exists():
             print(f"{CONFIG} exists; not overwriting")
