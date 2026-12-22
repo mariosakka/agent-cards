@@ -132,6 +132,20 @@ def test_bad_theme_colour_is_rejected(tmp_path):
     assert r.returncode == 1 and "theme.bg" in r.stdout and "theme.nope" in r.stdout
 
 
+def test_modals_stats_marquee_highlights_and_nav(tmp_path):
+    item = {"name": "x<y>", "text": "short", "long": "longer", "when": "always", "bullets": ["one", "two"], "code": "run <it>"}
+    repo(tmp_path, {**GOOD, "stats": [{"value": 2, "label": "plugins"}], "marquee": {"label": "Works with", "items": ["A", "B"]},
+                    "highlights": [{"title": "First", "text": "t1"}, {"title": "Second", "text": "t2"}],
+                    "groups": [{"title": "Skill set", "nav": "Skills", "items": [item, {"name": "plain", "text": "no extras"}]}]})
+    assert run(tmp_path).returncode == 0
+    page = (tmp_path / "site" / "index.html").read_text(encoding="utf-8")
+    assert page.count("popovertarget=") == 2 and page.count("popover class=") == 1 and 'id="m-skill-set-x-y"' in page
+    assert "x&lt;y&gt;" in page and "run &lt;it&gt;" in page and "<y>" not in page and "<it>" not in page
+    assert '<a href="#skill-set">Skills</a>' in page and 'id="skill-set"' in page
+    assert "<b>01</b>" in page and "<b>02</b>" in page and 'class="marquee"' in page and "<b>2</b>" in page
+    assert page.count('class="card"') == 2  # one button card, one plain card
+
+
 def test_workflow_template_pins_actions_to_commits():
     text = (Path(__file__).resolve().parents[1] / "assets" / "pages.yml").read_text(encoding="utf-8")
     for line in text.splitlines():

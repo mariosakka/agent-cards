@@ -10,18 +10,13 @@
     "alt": "Three pixel-art skill cards fanned out, the middle one with a gold star",
     "float": true
   },
-  "features": [
-    "Two plugins, install only what you need: repo-engineering and study-and-docs.",
-    "Each skill is a plain folder with a SKILL.md, so any agent that reads skills can use it.",
-    "Bundled scripts and tests enforce the rules instead of relying on the agent remembering them.",
-    "Releases are automated from conventional commits, one version per plugin."
-  ],
   "sections": [
     {
       "title": "Install in Claude Code",
       "text": "Add the marketplace once, then install either plugin.",
       "code": "/plugin marketplace add mariosakka/agent-cards\n/plugin install repo-engineering@agent-cards\n/plugin install study-and-docs@agent-cards",
-      "lang": "text"
+      "lang": "text",
+      "nav": "Install"
     },
     {
       "title": "Install in Codex or Copilot CLI",
@@ -54,75 +49,274 @@
   "groups": [
     {
       "title": "repo-engineering",
-      "text": "Build and run a repository the way a careful maintainer would.",
+      "nav": "Repo engineering",
+      "text": "Build and run a repository the way a careful maintainer would. Click a card for details.",
       "items": [
         {
           "name": "repo-foundations",
-          "text": "Structure, tests, CI, hooks, docs and releases for any repository, with an audit script and a gate every specialization runs first."
+          "text": "Structure, tests, CI, hooks, docs and releases for any repository, with an audit script and a gate every specialization runs first.",
+          "long": "The base skill the other repo-engineering skills build on. It sets up or improves a repository's engineering basics and adapts them to the technology and the risks of the product.",
+          "when": "You are starting a repository, tidying an existing one, or about to add CI, hooks, docs rules or a release process.",
+          "bullets": [
+            "Defines project structure, coding standards, tests, CI, Git hooks and documentation rules.",
+            "Checks governance files: SECURITY.md, CODEOWNERS and an issue label taxonomy.",
+            "Ships helper scripts: a repo audit, a governance check, a docs check and a release preparer.",
+            "Runs a shared gate that every specialization must pass before it starts."
+          ],
+          "code": "python scripts/foundations_gate.py .",
+          "lang": "text"
         },
         {
           "name": "npm-module-foundations",
-          "text": "Publish an npm package properly: exports, files allowlist, provenance, trusted publishing and matching READMEs."
+          "text": "Publish an npm package properly: exports, files allowlist, provenance, trusted publishing and matching READMEs.",
+          "long": "A specialization of repo-foundations for libraries, CLIs and framework wrappers published to npm.",
+          "when": "You are creating, reviewing or releasing an npm package, or checking a tarball before publishing.",
+          "bullets": [
+            "Checks package.json: exports with types first, a files allowlist, engines, an explicit module type and a lockfile.",
+            "Verifies the tarball before every release.",
+            "Covers versioning, trusted publishing and provenance.",
+            "Requires the npm README to match the GitHub README."
+          ],
+          "code": "python scripts/check_npm_package.py .",
+          "lang": "text"
         },
         {
           "name": "open-source-project-foundations",
-          "text": "Get a repo ready for strangers: license, README, contributing and security files, templates and topics."
+          "text": "Get a repo ready for strangers: license, README, contributing and security files, templates and topics.",
+          "long": "A specialization of repo-foundations for making a repository public and ready for outside contributions, in any language.",
+          "when": "You are about to open a repository to the public or want it to read like a real open-source project.",
+          "bullets": [
+            "Guides the name, license and README.",
+            "Covers examples and pictures.",
+            "Sets up contribution and security files, issue and PR templates and topics.",
+            "Includes a file check and a README link check."
+          ],
+          "code": "python scripts/check_open_source_files.py .",
+          "lang": "text"
         },
         {
           "name": "project-site",
-          "text": "Generate a GitHub Pages landing page from your manifest and one config file, deployed by a pinned workflow."
+          "text": "Generate a GitHub Pages landing page from your manifest and one config file, deployed by a pinned workflow.",
+          "long": "Builds a one-page project site from package metadata and docs/site.json. The page has inline CSS, no JavaScript and no external requests. This site is built with it.",
+          "when": "A public project needs a landing page with an install line, demos, a gallery or a package list.",
+          "bullets": [
+            "Generates the page from data, so it cannot drift from the manifest.",
+            "Supports demos, galleries, themes, card grids with detail popups and animation.",
+            "Validates links and image paths, and rejects placeholder alt text.",
+            "Ships a workflow with every action pinned to a commit."
+          ],
+          "code": "python scripts/make_pages_site.py . --check",
+          "lang": "text"
         },
         {
           "name": "release-automation",
-          "text": "Release PRs, tags, changelogs and publish workflows from conventional commits, and what to do when a release fails."
+          "text": "Release PRs, tags, changelogs and publish workflows from conventional commits, and what to do when a release fails.",
+          "long": "Covers release-please style automation end to end, including bot permissions and first-publish bootstrapping.",
+          "when": "You are setting up, debugging or changing automated releases, or a release run failed or published nothing.",
+          "bullets": [
+            "Explains the model: conventional commits become release PRs, tags and changelogs.",
+            "Lists the rules for repository permissions and bot-created pull requests.",
+            "Gives a triage path for failed releases.",
+            "Documents what the setup must record."
+          ],
+          "code": "/plugin install repo-engineering@agent-cards",
+          "lang": "text"
         },
         {
           "name": "dependency-update-triage",
-          "text": "Decide what to merge from Dependabot or Renovate, handle major bumps and fix stale update branches."
+          "text": "Decide what to merge from Dependabot or Renovate, handle major bumps and fix stale update branches.",
+          "long": "A procedure for working through bot-opened dependency pull requests without merging blindly.",
+          "when": "Dependabot or Renovate pull requests are open or failing.",
+          "bullets": [
+            "Decides what to merge, hold or close.",
+            "Handles major version bumps and raised runtime minimums.",
+            "Fixes CI matrix failures, lockfile conflicts and stale branches.",
+            "Sets up auto-delete for merged branches."
+          ],
+          "code": "/plugin install repo-engineering@agent-cards",
+          "lang": "text"
         },
         {
           "name": "cross-platform-app-foundations",
-          "text": "Shared core plus platform shells, support matrix, per-platform CI, packaging and signing."
+          "text": "Shared core plus platform shells, support matrix, per-platform CI, packaging and signing.",
+          "long": "A specialization of repo-foundations for apps that run on more than one operating system or form factor, in any language or framework.",
+          "when": "You are creating, reviewing or extending a desktop, mobile, web, wearable, TV or CLI plus GUI app.",
+          "bullets": [
+            "Decides the shared-core and platform-shell split up front.",
+            "Sets a platform support matrix and parity rules.",
+            "Covers testing, per-platform CI, packaging and signing.",
+            "Ends with a done checklist for releases and updates."
+          ],
+          "code": "/plugin install repo-engineering@agent-cards",
+          "lang": "text"
         },
         {
           "name": "pr-inspect-and-act",
-          "text": "Read pull requests, comments and CI, and post reviews through one helper instead of ad-hoc shell pipelines."
+          "text": "Read pull requests, comments and CI, and post reviews through one helper instead of ad-hoc shell pipelines.",
+          "long": "A consistent way to inspect and act on GitHub pull requests with the gh CLI.",
+          "when": "You are reading, reviewing or responding to a pull request, or looking for PRs assigned to you.",
+          "bullets": [
+            "Snapshots a PR in one command: details, files, comments and CI.",
+            "Reads the linked issue and the PR discussion before the code.",
+            "Posts comments and review actions, and manages labels.",
+            "Ends by explaining the test plan first."
+          ],
+          "code": "pr-snapshot.sh <pr-number>",
+          "lang": "text"
         }
       ]
     },
     {
       "title": "study-and-docs",
-      "text": "Write, teach and document with repeatable output.",
+      "nav": "Study and docs",
+      "text": "Write, teach and document with repeatable output. Click a card for details.",
       "items": [
         {
           "name": "humanizer",
-          "text": "Strip the tells of machine-written text and make prose read like a person wrote it."
+          "text": "Strip the tells of machine-written text and make prose read like a person wrote it.",
+          "long": "Edits text against a catalogue of AI writing patterns based on Wikipedia's Signs of AI writing guide.",
+          "when": "You are editing or reviewing text that sounds generic, inflated or machine-made.",
+          "bullets": [
+            "Pre-scans the text for known patterns before rewriting.",
+            "Fixes content patterns: inflated symbolism, promotional language and vague attributions.",
+            "Fixes language patterns: em dash overuse, rule of three, filler phrases and passive voice.",
+            "Can calibrate to your own voice."
+          ],
+          "code": "/plugin install study-and-docs@agent-cards",
+          "lang": "text"
         },
         {
           "name": "report-to-pdf",
-          "text": "Turn a Markdown report into a polished PDF with title page, clickable table of contents and highlighted code."
+          "text": "Turn a Markdown report into a polished PDF with title page, clickable table of contents and highlighted code.",
+          "long": "Renders Markdown into the same fixed layout every time, with no improvised formatting.",
+          "when": "You want a client-ready or mentor-ready PDF from a Markdown write-up.",
+          "bullets": [
+            "Builds a title page, running header and footer, and a back-filled table of contents with real links.",
+            "Highlights code with Pygments and styles tables with zebra stripes.",
+            "Supports figures, boxes and math.",
+            "Offers an optional dark theme."
+          ],
+          "code": "/plugin install study-and-docs@agent-cards",
+          "lang": "text"
         },
         {
           "name": "explanation-notebooks",
-          "text": "Explain any subject from source files as notebooks, Markdown and PDF, with diagrams and no undefined terms."
+          "text": "Explain any subject from source files as notebooks, Markdown and PDF, with diagrams and no undefined terms.",
+          "long": "Turns documents, slides, spreadsheets, PDFs or a pasted brief into simple and in-depth explanations.",
+          "when": "You are teaching or explaining something from source material, or reviewing material for missing explanations.",
+          "bullets": [
+            "Extracts metadata, text and images from the source with helper scripts.",
+            "Produces notebooks with a Markdown companion and a PDF.",
+            "Introduces every new concept before using it.",
+            "Reviews existing material for undefined terms and filler."
+          ],
+          "code": "/plugin install study-and-docs@agent-cards",
+          "lang": "text"
         },
         {
           "name": "explain-syntax",
-          "text": "Teach a framework or language feature by mapping it to what the learner already knows."
+          "text": "Teach a framework or language feature by mapping it to what the learner already knows.",
+          "long": "An explanation method for people who already know another language or framework.",
+          "when": "You are explaining an API, syntax or language feature to someone learning it.",
+          "bullets": [
+            "Follows a fixed explanation order.",
+            "Draws analogies from what the learner already uses.",
+            "Uses comparison tables and design-pattern callouts.",
+            "Annotates code line by line."
+          ],
+          "code": "/plugin install study-and-docs@agent-cards",
+          "lang": "text"
         },
         {
           "name": "explain-project",
-          "text": "Understand, present or defend a project you built or inherited, down to where each number comes from."
+          "text": "Understand, present or defend a project you built or inherited, down to where each number comes from.",
+          "long": "Answers how a part of a project works and why it was designed that way, grounded in the actual code and data.",
+          "when": "You must understand, present or defend a project, or want a report section, talk script or exam answers about it.",
+          "bullets": [
+            "Reads the project before answering.",
+            "Checks figures and labels against their sources.",
+            "Recommends changes when something does not hold up.",
+            "Writes the explanation into the project."
+          ],
+          "code": "/plugin install study-and-docs@agent-cards",
+          "lang": "text"
         },
         {
           "name": "course-lab-workflow",
-          "text": "Set up, solve and document coursework labs with runnable code, executed notebooks and a submission file."
+          "text": "Set up, solve and document coursework labs with runnable code, executed notebooks and a submission file.",
+          "long": "Takes a lab from assignment to hand-off in a course repository.",
+          "when": "A lab, assignment or practical exercise is being created, completed, extended or submitted.",
+          "bullets": [
+            "Sets up the course repository and reads the assignment first.",
+            "Builds each lab with shared, runnable code and executed notebooks.",
+            "Writes the explanation documents and a cumulative course overview.",
+            "Verifies and prepares the submission."
+          ],
+          "code": "/plugin install study-and-docs@agent-cards",
+          "lang": "text"
         },
         {
           "name": "exam-quiz-site",
-          "text": "Build a local quiz website from an exam question dump, with timed mode and practice-wrong-only."
+          "text": "Build a local quiz website from an exam question dump, with timed mode and practice-wrong-only.",
+          "long": "Turns a PDF or text of exam questions into a single-file quiz site you serve locally.",
+          "when": "You have an exam question dump with answers and want to practise from it.",
+          "bullets": [
+            "Extracts the questions with parallel agents and verifies them against the source.",
+            "Flags doubtful answers.",
+            "Supports multiple-choice, multi-select, hotspot, drag-and-drop and Yes/No questions.",
+            "Adds timed mode, previous and next, practice-wrong-only and reset."
+          ],
+          "code": "/plugin install study-and-docs@agent-cards",
+          "lang": "text"
         }
       ]
+    }
+  ],
+  "stats": [
+    {
+      "value": 2,
+      "label": "plugins"
+    },
+    {
+      "value": 15,
+      "label": "skills"
+    },
+    {
+      "value": 5,
+      "label": "agents supported"
+    },
+    {
+      "value": "MIT",
+      "label": "licensed"
+    }
+  ],
+  "marquee": {
+    "label": "Works with",
+    "items": [
+      "Claude Code",
+      "GitHub Copilot CLI",
+      "Codex",
+      "Muse Code",
+      "Gemini CLI"
+    ]
+  },
+  "highlights_title": "Why AgentCards",
+  "highlights": [
+    {
+      "title": "Install only what you need",
+      "text": "Two focused plugins, repo-engineering and study-and-docs. Add one or both."
+    },
+    {
+      "title": "Plain folders, any agent",
+      "text": "A skill is a folder with a SKILL.md. Any agent that reads skills can use it."
+    },
+    {
+      "title": "Rules that are enforced",
+      "text": "Bundled scripts and tests check the work, so the agent does not have to remember the rules."
+    },
+    {
+      "title": "Released automatically",
+      "text": "Conventional commits drive release PRs, changelogs and tags, one version per plugin."
     }
   ]
 }
