@@ -19,7 +19,7 @@ Apply `repo-foundations` first (CI, hooks, docs rules). This skill adds only the
 
 ## `docs/site.json`
 
-All keys are optional except what `--init` infers: `title`, `tagline`, `install`, `accent` (`#rrggbb`), `hero {src, alt}`, `features [str]`, `demos [{title, src, height}]`, `gallery [{src, alt, caption}]`, `sections [{title, text, code, lang, image {src, alt}}]`, `links [{label, href}]`. Paths are relative to the repo root and are copied into the site under the same path.
+All keys are optional except what `--init` infers: `title`, `tagline`, `install`, `accent` (`#rrggbb`), `hero {src, alt}`, `features [str]`, `demos [{title, src, height}]`, `gallery [{src, alt, caption}]`, `sections [{title, text, code, lang, image {src, alt}}]`, `groups [{title, text, items [{name, text}]}]` (a card grid, one card per item), `theme {bg, fg, muted, card, line, accent, accent2, accent3, on}` (`#rrggbb`; set `hero.float` for a borderless floating logo), `links [{label, href}]`. Paths are relative to the repo root and are copied into the site under the same path.
 
 Manifests are read in this order and each public one becomes a package: `package.json` (and `packages/*/package.json` workspaces; private ones are skipped), `pyproject.toml` `[project]`, `Cargo.toml` `[package]`. The install line and registry link follow the ecosystem (`npm install`, `pip install`, `cargo add`).
 
