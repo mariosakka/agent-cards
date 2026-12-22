@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.25.0](https://github.com/mariosakka/agent-cards/compare/repo-engineering-v0.24.0...repo-engineering-v0.25.0) (2026-12-22)
+
+
+### Features
+
+* **repo-engineering:** project-site skill, a neutral GitHub Pages generator ([#83](https://github.com/mariosakka/agent-cards/issues/83)) ([f9e971a](https://github.com/mariosakka/agent-cards/commit/f9e971a01eff8037f75d58b80c42cdf3ea1d3626))
+
 ## [0.24.0](https://github.com/mariosakka/agent-cards/compare/repo-engineering-v0.23.0...repo-engineering-v0.24.0) (2026-12-21)
 
 
