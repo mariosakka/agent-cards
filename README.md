@@ -65,6 +65,7 @@ gemini skills install $REPO --path plugins/study-and-docs/skills/explain-syntax 
 gemini skills install $REPO --path plugins/study-and-docs/skills/humanizer --consent
 gemini skills install $REPO --path plugins/study-and-docs/skills/report-to-pdf --consent
 gemini skills install $REPO --path plugins/study-and-docs/skills/course-lab-workflow --consent
+gemini skills install $REPO --path plugins/study-and-docs/skills/uni-project-workflow --consent
 gemini skills install $REPO --path plugins/study-and-docs/skills/exam-quiz-site --consent
 gemini skills install $REPO --path plugins/study-and-docs/skills/explain-project --consent
 ```
@@ -105,6 +106,7 @@ Study, teaching and document skills. Install with `/plugin install study-and-doc
 | [`humanizer`](plugins/study-and-docs/skills/humanizer/SKILL.md) | Removes AI-writing patterns from text to make it sound natural |
 | [`report-to-pdf`](plugins/study-and-docs/skills/report-to-pdf/SKILL.md) | Renders a Markdown report into a consistently styled PDF (title page, TOC, syntax-highlighted code, tables, SVG figures with captions, definition boxes, LaTeX or Unicode maths) |
 | [`course-lab-workflow`](plugins/study-and-docs/skills/course-lab-workflow/SKILL.md) | Creates, solves and documents course labs end to end: repository setup, shared code and executed notebooks, a submission document and a cumulative course overview (replaces `lab-creation`) |
+| [`uni-project-workflow`](plugins/study-and-docs/skills/uni-project-workflow/SKILL.md) | Takes a university project (not a weekly lab) from brief to hand-in: data audit, baseline-first experiment, repository layout, verdict-first README, plain-language report and submission folder |
 | [`exam-quiz-site`](plugins/study-and-docs/skills/exam-quiz-site/SKILL.md) | Builds a local quiz website (timed mode, prev/next, practice-wrong-only, reset) from an exam-dump PDF: parallel extraction agents, source and official-docs audits, doubtful-answer flags, plus a question-bank validator |
 | [`explain-project`](plugins/study-and-docs/skills/explain-project/SKILL.md) | Explains a project someone built or has to present: reads the real files first, separates fixed lists and rules from what the data decides, follows one record through, checks that figure labels match the numbers, and writes report sections or examiner answers |
 

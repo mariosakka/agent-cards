@@ -1,0 +1,93 @@
+---
+name: uni-project-workflow
+description: >-
+  Use when starting, building, writing up or handing in a university project
+  that is not a weekly lab: a course project, homework project, semester
+  assignment or research-style study, usually with data, experiments, a report
+  and a presentation. Triggers include "do what the brief says", "do what the
+  spec file says", "make a repo for this project" and "write the report".
+  For labs and lab exercises use course-lab-workflow instead.
+---
+
+# Uni Project Workflow
+
+A university project is a small investigation that a teacher reads. The brief
+decides what is required; this skill decides what the result looks like when
+the brief does not say.
+
+## Order
+
+1. Read the whole brief, then the course handouts it names. List deliverables,
+   page or time limits, deadline, template and file format, and rules about teams,
+   reuse and AI use. Ask only when the answer changes the deliverable.
+2. Audit the data before choosing a model. Download it, inspect raw rows, look
+   for leakage, then write down the decision and what was rejected.
+3. Fix the split, metric and baseline, then train.
+4. Write the report from the saved results, never from memory.
+5. Re-run everything from clean inputs and check each number in the report.
+
+Independent work (data audit, literature, course mapping) can run in parallel
+agents. Modelling waits for the audit.
+
+## Repository
+
+Private on GitHub unless the user says otherwise. Name it after the topic
+(`exoplanet-candidate-vetting`), not the course. Description:
+`<one line: question and method> - <Institution / Programme> - Year <n> Sem <n>`.
+
+```text
+README.md          see below
+LICENSE            MIT, code only; the data keeps its own terms
+pyproject.toml     requirements.txt   .gitignore
+.github/workflows/ci.yml             install and pytest
+src/<package>/     data, models, evaluate, paths
+src/run_all.py     one command that regenerates every result and figure
+tests/             synthetic data, no download: leakage, split overlap, determinism
+data/              ignored; large raw files cache outside synced folders
+results/           audit/, main/, logs/, CHANGELOG.md
+figures/           computed figures only
+report/            report.md, report.pdf, figs/
+submission/        exactly what is uploaded: report.pdf, one notebook, requirements.txt
+```
+
+For two or more courses use `report/<course>/` and `submission/<course>/`.
+`figures/` holds what the code computes, `report/figs/` drawings and pictures.
+Keep the brief, course handouts and student numbers out of the repository.
+
+`results/CHANGELOG.md` records what changed after seeing output, and why.
+The submission notebook is self-contained: it trains, tests and draws everything
+the report shows without importing `src/`.
+
+## README
+
+In this order: the question in one sentence; **Verdict** (the answer first, with
+the numbers against the baseline, then "How far to trust this"); data and
+licence; split and evaluation; results table; what ML adds over the baseline and
+what it does not; limitations, including what was not checked; how to run; file
+map. Report a baseline that wins as a finding.
+
+## Report
+
+Render with the `report-to-pdf` skill. One report per course, each with its own
+narrative.
+
+- Start from the object being studied and why the decision matters. A reader
+  who knows neither ML nor the domain can follow it.
+- Define each term where it first appears, in plain words, in bold.
+- Past tense for what was done and found; present for definitions, general
+  facts and what figures show.
+- Full sentences. No "X: Y" pivots, clipped "X; Y" fragments or "we did not"
+  lines. State limitations as full sentences.
+- A presentation follows the report's figures and fits the time limit with
+  room for questions.
+- Explain a measure with a small worked figure. Show results as figures and one
+  table rather than numbers listed in prose.
+- Keep to the page limit; drop a side result before shrinking the layout.
+
+## Not negotiable
+
+- Every number comes from a script output; every source was opened.
+- Nothing is chosen on test data. Re-running the frozen setup is fine.
+- Simulated or synthetic results are labelled where they appear.
+- The user submits, emails and publishes; prepare the files and leave the
+  hand-in to them.
