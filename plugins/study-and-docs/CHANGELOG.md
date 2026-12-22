@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.25.0](https://github.com/mariosakka/agent-cards/compare/study-and-docs-v0.24.0...study-and-docs-v0.25.0) (2026-12-22)
+
+
+### Features
+
+* **study-and-docs:** add uni-project-workflow skill ([#97](https://github.com/mariosakka/agent-cards/issues/97)) ([c930a81](https://github.com/mariosakka/agent-cards/commit/c930a81841ef6049379b411a5beac637c665546f))
+
 ## [0.24.0](https://github.com/mariosakka/agent-cards/compare/study-and-docs-v0.23.0...study-and-docs-v0.24.0) (2026-12-22)
 
 
