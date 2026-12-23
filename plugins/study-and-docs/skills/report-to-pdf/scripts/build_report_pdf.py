@@ -97,6 +97,23 @@ def _find_font_dir():
 
 
 FONT_DIR = _find_font_dir()
+
+# Times New Roman (or its metric twin Liberation Serif): (regular, bold, italic, bold italic) per platform.
+TIMES_FILES = [
+    [Path("C:/Windows/Fonts") / n for n in ("times.ttf", "timesbd.ttf", "timesi.ttf", "timesbi.ttf")],
+    [Path("/System/Library/Fonts/Supplemental") / f"Times New Roman{s}.ttf" for s in ("", " Bold", " Italic", " Bold Italic")],
+    [Path("/usr/share/fonts/truetype/liberation") / f"LiberationSerif-{s}.ttf" for s in ("Regular", "Bold", "Italic", "BoldItalic")],
+]
+
+
+def _body_font_files(name):
+    """(regular, bold, italic, bold italic) for the body font; DejaVu Sans unless `times` is asked for and found."""
+    if name == "times":
+        for files in TIMES_FILES:
+            if all(p.exists() for p in files):
+                return files
+        print("warning: Times New Roman / Liberation Serif not found, using DejaVu Sans", file=sys.stderr)
+    return [FONT_DIR / n for n in ("DejaVuSans.ttf", "DejaVuSans-Bold.ttf", "DejaVuSans-Oblique.ttf", "DejaVuSans-BoldOblique.ttf")]
 KEEP_FIRST_H1 = False   # set in main(): frontmatter/CLI title => keep first `#`
 BASE_DIR = Path(".")    # set in main(): images resolve relative to the .md file
 IMG_RE = re.compile(r"^!\[(.*?)\]\((.+?)\)$")
@@ -915,17 +932,9 @@ def make_pdf_class(accent, dark=False):
             self.meta = meta
             self.set_margins(MARGIN, MARGIN, MARGIN)
             self.set_auto_page_break(auto=True, margin=22)
-            self.add_font(
-                "DejaVu", fname=str(FONT_DIR / "DejaVuSans.ttf"))
-            self.add_font(
-                "DejaVu", style="B",
-                fname=str(FONT_DIR / "DejaVuSans-Bold.ttf"))
-            self.add_font(
-                "DejaVu", style="I",
-                fname=str(FONT_DIR / "DejaVuSans-Oblique.ttf"))
-            self.add_font(
-                "DejaVu", style="BI",
-                fname=str(FONT_DIR / "DejaVuSans-BoldOblique.ttf"))
+            # The body family is registered as "DejaVu" whatever the font, so every set_font call stays the same.
+            for style, path in zip(("", "B", "I", "BI"), _body_font_files(meta.get("font", "dejavu"))):
+                self.add_font("DejaVu", style=style, fname=str(path))
             self.add_font(
                 "DejaVuMono", fname=str(FONT_DIR / "DejaVuSansMono.ttf"))
             self._toc_entries = []
@@ -1748,6 +1757,8 @@ def parse_args():
                         help="Omit the Table of Contents page (also frontmatter `toc: false`)")
     parser.add_argument("--author-bold", action="store_true", default=False,
                         help="Print the author line in bold (also frontmatter `author_bold: true`)")
+    parser.add_argument("--font", default=None, choices=["dejavu", "times"],
+                        help="Body font: DejaVu Sans (default) or Times New Roman (also frontmatter `font: times`)")
     parser.add_argument("--cover", default=None, choices=["center", "left"],
                         help="Cover layout: title centered (default) or "
                              "left-justified (both vertically centered)")
@@ -1809,6 +1820,7 @@ def main():
         "author": args.author or frontmatter.get("author", ""),
         "toc": not (args.no_toc
                     or str(frontmatter.get("toc", "true")).strip().lower() in ("false", "no", "off", "0", "none")),
+        "font": (args.font or str(frontmatter.get("font", "dejavu"))).strip().lower(),
         "author_bold": args.author_bold
         or str(frontmatter.get("author_bold", "false")).strip().lower() in ("true", "yes", "on", "1"),
         "cover": (args.cover or frontmatter.get("cover") or "center").strip().lower(),

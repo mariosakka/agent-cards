@@ -40,6 +40,7 @@ Options:
   logos, drawn side by side in one row (also settable via frontmatter
   `logo: a.png, b.png`, paths relative to the `.md` file).
 - `--author-bold` — print the author line on the cover in bold.
+- `--font times` — set the text in Times New Roman (Liberation Serif on Linux) instead of DejaVu Sans; code blocks stay monospaced.
 - `--no-toc` — omit the Table of Contents page (the PDF outline in the viewer's sidebar still lists the headings).
 - `--title`, `--subtitle`, `--version`, `--vendor`, `--author` —
   override the corresponding frontmatter values (see below); CLI flags
@@ -88,6 +89,7 @@ All keys are optional and fall back sensibly:
 - `author` — author name(s), shown on the cover under the subtitle
   (e.g. `author: Jane Doe, John Smith`). Omitted if not set.
 - `author_bold` — `true` prints the author line in bold; see `--author-bold`.
+- `font` — `times` for Times New Roman; see `--font`.
 - `toc` — `false` omits the Table of Contents page; see `--no-toc`.
 - `cover` — `center` (default) or `left`; see `--cover` above.
 - `header` — `false` omits the running header; see `--no-header`.
