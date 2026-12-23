@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "repo-engineering",
   "displayName": "Repo Engineering",
-  "version": "0.35.0",
+  "version": "0.36.0",
   "description": "Repository engineering skills: repository foundations and specializations (npm modules, open-source projects, release automation, dependency-update triage, cross-platform apps) and GitHub pull request inspection",
   "compat": {
     "source": "native",
