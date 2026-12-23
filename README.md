@@ -101,7 +101,7 @@ Repository engineering: foundations, specializations and pull request work. Inst
 | [`open-source-project-foundations`](plugins/repo-engineering/skills/open-source-project-foundations/SKILL.md) | Specialization of `repo-foundations` for public projects in any ecosystem: name and license checks, README, examples and generated screenshots, contribution and security files, repository settings |
 | [`release-automation`](plugins/repo-engineering/skills/release-automation/SKILL.md) | Specialization of `repo-foundations` for automated releases: release PRs, dispatched publish workflows, bot permissions, first-publish bootstrap, failed-run triage |
 | [`dependency-update-triage`](plugins/repo-engineering/skills/dependency-update-triage/SKILL.md) | Specialization of `repo-foundations` for dependency-bot pull requests: majors, raised runtime minimums, lockfile rebases, stale branches, branch auto-delete |
-| [`cross-platform-app-foundations`](plugins/repo-engineering/skills/cross-platform-app-foundations/SKILL.md) | Specialization of `repo-foundations` for apps on several platforms, in any technology: support matrix, shared core and platform shells, capability interfaces, parity matrix, per-platform CI and packaging, signing, updates and migrations |
+| [`cross-platform-app-foundations`](plugins/repo-engineering/skills/cross-platform-app-foundations/SKILL.md) | Specialization of `repo-foundations` for apps on several platforms, in any technology: support matrix, shared core and platform shells, capability interfaces, parity matrix, per-platform CI and packaging, signing, updates and migrations; a symptom-cause-rule pitfall list, and checkers for tracked signing keys, script executable bits and debug-signed APKs |
 
 ### `study-and-docs`
 
