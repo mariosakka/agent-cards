@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.36.0](https://github.com/mariosakka/agent-cards/compare/repo-engineering-v0.35.0...repo-engineering-v0.36.0) (2026-12-23)
+
+
+### Features
+
+* **search-indexing:** live post-deploy check, exact Search Console flow, browser-automation rules, troubleshooting ([#114](https://github.com/mariosakka/agent-cards/issues/114)) ([634abd0](https://github.com/mariosakka/agent-cards/commit/634abd029c952482f14a6e2483ec2d0132263f4a))
+
 ## [0.35.0](https://github.com/mariosakka/agent-cards/compare/repo-engineering-v0.34.0...repo-engineering-v0.35.0) (2026-12-23)
 
 
