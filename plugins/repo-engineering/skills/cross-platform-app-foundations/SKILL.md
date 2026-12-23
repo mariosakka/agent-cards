@@ -1,13 +1,13 @@
 ---
 name: cross-platform-app-foundations
-description: Use when creating, reviewing, or extending an application that must run on more than one operating system or form factor (desktop, mobile, web, wearable, TV, CLI plus GUI), in any language or framework: choosing the shared-core and platform-shell split, platform support matrix, per-platform CI, packaging and signing, native capability abstraction, parity and testing, and release distribution.
+description: Use when creating, reviewing, or extending an application that must run on more than one operating system or form factor (desktop, mobile, web, wearable, TV, CLI plus GUI), in any language or framework: choosing the shared-core and platform-shell split, platform support matrix, per-platform CI, packaging and signing, native capability abstraction, parity and testing, release distribution, handing a test build to someone, or debugging a problem that shows on one platform, device or release build only.
 ---
 
 # Cross-Platform App Foundations
 
 Specialization of `repo-foundations`. **Step 0, before anything else: call the Skill tool with `repo-foundations` (`repo-engineering:repo-foundations` when installed as a plugin) and follow it.** Then run `python <skills-dir>/repo-foundations/scripts/foundations_gate.py <repo>` and do not continue until it passes. This skill adds only what several target platforms require; it names no framework, so apply each rule with the project's own toolchain.
 
-> Initial version. Extend it with project-specific lessons as they are confirmed.
+Before debugging or testing cache, navigation, device, performance or release behavior, read [references/pitfalls.md](references/pitfalls.md). Add a lesson there once it is confirmed.
 
 ## Decide first
 
@@ -21,6 +21,20 @@ Specialization of `repo-foundations`. **Step 0, before anything else: call the S
 - **No platform checks in the core.** A branch on the current OS inside shared code is a missing capability interface. Allow it only in the shell, and list the exceptions.
 - **Paths, text and time.** Use platform APIs for paths and separators, encode text as UTF-8 with explicit line endings, store time in UTC, and format dates, numbers and sorting by locale.
 - **Degrade, never crash.** When a capability is missing on a platform, the feature is hidden or replaced by an equivalent, and the support matrix says so.
+
+## Working loop
+
+- **Each change ships its tests and docs** (unit, UI, integration and performance where they apply), and every ad-hoc check worth running is saved as a test. Report which kinds actually ran.
+- **Close against the plan.** Re-read the stage or issue and verify every acceptance item before calling it done. Record deferred and dropped ideas so they are not proposed again.
+- **While the owner is still describing an idea, discuss it**; build when they ask.
+- **Show the result where the owner looks.** Rebuild and install on their device or emulator and confirm the running version.
+- **Leave a resumable state** when pausing: device processes stopped, work committed and pushed, and a handoff note any person or agent can continue from. Say what is running, done and left.
+
+## Devices and test builds
+
+- **The owner's data is not test data.** Before anything that can uninstall or clear an app on a physical device (some device-test runners uninstall), back it up or use another device or application ID.
+- **Separate dev and production flavors** with their own application ID and data, so a test build installs beside the real one. Smoke-test the production flavor itself.
+- **A test build handed to someone** states its version, signer, ABIs, what was not tested, and whether installing it will require removing an existing install. A debug-signed build is never a release: hand one out only as a labelled test build under the dev application ID, and only after telling the owner it is debug-signed (it fails `check_release_artifact.py` by design).
 
 ## Parity
 
@@ -51,6 +65,15 @@ Specialization of `repo-foundations`. **Step 0, before anything else: call the S
 - **Data migrations** are versioned, tested forward from every supported older version, and safe to run twice. Check that downgrade either works or is blocked with a clear message.
 - Crash and diagnostic reporting works on every platform with the same redaction rules, and a user can export their data.
 
+## Checks
+
+```sh
+python <skill-dir>/scripts/check_app_repo.py <repo> --forbid "<personal-data glob>"   # tracked keys, non-executable scripts
+python <skill-dir>/scripts/check_release_artifact.py <app.apk> --sha256 <cert digest>   # unsigned, debug or wrong signer (Android)
+```
+
+Run the first in CI and the pre-push hook, the second in the release job before anything is published.
+
 ## Done checklist
 
 - [ ] support matrix and technology rationale recorded
@@ -59,4 +82,5 @@ Specialization of `repo-foundations`. **Step 0, before anything else: call the S
 - [ ] CI builds and tests every supported OS and architecture
 - [ ] packaged artifacts tested for install, launch, upgrade and uninstall
 - [ ] signing in CI secrets; release fails when signing is missing
+- [ ] both checks above pass
 - [ ] update and rollback path per platform; migrations tested from older versions
