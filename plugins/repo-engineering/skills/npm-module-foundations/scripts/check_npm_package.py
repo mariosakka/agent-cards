@@ -70,6 +70,8 @@ def check_package(directory):
         errors.append("package.json: 'engines.node' missing")
     if pkg.get("type") not in ("module", "commonjs"):
         errors.append("package.json: 'type' must be explicit ('module' or 'commonjs')")
+    if not (pkg.get("scripts") or {}).get("test"):
+        errors.append("package.json: scripts.test missing (registries such as npm.io flag packages with no tests)")
     if pkg.get("type") == "module":
         errors += [f"package.json: top-level '{f}' missing (registries such as npm.io read it; keep it next to 'exports')" for f in ("main", "module", "types") if not pkg.get(f)]
     if not (directory / "package-lock.json").is_file():

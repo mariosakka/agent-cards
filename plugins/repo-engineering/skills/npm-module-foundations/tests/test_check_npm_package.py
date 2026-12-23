@@ -9,7 +9,7 @@ SCRIPT = SKILL / "scripts" / "check_npm_package.py"
 
 GOOD = {
     "name": "@me/pkg", "version": "1.0.0", "description": "d", "license": "MIT", "repository": "r",
-    "homepage": "h", "bugs": "b", "keywords": ["k"], "author": "a", "type": "module",
+    "homepage": "h", "bugs": "b", "keywords": ["k"], "author": "a", "type": "module", "scripts": {"test": "vitest run"},
     "engines": {"node": ">=20"}, "files": ["dist"], "main": "./dist/i.js", "module": "./dist/i.js", "types": "./dist/i.d.ts",
     "exports": {".": {"types": "./dist/i.d.ts", "import": "./dist/i.js"}},
 }
@@ -94,3 +94,9 @@ def test_package_readme_must_match_the_repository_readme(tmp_path):
     pkg.joinpath("README.md").write_bytes(b"# Project\ndifferent\n")
     bad = run(pkg, "--skip-foundations")
     assert bad.returncode == 1 and "differs from the repository README" in bad.stdout
+
+
+def test_a_package_without_a_test_script_fails(tmp_path):
+    package(tmp_path, scripts=None)
+    result = run(tmp_path, "--skip-foundations")
+    assert result.returncode == 1 and "scripts.test missing" in result.stdout

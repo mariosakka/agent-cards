@@ -128,7 +128,7 @@ Generate the set from one script or template so they cannot drift, keep snippets
 
 ## Registry health score (npm.io and similar)
 
-What to do about each yellow flag: **No TypeScript types** and **No ES module support**: legacy fields above. **Pre-1.0 release**: cut `1.0.0` once the API is one you will keep (a deliberate, announced step; use a `Release-As: 1.0.0` footer or `feat!:`), do not drift at 0.x forever. **Low download count**: not fixable in the package; it comes from the README, the project site, examples and posting it where users look. Recheck after the next publish: scores are cached and lag the registry.
+What to do about each yellow flag: **No tests** (quality: Tests): the registry looks for a `scripts.test` in the published `package.json`, not for test files in the tarball (those stay out of it). Give every package one, in a workspace pointing at the root runner (for example `vitest run --root ../.. packages/<name>`), and run it once before committing. **No TypeScript types** and **No ES module support**: legacy fields above. **Pre-1.0 release** (quality: Stable release): cut `1.0.0` once the API is one you will keep (a deliberate, announced step; put `Release-As: 1.0.0` in the footer of a commit that reaches main, then merge the release PR; every package of a workspace moves together and never below the registry `latest`), do not drift at 0.x forever. **Low download count**: not fixable in the package; it comes from the README, the project site, examples and posting it where users look. Recheck after the next publish: scores are cached and lag the registry.
 
 ## Common mistakes
 
