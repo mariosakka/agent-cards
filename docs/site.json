@@ -95,6 +95,19 @@
           "lang": "text"
         },
         {
+          "name": "search-indexing",
+          "text": "Get your project site found on Google: sitemap, robots, canonical tags and Search Console, checked in CI.",
+          "long": "Writes and verifies sitemap.xml and robots.txt for a static site, checks title, description and canonical per page, and walks through Search Console verification and requesting indexing. Says plainly what not to do (the Indexing API).",
+          "when": "A public project has a GitHub Pages or other static site that should show up in search.",
+          "bullets": [
+            "Generates sitemap.xml and robots.txt from the pages on disk.",
+            "Fails CI when a page lacks a title, description or correct canonical link.",
+            "Lists the Search Console steps only the owner can do."
+          ],
+          "code": "python scripts/seo_files.py site --base-url https://user.github.io/repo/ --check",
+          "lang": "text"
+        },
+        {
           "name": "project-site",
           "text": "Generate a GitHub Pages landing page from your manifest and one config file, deployed by a pinned workflow.",
           "long": "Builds a one-page project site from package metadata and docs/site.json. The page has inline CSS, no JavaScript and no external requests. This site is built with it.",
