@@ -39,3 +39,26 @@ def test_missing_description_is_reported_and_bad_base_url_rejected(tmp_path):
     assert "meta description missing" in run(tmp_path).stdout
     bad = subprocess.run([sys.executable, str(SCRIPT), str(tmp_path), "--base-url", "http://x/"], capture_output=True, text=True)
     assert bad.returncode != 0
+
+
+def test_live_check_reads_the_deployed_site_and_the_verification_token(tmp_path):
+    import functools
+    import http.server
+    import threading
+
+    site(tmp_path)
+    (tmp_path / "index.html").write_text(PAGE % BASE + '<meta name="google-site-verification" content="tok123" />', encoding="utf-8")
+    run(tmp_path)
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(tmp_path))
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        from importlib import util
+        spec = util.spec_from_file_location("seo_files", SCRIPT)
+        mod = util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        root = f"http://127.0.0.1:{server.server_address[1]}/"
+        assert mod.live_problems(root, "tok123") == []
+        assert any("verification token" in p for p in mod.live_problems(root, "other"))
+    finally:
+        server.shutdown()
