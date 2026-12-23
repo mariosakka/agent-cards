@@ -15,7 +15,8 @@ Apply `repo-foundations` first (CI, hooks, docs rules). This skill adds only the
 2. Copy `scripts/make_pages_site.py` into the repo (the workflow runs it from there) and `assets/pages.yml` to `.github/workflows/pages.yml`. Add build steps before the `make_pages_site.py` line for anything `site.json` names that is generated (build, example output). Every action in the template is pinned to a commit; keep it that way.
 3. Add a test that runs `make_pages_site.py . --check` after generating the demos, so a renamed image or demo breaks the verify gate and not the live site. Git-ignore `site/`.
 4. Switch Settings > Pages > Source to GitHub Actions: `gh api -X POST repos/<owner>/<repo>/pages -f build_type=workflow` (an owner action, not a code change). Run the workflow once, then put the site URL in the repo homepage and at the top of the README.
-5. Look at the built page in a browser before you publish: lazy iframes and images load on scroll, so check them by scrolling, not from a full-page screenshot.
+5. Make the site findable: apply the `search-indexing` skill (sitemap.xml, robots.txt, canonical and description per page, Search Console).
+6. Look at the built page in a browser before you publish: lazy iframes and images load on scroll, so check them by scrolling, not from a full-page screenshot.
 
 ## `docs/site.json`
 

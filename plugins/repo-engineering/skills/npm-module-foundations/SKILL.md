@@ -76,7 +76,7 @@ Badges (npm version, CI, license); one-line pitch; **Install** (`npm i x`, plus 
 
 ## Project site (GitHub Pages)
 
-A public package benefits from a one-page project site (install line, live demos, gallery). Use the `project-site` skill: it generates the page from `package.json` and `docs/site.json`, with a pinned deploy workflow and checks.
+A public package benefits from a one-page project site (install line, live demos, gallery). Use the `project-site` skill: it generates the page from `package.json` and `docs/site.json`, with a pinned deploy workflow and checks. Then use `search-indexing` so Google finds it (sitemap, robots, canonical, Search Console), and set `homepage` to the site URL.
 
 ## Docs you ship must be proven
 

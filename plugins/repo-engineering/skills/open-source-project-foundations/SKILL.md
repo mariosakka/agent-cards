@@ -45,6 +45,7 @@ A newcomer should get from clone to a green verify run in one command sequence l
 Run both before going public: `python <skill-dir>/scripts/check_open_source_files.py <repo>` (LICENSE, README, CONTRIBUTING, SECURITY, CODE_OF_CONDUCT, issue and PR templates, `.gitignore` covering agent folders, no tracked agent state) and `python <skill-dir>/scripts/check_readme_links.py <README.md>` (no relative links or images, language-tagged code fences, install, license and contributing mentioned).
 
 
+- [ ] If there is a project site, it is indexable: apply `search-indexing` (sitemap, robots, canonical, Search Console) and link it from the README, `homepage` and the repo Website field.
 - [ ] Secret scan of full history, not just the tip; no personal paths, emails or private exports in docs, fixtures or screenshots.
 - [ ] Dependency licenses compatible with the project license.
 - [ ] README quickstart executed from a clean clone.
