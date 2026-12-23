@@ -4,6 +4,14 @@
 
 **Website: <https://mariosakka.github.io/agent-cards/>**
 
+[![validate](https://github.com/mariosakka/agent-cards/actions/workflows/validate.yml/badge.svg?branch=master)](https://github.com/mariosakka/agent-cards/actions/workflows/validate.yml)
+[![release](https://github.com/mariosakka/agent-cards/actions/workflows/release-please.yml/badge.svg?branch=master)](https://github.com/mariosakka/agent-cards/actions/workflows/release-please.yml)
+[![pages](https://github.com/mariosakka/agent-cards/actions/workflows/pages.yml/badge.svg?branch=master)](https://github.com/mariosakka/agent-cards/actions/workflows/pages.yml)
+[![repo-engineering](https://img.shields.io/github/v/release/mariosakka/agent-cards?filter=repo-engineering-v*&label=repo-engineering)](https://github.com/mariosakka/agent-cards/releases?q=repo-engineering)
+[![study-and-docs](https://img.shields.io/github/v/release/mariosakka/agent-cards?filter=study-and-docs-v*&label=study-and-docs)](https://github.com/mariosakka/agent-cards/releases?q=study-and-docs)
+[![license](https://img.shields.io/github/license/mariosakka/agent-cards)](https://github.com/mariosakka/agent-cards/blob/master/LICENSE)
+[![last commit](https://img.shields.io/github/last-commit/mariosakka/agent-cards)](https://github.com/mariosakka/agent-cards/commits/master)
+
 AI agent skill library, packaged as a plugin marketplace for Claude Code and kept compatible with GitHub Copilot CLI, Codex, Muse Code, and Gemini CLI.
 
 Skills are grouped into two plugins, `repo-engineering` and `study-and-docs`; install only the one you need. Each skill is a self-contained folder with a `SKILL.md` file that tells the agent what to do and how.
