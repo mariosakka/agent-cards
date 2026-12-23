@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.31.0](https://github.com/mariosakka/agent-cards/compare/repo-engineering-v0.30.0...repo-engineering-v0.31.0) (2026-12-23)
+
+
+### Features
+
+* **repo-engineering:** npm-module-foundations learns the registry health score flags ([8105262](https://github.com/mariosakka/agent-cards/commit/81052629614623698be6fdc6c741becbb8142910))
+
 ## [0.30.0](https://github.com/mariosakka/agent-cards/compare/repo-engineering-v0.29.0...repo-engineering-v0.30.0) (2026-12-22)
 
 
