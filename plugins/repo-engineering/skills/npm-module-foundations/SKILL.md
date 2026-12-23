@@ -20,6 +20,8 @@ description: Use when creating, reviewing, or releasing an open-source NPM packa
 - Peer deps: framework/host libraries (react, vue) are `peerDependencies` with a wide range; mark `peerDependenciesMeta.<x>.optional: true` when only one subpath needs it.
 - Add `prepublishOnly` running the verify gate, and `"publishConfig": {"access": "public"}` for scoped packages.
 
+- **Registry health scores read the old fields.** npm.io flagged a package that had `exports`, `types` and `type: module` with "No TypeScript types" and "No ES module support". Also set top-level `main`, `module` (both the ESM entry for an ESM-only package) and `types`, next to `exports` (which still wins for modern tools), and pin them in a contract test. Set `homepage` to the project site (the repository link is shown separately).
+
 ## ESM / CJS rule
 
 Default to **ESM-only** (`type: module`) if `engines.node >= 20`; modern Node can `require()` ESM. Go **dual** only if you must support older CJS consumers: build both from one source, separate `exports.require`/`import` blocks each with own `types` (`.d.cts`/`.d.ts`), and prove both with the tarball test. Never ship a package that only works through a bundler.
@@ -104,7 +106,7 @@ One zero-dependency **core** + thin wrappers. Decide the layout before the first
 
 ## License
 
-`LICENSE` file at root, SPDX `license` field matching it, copyright holder and year. Check dependency licenses are compatible.
+`LICENSE` file at root, SPDX `license` field matching it, copyright holder and year. Check dependency licenses are compatible. **Use the complete, unedited licence text** (a hand-typed MIT that stops after the warranty paragraph makes GitHub list the licence as "Other"); after pushing, `gh api repos/<owner>/<repo>/license -q .license.spdx_id` must print the SPDX id.
 
 ## Adapter package READMEs
 
@@ -122,6 +124,10 @@ Every framework adapter package (`-react`, `-vue`, `-angular`, ...) gets its own
 
 Generate the set from one script or template so they cannot drift, keep snippets compiled or run against the real package before release, and state which framework versions were actually tested. The reference set is the sprouts adapter READMEs; the newsprinter ones follow the same outline.
 
+## Registry health score (npm.io and similar)
+
+What to do about each yellow flag: **No TypeScript types** and **No ES module support**: legacy fields above. **Pre-1.0 release**: cut `1.0.0` once the API is one you will keep (a deliberate, announced step; use a `Release-As: 1.0.0` footer or `feat!:`), do not drift at 0.x forever. **Low download count**: not fixable in the package; it comes from the README, the project site, examples and posting it where users look. Recheck after the next publish: scores are cached and lag the registry.
+
 ## Common mistakes
 
 | Mistake | Fix |
@@ -130,6 +136,8 @@ Generate the set from one script or template so they cannot drift, keep snippets
 | `engines` declared but nothing stops an old Node | root `engines` plus `.npmrc` `engine-strict=true` |
 | CLI or repo scripts left as `.js`/`.mjs` | port to `.ts`, typecheck them with the package |
 | Declaration plugin reports success, tarball has no `.d.ts` | emit with `tsc --emitDeclarationOnly`, check `npm pack --dry-run` |
+| only `exports` set: registries report "no ES module support / no types" | add top-level `main`, `module`, `types` (same targets) and a contract test |
+| hand-typed MIT licence, GitHub shows "Other" | paste the full SPDX text; verify with the GitHub licence API |
 | `types` points at `src/*.ts`, no `.d.ts` in the tarball, no TS badge on npm | emit declarations (`tsc --emitDeclarationOnly`) into `dist/` and point `types` there |
 | No `files` → ships tests/secrets | allowlist + `npm pack --dry-run` in CI |
 | Works in repo, breaks installed | install tarball in temp project |
@@ -153,7 +161,7 @@ Generate the set from one script or template so they cannot drift, keep snippets
 
 - [ ] name free/scoped; metadata + SPDX license + LICENSE
 - [ ] all source, CLI and scripts are `.ts`; `engines` enforced with `engine-strict`
-- [ ] `exports` (types first), `files`, `engines`, `type`, `sideEffects`, `bin` shebang
+- [ ] `exports` (types first) plus top-level `main`, `module`, `types`; `files`, `engines`, `type`, `sideEffects`, `bin` shebang; `homepage` set; full licence text
 - [ ] deps minimal; peers optional where needed; browser-safe core split from Node-only code, one scope for all packages, lockstep versions
 - [ ] packed tarballs build in a scratch Vite app and run in a browser
 - [ ] typecheck + types usage test in verify

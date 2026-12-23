@@ -10,7 +10,7 @@ SCRIPT = SKILL / "scripts" / "check_npm_package.py"
 GOOD = {
     "name": "@me/pkg", "version": "1.0.0", "description": "d", "license": "MIT", "repository": "r",
     "homepage": "h", "bugs": "b", "keywords": ["k"], "author": "a", "type": "module",
-    "engines": {"node": ">=20"}, "files": ["dist"],
+    "engines": {"node": ">=20"}, "files": ["dist"], "main": "./dist/i.js", "module": "./dist/i.js", "types": "./dist/i.d.ts",
     "exports": {".": {"types": "./dist/i.d.ts", "import": "./dist/i.js"}},
 }
 
@@ -42,6 +42,14 @@ def test_missing_metadata_files_and_lockfile_are_reported(tmp_path):
     out = run(tmp_path, "--skip-foundations").stdout
     for needle in ("'license' missing", "'files' allowlist", ".npmignore present", "engines.node", "'type' must be explicit", "package-lock.json"):
         assert needle in out, needle
+
+
+def test_esm_package_needs_legacy_entry_fields(tmp_path):
+    package(tmp_path, main=None, module=None, types=None)
+    result = run(tmp_path, "--skip-foundations")
+    assert result.returncode == 1
+    for field in ("main", "module", "types"):
+        assert f"top-level '{field}' missing" in result.stdout
 
 
 def test_types_must_come_first_in_exports(tmp_path):
