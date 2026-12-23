@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.27.0](https://github.com/mariosakka/agent-cards/compare/study-and-docs-v0.26.0...study-and-docs-v0.27.0) (2026-12-23)
+
+
+### Features
+
+* **report-to-pdf:** --font times / frontmatter font: times for Times New Roman body text ([#106](https://github.com/mariosakka/agent-cards/issues/106)) ([6df5cd2](https://github.com/mariosakka/agent-cards/commit/6df5cd2b52b1953c81ef6920bcde403b3f7c0018))
+
 ## [0.26.0](https://github.com/mariosakka/agent-cards/compare/study-and-docs-v0.25.0...study-and-docs-v0.26.0) (2026-12-23)
 
 
