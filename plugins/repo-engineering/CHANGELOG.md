@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.33.0](https://github.com/mariosakka/agent-cards/compare/repo-engineering-v0.32.0...repo-engineering-v0.33.0) (2026-12-23)
+
+
+### Features
+
+* **npm-module-foundations:** require a test script and explain the stable-release flag ([#107](https://github.com/mariosakka/agent-cards/issues/107)) ([5fcd74e](https://github.com/mariosakka/agent-cards/commit/5fcd74ef248ec19e56a5eb8e73a9bd7f05f233cc))
+
 ## [0.32.0](https://github.com/mariosakka/agent-cards/compare/repo-engineering-v0.31.0...repo-engineering-v0.32.0) (2026-12-23)
 
 

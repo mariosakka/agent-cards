@@ -1,6 +1,6 @@
 {
   "name": "repo-engineering",
-  "version": "0.32.0",
+  "version": "0.33.0",
   "description": "Repository engineering skills: repository foundations and specializations (npm modules, open-source projects, release automation, dependency-update triage, cross-platform apps) and GitHub pull request inspection",
   "license": "MIT",
   "author": {
