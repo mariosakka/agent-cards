@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.34.0](https://github.com/mariosakka/agent-cards/compare/repo-engineering-v0.33.0...repo-engineering-v0.34.0) (2026-12-23)
+
+
+### Features
+
+* **repo-engineering:** cross-platform-app-foundations learns the working loop, device safety, pitfalls and two checkers ([#110](https://github.com/mariosakka/agent-cards/issues/110)) ([9ef807c](https://github.com/mariosakka/agent-cards/commit/9ef807cdb6d8dbf6709f2ba31a3f8e7424e216d1))
+
 ## [0.33.0](https://github.com/mariosakka/agent-cards/compare/repo-engineering-v0.32.0...repo-engineering-v0.33.0) (2026-12-23)
 
 
