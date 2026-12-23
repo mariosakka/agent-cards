@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.26.0](https://github.com/mariosakka/agent-cards/compare/study-and-docs-v0.25.0...study-and-docs-v0.26.0) (2026-12-23)
+
+
+### Features
+
+* **study-and-docs:** explain-project covers worked examples, paraphrase checks and testing design choices ([#99](https://github.com/mariosakka/agent-cards/issues/99)) ([6650164](https://github.com/mariosakka/agent-cards/commit/66501646e8ffc16e1e01278f8e1f64fab39d6fa8))
+
 ## [0.25.0](https://github.com/mariosakka/agent-cards/compare/study-and-docs-v0.24.0...study-and-docs-v0.25.0) (2026-12-22)
 
 
