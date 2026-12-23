@@ -49,6 +49,8 @@ Automate as `npm run check:pack` and run it in CI. See references for a script.
 
 ## Versioning
 
+Versions only move forward: the publish script must refuse anything below the registry's `latest`, and CI must fail a PR that lowers the version (see the release-automation skill for the full rules, including not unpublishing or moving `latest` back).
+
 SemVer. Breaking = removed/renamed export, changed default, raised `engines`, dropped peer range. Keep `CHANGELOG.md` (Keep a Changelog); use Conventional Commits so notes derive from history. Pre-1.0: minor may break, say so in README.
 
 ## Release
