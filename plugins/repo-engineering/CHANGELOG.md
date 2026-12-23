@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.35.0](https://github.com/mariosakka/agent-cards/compare/repo-engineering-v0.34.0...repo-engineering-v0.35.0) (2026-12-23)
+
+
+### Features
+
+* **search-indexing:** new skill for getting a project site indexed, linked from project-site, npm and open-source skills ([#112](https://github.com/mariosakka/agent-cards/issues/112)) ([6941f7e](https://github.com/mariosakka/agent-cards/commit/6941f7eff25c0ec891c565256663e2973a501061))
+
 ## [0.34.0](https://github.com/mariosakka/agent-cards/compare/repo-engineering-v0.33.0...repo-engineering-v0.34.0) (2026-12-23)
 
 
