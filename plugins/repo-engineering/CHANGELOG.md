@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.32.0](https://github.com/mariosakka/agent-cards/compare/repo-engineering-v0.31.0...repo-engineering-v0.32.0) (2026-12-23)
+
+
+### Features
+
+* **repo-engineering:** rules and checks against unwanted release rollbacks ([#104](https://github.com/mariosakka/agent-cards/issues/104)) ([72edeb0](https://github.com/mariosakka/agent-cards/commit/72edeb0e219901cdcf8011dd1c9093a7504287dd))
+
 ## [0.31.0](https://github.com/mariosakka/agent-cards/compare/repo-engineering-v0.30.0...repo-engineering-v0.31.0) (2026-12-23)
 
 
