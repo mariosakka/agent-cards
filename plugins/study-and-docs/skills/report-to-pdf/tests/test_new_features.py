@@ -466,3 +466,14 @@ def test_table_merged_first_column(make):
         assert "Inputs" in text                                # header repeated after a break
         # a group never splits: every page holds as many 'second' rows as group labels
         assert text.count("second") == text.count("Group ")
+
+
+def test_font_times_when_available(make, mod):
+    fitz = pytest.importorskip("pymupdf")
+    if not any(all(p.exists() for p in files) for files in mod.TIMES_FILES):
+        pytest.skip("no Times New Roman or Liberation Serif on this machine")
+    r, out = make("---\ntitle: T\nfont: times\n---\n\n## One\n\nplain **bold** text\n")
+    assert r.returncode == 0, r.stderr
+    fonts = {s["font"] for page in fitz.open(out) for b in page.get_text("dict")["blocks"] if "lines" in b
+             for l in b["lines"] for s in l["spans"] if "plain" in s["text"] or "bold" in s["text"]}
+    assert fonts and all("Times" in n or "Liberation" in n for n in fonts), fonts
