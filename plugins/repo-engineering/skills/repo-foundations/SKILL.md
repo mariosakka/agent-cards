@@ -33,6 +33,8 @@ first; preserve existing work and avoid speculative infrastructure.
    tasks. Follow [roadmap guidance](references/roadmaps.md). Parallel agents get
    disjoint `Owns` slices, a shared-files protocol, and a boundary check.
    Bundled helpers in `scripts/`: `check_slice_ownership.py`, `worktree.py`,
+   `remove_leftover_dir.py` (junction-safe removal of a leftover folder such as a
+   removed worktree's `node_modules`),
    `docs_check.py`, `verify.py`, `release_prepare.py`, `check_governance.py`
    (SECURITY.md, CODEOWNERS, label taxonomy), `foundations_gate.py` (audit plus
    governance, the gate every specialization runs first). Run

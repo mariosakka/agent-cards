@@ -129,6 +129,10 @@ gh api repos/OWNER/REPO/pulls/NUMBER/comments \
 gh pr checks NUMBER --repo OWNER/REPO
 ```
 
+## Merge only when green
+
+When the owner has said to merge, use `python <skill-dir>/scripts/merge_when_green.py <owner/repo> <pr> [--method rebase|squash|merge]` instead of reading `gh pr checks` by eye. It reads the check runs of the PR's *current head commit* (a green run from before your last push is not the new one: merging on that stale result is a real failure mode), waits while they are pending, and merges only if every one succeeded or was skipped, pinning the merge to that commit with `--match-head-commit`. Failing, pending-at-deadline, and no-checks all refuse with a distinct exit code (1, 2, 3); `--no-merge` only reports; `--allow-no-checks` is for repositories that run none. It never replaces the owner's go-ahead: merging a release or `feat:` PR publishes.
+
 ## Review actions
 
 ```bash

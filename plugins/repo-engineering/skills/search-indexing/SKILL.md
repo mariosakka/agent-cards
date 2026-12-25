@@ -33,13 +33,15 @@ Possible only when the browser is signed in to the owner's account; never assume
 1. Open `https://search.google.com/search-console/sitemaps?resource_id=<url-encoded property URL>` in a new tab and take a screenshot.
 2. If the page says "you don't have access to this property", or shows a different account than the owner's, **stop**: tell the owner to switch accounts in that window or do the steps by hand. Do not click "Verify your ownership" and do not add properties under another account.
 3. If the property loads: type `sitemap.xml` in the sitemap box and submit; then paste the home URL into URL inspection and click Request indexing. Screenshot each result and report the status text.
-4. Never enter passwords or verification codes; leave sign-in to the owner. Close tabs you opened.
+4. Never enter passwords or verification codes; leave sign-in to the owner. Close tabs you opened. A new session gets a new tab group: call the tab-context tool again instead of reusing old tab ids. The `/u/<n>/` part of the Search Console URL is the signed-in account slot; a property that loads under one slot and shows "no access" under another means a different account, not a broken site.
 
 ## Troubleshooting
 
 | Symptom | Cause and fix |
 | --- | --- |
 | Sitemap status "Couldn't fetch" right after submitting | Common and usually transient (minutes to a day). First confirm `curl -I <url>sitemap.xml` is 200 with `application/xml`; if so wait, and if it persists after a day delete the entry and resubmit |
+| "Couldn't fetch" for more than a day | Remove the entry and submit again. Remove is in the three-dot menu on the sitemap's own detail page (the menu on the list only has disabled items). The list keeps showing the old status for a while after a resubmit; the detail page's "Last read" is the thing to watch |
+| Sitemap keeps failing but the site is tiny | A one-page site does not need the sitemap: URL inspection and "Request indexing" on the home URL got it indexed. Keep the sitemap, but do not block on it |
 | Verification fails | Token not on the live page yet (run the live check), wrong account's token, or the tag is not inside `<head>` |
 | "Discovered, currently not indexed" | Normal for a new site; add links in (README, `homepage`, posts) and wait |
 | Indexed under another URL | The canonical link is wrong or missing; `--check` catches it |
