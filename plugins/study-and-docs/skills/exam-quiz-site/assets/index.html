@@ -40,6 +40,7 @@ h2.q{font-size:24px;line-height:1.4;font-weight:600;margin:0 0 20px;white-space:
 .result p{margin:4px 0;white-space:pre-wrap}
 .note{background:var(--warnbg);color:var(--warn);padding:10px 14px;border-left:4px solid #f7c948;margin:0 0 20px;font-size:16px}
 .timer{font-weight:600;font-variant-numeric:tabular-nums}.timer.low{color:var(--bad)}
+#rv{margin-top:14px}#fb{scroll-margin:125px 0 150px}@media(max-width:600px){.wrap{padding:20px 14px 170px}} /* keep the result clear of the sticky header and the fixed buttons */
 /* case study panel */
 .casebox{border:1px solid var(--lt);background:var(--bg)}
 @media(min-width:981px){.casebox{position:sticky;top:76px;max-height:calc(100vh - 170px);overflow:auto}}
@@ -63,8 +64,8 @@ h2.q{font-size:24px;line-height:1.4;font-weight:600;margin:0 0 20px;white-space:
 const DATA=new URLSearchParams(location.search).get('data')||'questions.json';
 const KEY='quiz-progress:'+DATA;
 let ALL=[],byId={},prog={};try{prog=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){} // prog[id]={sel,ok}
-let sw0=0,swTick=null,swDone=null; // untimed mode: stopwatch for the whole run
-let queue=[],idx=0,timed=false,left=60,tick=null,draft={},paused=false,caseTab=0;
+let sw=0,swTick=null,swDone=null; // untimed mode: stopwatch for the whole run, stands still while an answer is on screen
+let queue=[],idx=0,timed=false,left=60,tick=null,draft={},paused=false,caseTab=0,peek=null; // peek = id of the question whose answer is shown without answering; never saved
 const $=s=>document.querySelector(s),save=()=>{try{localStorage.setItem(KEY,JSON.stringify(prog))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const isItems=q=>q.type=='matrix'||q.type=='matching';
@@ -88,7 +89,7 @@ function home(){
 function reset(){if(confirm('Clear all saved answers?')){prog={};save();home()}}
 function start(m){
  timed=$('#timed').checked;
- clearInterval(swTick);swDone=null;sw0=Date.now();if(!timed)swTick=setInterval(swUpdate,1000);
+ swDone=null;sw=0;peek=null;
  let l=ALL.map(q=>q.id);
  if(m=='wrong')l=l.filter(i=>prog[i]&&!prog[i].ok);
  if(m=='new')l=l.filter(i=>!prog[i]);
@@ -160,12 +161,14 @@ function ordBody(q,done){
 function ordAdd(k){clearInterval(tick);(draft.k=draft.k||[]).push(k);$('#body').innerHTML=ordBody(byId[queue[idx]],false)}
 function ordRm(k){draft.k=draft.k.filter(x=>x!=k);$('#body').innerHTML=ordBody(byId[queue[idx]],false)}
 
+function reveal(){peek=queue[idx];show();if(timed)t();toFeedback()}
+function toFeedback(){const e=$('#fb');e.scrollIntoView({block:e.offsetHeight>innerHeight-280?'start':'nearest'})} // a panel taller than the free space starts at its title
 function show(keep){ // keep=true re-renders the same unanswered question (case tab switch) without losing the draft or the clock
  clearInterval(tick);
- const q=byId[queue[idx]],p=prog[q.id],done=!!p;
+ const q=byId[queue[idx]],p=prog[q.id],done=!!p||peek===q.id;
  const keepDraft=keep&&!done?JSON.parse(JSON.stringify(draft)):null;
  if(!keep)paused=false;
- draft=done?JSON.parse(JSON.stringify(p.sel)):(keepDraft||{});
+ draft=p?JSON.parse(JSON.stringify(p.sel)):(keepDraft||{});
  const c=caseHTML(q);
  const body=isItems(q)
   ? q.items.map((it,i)=>`<div class="item" id="it${i}">${esc(it.text)}<select onchange="draft[${i}]=this.value;clearInterval(tick)" ${done?'disabled':''}><option value="">— choose —</option>${it.options.map(o=>`<option ${draft[i]==o?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`).join('')
@@ -174,30 +177,29 @@ function show(keep){ // keep=true re-renders the same unanswered question (case 
  $('#app').innerHTML=`<div class="top"><div class="in"><button onclick="home()">Home</button><span class="qn">Question ${idx+1} of ${queue.length}</span><h1>${esc(document.title)} · Q${q.id}</h1>${timed?'<span class="timer" id="t"></span>':'<span class="timer" id="sw"></span>'}</div>
  <div class="bar"><i style="width:${(idx+1)/queue.length*100}%"></i></div></div>
  <div class="wrap${c?' case':''}">${c?c.html:''}<div>${banner(q)}<h2 class="q" id="q">${esc(c?c.question:q.question)}</h2>${q.type=='multi'?'<p class="hint">Select all that apply.</p>':''}
- <div id="body">${body}</div><div id="fb"></div></div></div>
+ <div id="body">${body}</div>${done?'':`<button id="rv" onclick="reveal()" ${paused?'disabled':''}>Show answer</button>`}<div id="fb" aria-live="polite"></div></div></div>
  <div class="nav"><button onclick="go(-1)" ${idx?'':'disabled'}>← Previous</button>
- <button onclick="resetQ()">↺ Reset question</button>${timed&&!done?`<button id="pz" onclick="pause()">${paused?'▶ Resume':'⏸ Pause'}</button>`:''}
- <button class="primary" id="chk" onclick="check()" ${done?'disabled':''}>Submit answer</button>
+ <button onclick="resetQ()">↺ Reset question</button>${timed&&!done?`<button id="pz" onclick="pause()">${paused?'▶ Resume':'⏸ Pause'}</button>`:''}${done?'':'<button class="primary" id="chk" onclick="check()">Submit answer</button>'}
  <button onclick="go(1)" ${idx<queue.length-1?'':'disabled'}>Next →</button></div>`;
- swUpdate();
- if(done)feedback(q,p.sel);
+ clearInterval(swTick);swUpdate();if(!timed&&!done&&swDone==null)swTick=setInterval(()=>{sw+=1000;swUpdate()},1000);
+ if(done)feedback(q,p?p.sel:{});
  else if(timed){if(keep){t();if(!paused&&!hasPick())run()}else{left=60;t();run()}}
 }
 function fmt(ms){const t=Math.floor(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60,z=n=>String(n).padStart(2,'0');return (h?h+':'+z(m):m)+':'+z(x)}
-function swUpdate(){const e=$('#sw');if(e)e.textContent='⏱ '+fmt(swDone??Date.now()-sw0)+(swDone!=null?' (finished)':'')}
+function swUpdate(){const e=$('#sw');if(e)e.textContent='⏱ '+fmt(swDone??sw)+(swDone!=null?' (finished)':'')}
 function finishCheck(){ // untimed run is finished when every question in the queue has an answer: freeze the clock and show the total
  if(timed||swDone!=null||!queue.every(i=>prog[i]))return;
- swDone=Date.now()-sw0;clearInterval(swTick);swUpdate();
+ swDone=sw;clearInterval(swTick);swUpdate();
  const right=queue.filter(i=>prog[i].ok).length;
  $('#fb').insertAdjacentHTML('afterbegin',`<p class="note">🏁 Finished ${queue.length} questions in ${fmt(swDone)} — ${right} correct, ${queue.length-right} wrong.</p>`);
 }
 function run(){clearInterval(tick);tick=setInterval(()=>{left--;t();if(left<=0){clearInterval(tick);check(true)}},1000)}
-function pause(){paused=!paused;$('#pz').textContent=paused?'▶ Resume':'⏸ Pause';if(paused)clearInterval(tick);else if(!hasPick())run();document.querySelectorAll('.wrap input,.wrap select,#body button').forEach(e=>e.disabled=paused);$('#chk').disabled=paused}
+function pause(){paused=!paused;$('#pz').textContent=paused?'▶ Resume':'⏸ Pause';if(paused)clearInterval(tick);else if(!hasPick())run();document.querySelectorAll('.wrap input,.wrap select,#body button').forEach(e=>e.disabled=paused);$('#chk').disabled=$('#rv').disabled=paused}
 function hasPick(){return (draft.k||[]).length||Object.keys(draft).some(k=>k!=='k'&&draft[k])}
-function resetQ(){delete prog[queue[idx]];save();show()}
+function resetQ(){peek=null;delete prog[queue[idx]];save();show()}
 function t(){const e=$('#t');if(e){e.textContent='⏱ '+left+'s';e.className='timer'+(left<=10?' low':'')}}
 function pick(){clearInterval(tick);draft.k=[...document.querySelectorAll('input[name=a]:checked')].map(e=>e.value)}
-function go(d){idx+=d;show()}
+function go(d){peek=null;idx+=d;show()}
 function check(timeout){
  const q=byId[queue[idx]];clearInterval(tick);
  const sel=JSON.parse(JSON.stringify(draft));
@@ -205,8 +207,9 @@ function check(timeout){
  if(isItems(q))ok=q.items.every((it,i)=>sel[i]===it.answer);
  else if(q.type=='ordering')ok=JSON.stringify(sel.k||[])==JSON.stringify(q.answer);
  else{const a=[...q.answer].sort().join(),s=[...(sel.k||[])].sort().join();ok=a==s}
- prog[q.id]={sel,ok};save();show();finishCheck();
+ prog[q.id]={sel,ok};save();show();if(timed)t();finishCheck();
  if(timeout)$('#fb').insertAdjacentHTML('afterbegin','<p class="note">⏱ Time ran out.</p>');
+ toFeedback();
 }
 function links(q){
  const u=[...new Set([q.docs_url,...(q.docs_urls||[])].filter(x=>/^https:\/\//.test(x||'')))];
@@ -218,16 +221,16 @@ function correctText(q){
  return q.answer.map(k=>`${k}. ${q.options.find(o=>o.key==k).text}`).join('\n');
 }
 function feedback(q,sel){
- const ok=prog[q.id].ok;
- if(isItems(q))q.items.forEach((it,i)=>{const e=$('#it'+i);const good=sel[i]===it.answer;e.classList.add(good?'ok':'bad');if(!good)e.insertAdjacentHTML('beforeend',`<div>Correct answer: <b>${esc(it.answer)}</b></div>`)});
+ const seen=!prog[q.id],ok=seen||prog[q.id].ok;
+ if(isItems(q))q.items.forEach((it,i)=>{const e=$('#it'+i);const good=!seen&&sel[i]===it.answer;e.classList.add(good||seen?'ok':'bad');if(!good)e.insertAdjacentHTML('beforeend',`<div>Correct answer: <b>${esc(it.answer)}</b></div>`)});
  else if(q.type=='ordering')$('#seq').classList.add(ok?'ok':'bad');
  else q.options.forEach(o=>{const e=$('#o'+o.key);if(q.answer.includes(o.key))e.classList.add('ok');else if((sel.k||[]).includes(o.key))e.classList.add('bad')});
  const vt=q.verified_answer&&q.verified_answer.text;
- $('#fb').innerHTML=`<div class="result${ok?'':' bad'}"><h3 class="${ok?'ok':'bad'}">${ok?'✓ Correct':'✕ Incorrect'}</h3>`
-  +(ok?'':`<h4>Correct answer</h4><p>${esc(correctText(q))}</p>`)
+ $('#fb').innerHTML=`<div class="result${ok?'':' bad'}"><h3 class="${ok?'ok':'bad'}">${seen?'Answer shown':ok?'✓ Correct':'✕ Incorrect'}</h3>`
+  +(ok&&!seen?'':`<h4>Correct answer</h4><p>${esc(correctText(q))}</p>`)
   +(q.explanation?`<h4>Explanation</h4><p>${esc(q.explanation)}</p>`:'')
   +(q.docs_explanation&&q.docs_explanation!==q.explanation?`<h4>From the official docs</h4><p>${esc(q.docs_explanation)}${q.docs_note?`\n${esc(q.docs_note)}`:''}</p>`:'')
   +(q.sus&&vt?`<h4>Review note</h4><p>${esc(vt)}</p>`:'')+links(q)+'</div>';
 }
-document.addEventListener('keydown',e=>{if(!queue.length||!$('#chk'))return;if(e.key=='ArrowRight'&&idx<queue.length-1)go(1);if(e.key=='ArrowLeft'&&idx>0)go(-1)});
+document.addEventListener('keydown',e=>{if(!$('.nav'))return;if(e.key=='ArrowRight'&&idx<queue.length-1)go(1);if(e.key=='ArrowLeft'&&idx>0)go(-1)});
 </script></body></html>
