@@ -68,6 +68,8 @@ def test_chapter_picker_only_with_chapters_and_filters_the_pool(tmp_path):
     out = run_js(tmp_path, PICKER)
     assert 'class="pick"' not in out["plain"] and 'class="pick"' in out["home"]
     assert out["chapter"] == [2] and out["book"] == [1, 2] and out["all"] == [1, 2, 3]
+    assert out["home"].count('<details class="sec" >') == 2 and 'class="sec" open' not in out["home"]  # books start collapsed
+    assert out["filtered"].count('class="sec" open') == 1  # only the chosen chapter's book is open
     assert "1 questions:" in out["filtered"] and "Unanswered (1)" in out["filtered"]
 
 
