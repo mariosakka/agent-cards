@@ -131,6 +131,7 @@ agent's claim against its diff.
   or explicitly authorized for removal. Run `git worktree prune --dry-run`
   before pruning. Windows may keep an empty folder locked: report it and retry
   later rather than forcing removal.
+- **Leftover dependency folders.** After `git worktree remove`, the agent's `node_modules` can remain (it is git-ignored, so git leaves it). On Windows its workspace links are junctions: list the reparse points and confirm every target is inside that folder before deleting, then remove it with `cmd /c rmdir /s /q <dir>`, which does not follow junctions (never `rm -rf` or `Remove-Item -Recurse` through one). `scripts/remove_leftover_dir.py <dir> --inside <worktrees root>` does the check and the removal (dry run by default, `--delete` to act; it refuses links that point outside, folders outside the root, and still-registered worktrees). Exclude `.claude/worktrees` from the test and lint globs, or a live or leftover worktree makes every test file run twice.
 - **Bundled helpers.** `scripts/check_slice_ownership.py` (boundary check and
   `--wave` overlap check) and `scripts/worktree.py` (`new|sync|verify|clean`,
   `clean` needs `--inspected` before removing untracked/ignored files) implement
