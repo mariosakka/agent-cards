@@ -55,6 +55,14 @@ def run_js(tmp_path, scenario):
     return json.loads(r.stdout)
 
 
+def test_dark_theme_overrides_every_colour_token():
+    css = HTML.read_text(encoding="utf-8").split("</style>")[0]
+    light, dark = (set(re.findall(r"(--\w+):#", re.search(sel + r"\{(.*?)\}", css)[1])) for sel in (":root", r"\[data-theme=dark\]"))
+    assert light == dark
+    rules = css.split("*{box-sizing", 1)[1]
+    assert set(re.findall(r"#[0-9a-fA-F]{3,6}\b", rules)) <= {"#000"}  # only the progress strip's mask
+
+
 @pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
 def test_chapter_picker_only_with_chapters_and_filters_the_pool(tmp_path):
     out = run_js(tmp_path, PICKER)
