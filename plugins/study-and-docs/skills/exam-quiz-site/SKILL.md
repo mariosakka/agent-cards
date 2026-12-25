@@ -11,7 +11,7 @@ Turns an exam-dump PDF into a local, single-file quiz site plus a verified `ques
 
 - `questions.json`: the question bank (schema below).
 - `index.html`: copy of `assets/index.html`. It loads `questions.json` with `fetch`, so it must be served over HTTP (`python -m http.server 8901 --bind 127.0.0.1`), not opened as a file.
-- Site features (already in the template): timed mode (60 s per question, stops when an answer is picked, Pause/Resume), a running stopwatch with a finish summary when timed mode is off (both clocks stand still while an answer is on screen), Prev/Next (arrow keys too), Check answer with explanation, Show answer (reveals the answer and explanation without answering; not saved or scored), "Practice wrong only", unanswered-only, shuffled, Reset question, Reset all, progress saved in `localStorage`, ordering questions, a Microsoft Learn practice-test look (Segoe UI, blue accent, bordered answer boxes, Correct/Incorrect panel with explanation and Learn-more links), case studies shown as a tabbed panel beside the question (see below), "possibly wrong" banner for questions with `sus`, optional "From Microsoft docs" block and links from `docs_*` fields. The bank file can be chosen with `index.html?data=other.json` (default `questions.json`); progress is stored per file name.
+- Site features (already in the template): timed mode (60 s per question, stops when an answer is picked, Pause/Resume), a running stopwatch with a finish summary when timed mode is off (both clocks stand still while an answer is on screen), Prev/Next (arrow keys too), Check answer with explanation, Show answer (reveals the answer and explanation without answering; not saved or scored), "Practice wrong only", unanswered-only, shuffled, Reset question, Reset all, progress saved in `localStorage`, ordering questions, a Correct/Incorrect panel with explanation and Learn-more links, a chapter picker with a progress strip per chapter (only when questions have `chapter`; the choice limits the start buttons and home counts), an answer-sheet look (see Look), case studies shown as a tabbed panel beside the question (see below), "possibly wrong" banner for questions with `sus`, optional "From Microsoft docs" block and links from `docs_*` fields. The bank file can be chosen with `index.html?data=other.json` (default `questions.json`); progress is stored per file name.
 
 ## Schema
 
@@ -23,11 +23,19 @@ Turns an exam-dump PDF into a local, single-file quiz site plus a verified `ques
  "sus": "optional: string with why the marked answer may be wrong, or true plus sus_reasons: [strings]",
  "validation_status": "optional label shown in the banner",
  "docs_explanation": "optional (hidden when identical to explanation)", "docs_note": "optional",
- "docs_url": "optional https URL", "docs_urls": ["optional https URLs"]}
+ "docs_url": "optional https URL", "docs_urls": ["optional https URLs"],
+ "chapter": "optional string, turns on the chapter picker", "book": "optional string, groups chapters in the picker"}
 ```
 
 - `single` and `multi` use `options` + `answer`. `matrix` (HOTSPOT, DRAG DROP, Yes/No sets, "select the answer that completes the sentence") uses `items` only; for drag-drop, each target is an item and `options` is the full pool. `matching` is rendered exactly like `matrix`. `ordering` (arrange N actions in sequence) uses `options` with unique keys and `answer` as the ordered list of keys.
 - Scoring always follows the source's marked answer. Doubts go in `sus` and `docs_*`; never silently change the key.
+
+## Look
+
+- Tokens (in `:root`): pen blue `--ink`, highlighter yellow `--mark`, `--ok`, `--bad`, `--sheet`, `--ln`, `--mut`. White page, left-aligned home.
+- The answer sheet: options are one ruled list, and the option letter is the box you fill in, a circle for `single`, a square for `multi`. The native input stays in the DOM, invisible but focusable, with a focus ring on the box.
+- Avoid: cards with shadows, decorative gradients, emoji or arrow glyphs in labels, ALL-CAPS labels, strings joined with middle dots, a centred hero.
+- Keep these rules when adapting to another exam; change the accent colour only if the user asks.
 
 ## Workflow
 

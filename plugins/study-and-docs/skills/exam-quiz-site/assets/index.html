@@ -2,62 +2,103 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Exam Quiz</title>
 <style>
-:root{--ac:#0078d4;--ac2:#106ebe;--tx:#323130;--mut:#605e5c;--bd:#8a8886;--lt:#edebe9;--bg:#faf9f8;--ok:#107c10;--okbg:#dff6dd;--bad:#a4262c;--badbg:#fde7e9;--warn:#8a5a00;--warnbg:#fff4ce}
+:root{--ink:#1f3494;--ink2:#16256d;--tx:#1b2033;--mut:#565d73;--ln:#c9cfde;--sheet:#eef1f8;--mark:#ffe873;--ok:#17703f;--okbg:#e2f3e8;--bad:#b0251d;--badbg:#fbe6e4}
 *{box-sizing:border-box}
-body{margin:0;font:18px/1.55 "Segoe UI",system-ui,-apple-system,sans-serif;color:var(--tx);background:#fff}
-a{color:var(--ac)}
-.top{background:#fff;border-bottom:1px solid var(--lt);position:sticky;top:0;z-index:5}
-.top .in{max-width:1560px;margin:0 auto;padding:12px 28px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.top h1{font-size:17px;font-weight:600;margin:0;color:var(--mut)}
+body{margin:0;font:17px/1.55 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;color:var(--tx);background:#fff}
+a{color:var(--ink);overflow-wrap:anywhere}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button{font:inherit;font-weight:600;padding:10px 18px;border:1.5px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink);cursor:pointer}
+button:hover:not(:disabled){background:var(--sheet)}
+button.primary{background:var(--ink);color:#fff}button.primary:hover:not(:disabled){background:var(--ink2)}
+button:disabled{border-color:var(--ln);color:var(--mut);cursor:default}button.primary:disabled{background:var(--sheet)}
+button.link{border:0;padding:6px 0;background:none;color:var(--mut);font-weight:400;text-decoration:underline;text-underline-offset:3px}
+button.link:hover:not(:disabled){background:none;color:var(--bad)}
+.top{background:#fff;position:sticky;top:0;z-index:5}
+.top .in{max-width:1560px;margin:0 auto;padding:10px 28px;display:flex;gap:6px 18px;align-items:center;flex-wrap:wrap}
+.top h1{font-size:16px;font-weight:400;margin:0;color:var(--mut);flex:1}
 .qn{font-weight:600}
-.bar{height:4px;background:var(--lt)}.bar>i{display:block;height:100%;background:var(--ac)}
-.wrap{max-width:1040px;margin:0 auto;padding:32px 28px 110px}
+.bar{height:5px;background:var(--sheet)}.bar>i{display:block;height:100%;background:var(--ink)}
+.timer{font-weight:600;font-size:19px;font-variant-numeric:tabular-nums}.timer.low{color:var(--bad)}
+.wrap{max-width:820px;margin:0 auto;padding:36px 28px 130px}
 .wrap.case{max-width:1560px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}
 @media(max-width:980px){.wrap.case{display:block}}
-button{font:inherit;font-weight:600;padding:9px 22px;border:1px solid var(--ac);border-radius:2px;background:#fff;color:var(--ac);cursor:pointer}
-button:hover:not(:disabled){background:#eff6fc}
-button.primary{background:var(--ac);color:#fff}button.primary:hover:not(:disabled){background:var(--ac2)}
-button:disabled{opacity:.45;cursor:default}
-.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--lt);padding:14px 28px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-h2.q{font-size:24px;line-height:1.4;font-weight:600;margin:0 0 20px;white-space:pre-wrap}
-.hint{color:var(--mut);margin:0 0 12px}
-.opt{display:flex;gap:14px;align-items:flex-start;padding:15px 20px;margin:10px 0;border:1px solid var(--bd);border-radius:2px;cursor:pointer;background:#fff}
-.opt:hover{background:#f3f2f1}
-.opt input{margin-top:7px;width:18px;height:18px;accent-color:var(--ac)}
-.opt:has(input:checked){border:2px solid var(--ac);padding:14px 19px;background:#eff6fc}
-.opt.ok,.opt.ok:has(input:checked){border:2px solid var(--ok);background:var(--okbg);padding:14px 19px}
-.opt.bad,.opt.bad:has(input:checked){border:2px solid var(--bad);background:var(--badbg);padding:14px 19px}
-.item{padding:18px 20px;margin:12px 0;border:1px solid var(--lt);border-left:4px solid var(--bd);background:var(--bg)}
-.item.ok{border-left-color:var(--ok)}.item.bad{border-left-color:var(--bad)}
-.item select{display:block;margin-top:10px;font:inherit;padding:9px 10px;border:1px solid var(--bd);border-radius:2px;max-width:100%;background:#fff}
-.seq{padding:10px;border:1px dashed var(--bd);min-height:52px;background:var(--bg)}
-.seq.ok{border:2px solid var(--ok);background:var(--okbg)}.seq.bad{border:2px solid var(--bad);background:var(--badbg)}
-.pool{margin-top:10px}.pool button,.seq button{margin:4px 8px 4px 0;text-align:left;font-weight:400}
-.result{margin-top:24px;border:1px solid var(--lt);border-left:6px solid var(--ok);padding:18px 24px}
-.result.bad{border-left-color:var(--bad)}
-.result h3{margin:0 0 8px;font-size:22px}.result h3.ok{color:var(--ok)}.result h3.bad{color:var(--bad)}
-.result h4{margin:16px 0 4px;font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--ln);padding:12px 28px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+h2.q{font-size:23px;line-height:1.4;font-weight:600;margin:0 0 20px;white-space:pre-wrap}
+.hint{color:var(--mut);margin:0 0 16px}
+/* options: the letter is the box on an answer sheet, a circle for one answer, a square for several */
+.opt{position:relative;display:flex;gap:16px;align-items:flex-start;padding:13px 12px;border-top:1px solid var(--ln);cursor:pointer}
+.opt:last-of-type{border-bottom:1px solid var(--ln)}
+.opt:not(:has(:disabled)):hover{background:var(--sheet)}
+.opt input{position:absolute;opacity:0;width:32px;height:32px;margin:0;cursor:pointer}
+.opt b{flex:none;min-width:32px;height:32px;padding:0 4px;display:grid;place-items:center;border:1.5px solid var(--ink);border-radius:4px;color:var(--ink);line-height:1}
+.opt input[type=radio]+b{border-radius:50%}
+.opt span{padding-top:2px}
+.opt input:checked+b{background:var(--ink);color:#fff}
+.opt input:focus-visible+b{outline:3px solid var(--ink);outline-offset:2px}
+.opt:has(input:disabled),.opt input:disabled{cursor:default}
+.opt.ok{background:var(--okbg)}.opt.ok b{border-color:var(--ok);color:var(--ok)}.opt.ok input:checked+b{background:var(--ok);color:#fff}
+.opt.bad{background:var(--badbg)}.opt.bad b,.opt.bad input:checked+b{border-color:var(--bad);background:var(--bad);color:#fff}
+/* matrix and matching rows */
+.item{padding:14px 12px;border-top:1px solid var(--ln)}
+.item:last-of-type{border-bottom:1px solid var(--ln)}
+.item.ok{background:var(--okbg)}.item.bad{background:var(--badbg)}
+.item select{display:block;margin-top:10px;font:inherit;color:var(--tx);padding:9px 10px;border:1.5px solid var(--ink);border-radius:6px;max-width:100%;background:#fff}
+.item select:disabled{border-color:var(--ln)}
+/* ordering */
+.seq{padding:4px 10px;border:1.5px dashed var(--ink);border-radius:6px;min-height:56px;background:var(--sheet)}
+.seq .hint{display:block;margin:10px 0}
+.seq.ok{border:1.5px solid var(--ok);background:var(--okbg)}.seq.bad{border:1.5px solid var(--bad);background:var(--badbg)}
+.pool{padding:4px 11px}
+.seq button,.pool button{display:block;width:100%;margin:6px 0;text-align:left;font-weight:400;color:var(--tx);border-color:var(--ln)}
+.result{margin-top:30px}
+.result h3{margin:0 0 6px;font-size:22px;line-height:1.35}.result h3.ok{color:var(--ok)}.result h3.bad{color:var(--bad)}
+.result h4{margin:18px 0 2px;font-size:16px;font-weight:600}
 .result p{margin:4px 0;white-space:pre-wrap}
-.note{background:var(--warnbg);color:var(--warn);padding:10px 14px;border-left:4px solid #f7c948;margin:0 0 20px;font-size:16px}
-.timer{font-weight:600;font-variant-numeric:tabular-nums}.timer.low{color:var(--bad)}
-#rv{margin-top:14px}#fb{scroll-margin:125px 0 150px}@media(max-width:600px){.wrap{padding:20px 14px 170px}} /* keep the result clear of the sticky header and the fixed buttons */
+.note{background:var(--mark);padding:10px 14px;margin:0 0 20px;border-radius:4px}
+#rv{margin-top:20px}#fb{scroll-margin:125px 0 150px} /* keep the result clear of the sticky header and the fixed buttons */
 /* case study panel */
-.casebox{border:1px solid var(--lt);background:var(--bg)}
+.casebox{border:1px solid var(--ln);border-radius:6px}
 @media(min-width:981px){.casebox{position:sticky;top:76px;max-height:calc(100vh - 170px);overflow:auto}}
-.chead{background:#fff;border-bottom:1px solid var(--lt)}
+.chead{background:#fff;border-bottom:1px solid var(--ln)}
 @media(min-width:981px){.chead{position:sticky;top:0;z-index:3}} /* z-index: the bullets are position:relative and would paint over it */
-.ct{padding:14px 20px;font-size:19px;font-weight:600;border-bottom:1px solid var(--lt)}
-.tabs{display:flex;flex-wrap:wrap;background:#fff}
-.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--tx);font-weight:400;padding:10px 14px;font-size:16px}
-.tabs button.on{border-bottom-color:var(--ac);font-weight:600;color:var(--ac)}
-.cbody{padding:10px 22px 22px;font-size:17px}
+.ct{padding:12px 16px;font-size:19px;font-weight:600;border-bottom:1px solid var(--ln)}
+.tabs{display:flex;flex-wrap:wrap}
+.tabs button{border:0;border-radius:0;color:var(--tx);font-weight:400;padding:10px 14px;font-size:16px}
+.tabs button.on,.tabs button.on:hover{background:var(--mark);font-weight:600}
+.tabs button:focus-visible{outline-offset:-3px}
+.cbody{padding:10px 20px 22px}
 .cbody h5{font-size:18px;margin:20px 0 6px;font-weight:600}
 .cbody p{margin:8px 0}
 .cbody p.b{padding-left:16px;position:relative}.cbody p.b:before{content:"•";position:absolute;left:3px}
 /* home */
-.home{text-align:center;min-height:calc(100vh - 60px);display:flex;flex-direction:column;justify-content:center;padding-bottom:60px}.home h2{font-weight:600;font-size:32px;margin-top:0}
-.home .stat{color:var(--mut)}
-.home .btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px;justify-content:center}
+.home{padding-top:56px}
+.home h1{font-size:38px;line-height:1.15;letter-spacing:-.02em;margin:0 0 10px}
+.stat{color:var(--mut)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0 14px}
+.pill{display:inline-flex;align-items:center;gap:12px;cursor:pointer;font-weight:600;line-height:1.35}
+.pill small{display:block;font-size:15px;font-weight:400;color:var(--mut)}
+.pill input{appearance:none;flex:none;width:46px;height:26px;margin:0;border-radius:99px;background:radial-gradient(circle,#fff 9px,transparent 10px) -10px 0/46px 26px no-repeat #747b91;cursor:pointer;transition:background-position .15s}
+.pill input:checked{background-color:var(--ink);background-position:10px 0}
+/* chapter picker */
+.pick{border:1.5px solid var(--ink);border-radius:6px;margin:16px 0 22px}
+.pick summary{display:grid;grid-template-columns:1fr auto;gap:4px 14px;padding:12px 16px;cursor:pointer;list-style:none;border-radius:4px}
+.pick summary::-webkit-details-marker{display:none}
+.pick summary b{font-size:19px;line-height:1.35}
+.pick summary u{align-self:center;color:var(--ink);font-weight:600;text-underline-offset:3px}
+.pick summary u::after{content:"Choose chapter"}.pick[open] summary u::after{content:"Close"}
+.pick summary .strip,.pick summary small{grid-column:1/-1}
+.pick small{color:var(--mut);font-size:15px;font-weight:400}
+.list{scroll-padding-top:60px;max-height:min(62vh,560px);overflow:auto;overscroll-behavior:contain;border-top:1px solid var(--ln)}
+.list button{display:grid;grid-template-columns:minmax(0,1fr) 34% 64px;gap:4px 14px;align-items:center;width:100%;padding:9px 16px;border:0;border-radius:0;color:var(--tx);font-weight:400;line-height:1.35;text-align:left}
+.list button.book{font-weight:600;color:var(--ink);background:var(--sheet);position:sticky;top:0;z-index:1}
+.list button[aria-current]{background:var(--mark)}
+.list button:focus-visible{outline-offset:-3px}
+.list span{overflow-wrap:anywhere}
+.list small{text-align:right;font-variant-numeric:tabular-nums}
+.strip{height:10px;--w:0%;--r:0%;background:linear-gradient(90deg,var(--ok) var(--r),var(--bad) var(--r) var(--w),var(--ln) var(--w));mask:repeating-linear-gradient(90deg,#000 0 calc(5% - 2px),transparent calc(5% - 2px) 5%)} /* right, wrong, unanswered */
+@media(forced-colors:active){.opt input{opacity:1;position:static}.opt.ok,.item.ok,.seq.ok{outline:3px solid}.opt.bad,.item.bad,.seq.bad{outline:3px dashed}.pill input{appearance:auto}.strip{forced-color-adjust:none}.bar>i{background:CanvasText;forced-color-adjust:none}.tabs button.on,.list button[aria-current]{outline:2px solid;outline-offset:-2px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){body{font-size:16px}h2.q{font-size:19px}.wrap{padding:22px 16px 170px}.home{padding-top:32px}.home h1{font-size:30px}.nav{padding:8px;gap:6px}.nav button{padding:9px 11px}.top .in{padding:8px 16px}.opt{padding:12px 4px;gap:12px}.list button{padding:10px 12px;grid-template-columns:minmax(0,1fr) 22% 60px;gap:4px 10px}.list .strip{mask-size:200% 100%}.pick summary{padding:12px}}
 </style></head><body>
 <div id="app"></div>
 <script>
@@ -65,32 +106,47 @@ const DATA=new URLSearchParams(location.search).get('data')||'questions.json';
 const KEY='quiz-progress:'+DATA;
 let ALL=[],byId={},prog={};try{prog=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){} // prog[id]={sel,ok}
 let sw=0,swTick=null,swDone=null; // untimed mode: stopwatch for the whole run, stands still while an answer is on screen
-let queue=[],idx=0,timed=false,left=60,tick=null,draft={},paused=false,caseTab=0,peek=null; // peek = id of the question whose answer is shown without answering; never saved
+let queue=[],idx=0,chap='',timed=false,left=60,tick=null,draft={},paused=false,caseTab=0,peek=null; // peek = id of the question whose answer is shown without answering; never saved
 const $=s=>document.querySelector(s),save=()=>{try{localStorage.setItem(KEY,JSON.stringify(prog))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const isItems=q=>q.type=='matrix'||q.type=='matching';
-const stats=()=>({done:Object.keys(prog).length,wrong:ALL.filter(q=>prog[q.id]&&!prog[q.id].ok).length,right:ALL.filter(q=>prog[q.id]?.ok).length});
+// chap: '' = everything, '#book', or 'book|chapter'
+const pool=()=>ALL.filter(q=>!chap||(chap.startsWith('#')?q.book===chap.slice(1):(q.book||'')+'|'+q.chapter===chap));
 
 fetch(DATA).then(r=>r.json()).then(d=>{ALL=d;d.forEach(q=>byId[q.id]=q);home()})
- .catch(e=>$('#app').innerHTML='<div class="wrap">Could not load '+esc(DATA)+' — run the server from this folder. '+esc(e)+'</div>');
+ .catch(e=>$('#app').innerHTML='<div class="wrap">Could not load '+esc(DATA)+': run the server from this folder. '+esc(e)+'</div>');
 
 function home(){
- clearInterval(tick);clearInterval(swTick);const s=stats(),flagged=ALL.filter(q=>q.sus).length;
- $('#app').innerHTML=`<div class="wrap home"><h2>${esc(document.title)}</h2>
- <p class="stat">${ALL.length} questions · answered ${s.done} · correct ${s.right} · wrong ${s.wrong}</p>
+ clearInterval(tick);clearInterval(swTick);
+ const p=pool(),done=p.filter(q=>prog[q.id]).length,right=p.filter(q=>prog[q.id]?.ok).length,wrong=done-right,flagged=p.filter(q=>q.sus).length;
+ $('#app').innerHTML=`<div class="wrap home"><h1>${esc(document.title)}</h1>
+ <p class="stat">${p.length} questions: ${done} answered, ${right} correct, ${wrong} wrong.</p>
  ${flagged?`<p class="note">${flagged} questions are flagged as possibly wrong or ambiguous in the source.</p>`:''}
- <label><input type="checkbox" id="timed"> Timed mode (1 minute per question)</label>
+ ${picker(p,done,wrong)}
+ <label class="pill"><input type="checkbox" role="switch" id="timed" ${timed?'checked':''}><span>Timed mode<small>1 minute per question</small></span></label>
  <div class="btns"><button class="primary" onclick="start('all')">All questions</button>
- <button onclick="start('new')" ${ALL.length-s.done?'':'disabled'}>Unanswered (${ALL.length-s.done})</button>
- <button onclick="start('wrong')" ${s.wrong?'':'disabled'}>Practice wrong only (${s.wrong})</button>
- <button onclick="start('shuffle')">Shuffled</button>
- <button onclick="reset()">Reset all</button></div></div>`;
+ <button onclick="start('new')" ${p.length-done?'':'disabled'}>Unanswered (${p.length-done})</button>
+ <button onclick="start('wrong')" ${wrong?'':'disabled'}>Practice wrong only (${wrong})</button>
+ <button onclick="start('shuffle')">Shuffled</button></div>
+ <button class="link" onclick="reset()">Reset all</button></div>`;
+ const d=$('.pick');if(d)d.ontoggle=e=>{if(e.target.open)e.target.querySelector('[aria-current]').scrollIntoView({block:'nearest'})}; // toggle fires late, the page may already be replaced
 }
+/* ---- chapter picker, only when the bank has `chapter` ---- */
+function picker(p,done,wrong){
+ const l=ALL.filter(q=>q.chapter);if(!l.length)return '';
+ const books=[...new Set(l.map(q=>q.book||''))].sort((a,b)=>!!a-!!b); // chapters without a book come first, so they do not look part of one
+ const [book,chapter]=chap.startsWith('#')?[chap.slice(1)]:chap.split(/\|(.*)/s);
+ return `<details class="pick"><summary><b>${esc(chapter||book||'All chapters')}</b><u></u>${strip(p)}<small>${done} of ${p.length} answered, ${wrong} wrong</small></summary>
+ <div class="list">${row('','All chapters',ALL,'book')}${books.map(b=>{const inBook=l.filter(q=>(q.book||'')===b);return (b?row('#'+b,b,ALL.filter(q=>q.book===b),'book'):'')+[...new Set(inBook.map(q=>q.chapter))].map(c=>row(b+'|'+c,c,inBook.filter(q=>q.chapter===c))).join('')}).join('')}</div></details>`;
+}
+function strip(l){const d=l.filter(q=>prog[q.id]),pc=n=>(n/(l.length||1)*100).toFixed(1)+'%';return `<i class="strip" style="--r:${pc(d.filter(q=>prog[q.id].ok).length)};--w:${pc(d.length)}"></i>`}
+function row(v,name,l,cls=''){const n=l.filter(q=>prog[q.id]).length,bad=l.filter(q=>prog[q.id]&&!prog[q.id].ok).length,t=`${name}: ${n} of ${l.length} answered, ${bad} wrong`;return `<button class="${cls}" title="${esc(t)}" aria-label="${esc(t)}" value="${esc(v)}" ${v===chap?'aria-current="true"':''} onclick="choose(this.value)"><span>${esc(name)}</span>${strip(l)}<small>${n}/${l.length}</small></button>`}
+function choose(v){timed=$('#timed').checked;chap=v;home();$('.pick summary').focus()}
 function reset(){if(confirm('Clear all saved answers?')){prog={};save();home()}}
 function start(m){
  timed=$('#timed').checked;
  swDone=null;sw=0;peek=null;
- let l=ALL.map(q=>q.id);
+ let l=pool().map(q=>q.id);
  if(m=='wrong')l=l.filter(i=>prog[i]&&!prog[i].ok);
  if(m=='new')l=l.filter(i=>!prog[i]);
  if(m=='shuffle')l.sort(()=>Math.random()-.5);
@@ -150,7 +206,7 @@ function caseHTML(q){
 function banner(q){
  if(!q.sus)return '';
  const why=typeof q.sus=='string'?q.sus:(q.sus_reasons||[]).join(' ');
- return `<p class="note">⚠ Possibly wrong in the source${q.validation_status?' ('+esc(q.validation_status)+')':''}: ${esc(why||'answer may be wrong or ambiguous')}</p>`;
+ return `<p class="note">Possibly wrong in the source${q.validation_status?' ('+esc(q.validation_status)+')':''}: ${esc(why||'answer may be wrong or ambiguous')}</p>`;
 }
 function ordBody(q,done){
  const ch=draft.k||[],txt=k=>q.options.find(o=>o.key==k).text;
@@ -171,33 +227,33 @@ function show(keep){ // keep=true re-renders the same unanswered question (case 
  draft=p?JSON.parse(JSON.stringify(p.sel)):(keepDraft||{});
  const c=caseHTML(q);
  const body=isItems(q)
-  ? q.items.map((it,i)=>`<div class="item" id="it${i}">${esc(it.text)}<select onchange="draft[${i}]=this.value;clearInterval(tick)" ${done?'disabled':''}><option value="">— choose —</option>${it.options.map(o=>`<option ${draft[i]==o?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`).join('')
+  ? q.items.map((it,i)=>`<div class="item" id="it${i}">${esc(it.text)}<select onchange="draft[${i}]=this.value;clearInterval(tick)" ${done?'disabled':''}><option value="">choose</option>${it.options.map(o=>`<option ${draft[i]==o?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`).join('')
   : q.type=='ordering' ? ordBody(q,done)
-  : q.options.map(o=>`<label class="opt" id="o${o.key}"><input type="${q.type=='multi'?'checkbox':'radio'}" name="a" value="${esc(o.key)}" ${(draft.k||[]).includes(o.key)?'checked':''} ${done?'disabled':''} onchange="pick()"><span><b>${esc(o.key)}.</b> ${esc(o.text)}</span></label>`).join('');
- $('#app').innerHTML=`<div class="top"><div class="in"><button onclick="home()">Home</button><span class="qn">Question ${idx+1} of ${queue.length}</span><h1>${esc(document.title)} · Q${q.id}</h1>${timed?'<span class="timer" id="t"></span>':'<span class="timer" id="sw"></span>'}</div>
+  : q.options.map(o=>`<label class="opt" id="o${o.key}"><input type="${q.type=='multi'?'checkbox':'radio'}" name="a" value="${esc(o.key)}" ${(draft.k||[]).includes(o.key)?'checked':''} ${done?'disabled':''} onchange="pick()"><b>${esc(o.key)}</b><span>${esc(o.text)}</span></label>`).join('');
+ $('#app').innerHTML=`<div class="top"><div class="in"><button onclick="home()">Home</button><span class="qn">Question ${idx+1} of ${queue.length}</span><h1>${esc(document.title)} (Q${q.id})</h1>${timed?'<span class="timer" id="t"></span>':'<span class="timer" id="sw"></span>'}</div>
  <div class="bar"><i style="width:${(idx+1)/queue.length*100}%"></i></div></div>
  <div class="wrap${c?' case':''}">${c?c.html:''}<div>${banner(q)}<h2 class="q" id="q">${esc(c?c.question:q.question)}</h2>${q.type=='multi'?'<p class="hint">Select all that apply.</p>':''}
  <div id="body">${body}</div>${done?'':`<button id="rv" onclick="reveal()" ${paused?'disabled':''}>Show answer</button>`}<div id="fb" aria-live="polite"></div></div></div>
- <div class="nav"><button onclick="go(-1)" ${idx?'':'disabled'}>← Previous</button>
- <button onclick="resetQ()">↺ Reset question</button>${timed&&!done?`<button id="pz" onclick="pause()">${paused?'▶ Resume':'⏸ Pause'}</button>`:''}${done?'':'<button class="primary" id="chk" onclick="check()">Submit answer</button>'}
- <button onclick="go(1)" ${idx<queue.length-1?'':'disabled'}>Next →</button></div>`;
+ <div class="nav"><button onclick="go(-1)" ${idx?'':'disabled'}>Previous</button>
+ <button onclick="resetQ()">Reset question</button>${timed&&!done?`<button id="pz" onclick="pause()">${paused?'Resume':'Pause'}</button>`:''}${done?'':'<button class="primary" id="chk" onclick="check()">Submit answer</button>'}
+ <button onclick="go(1)" ${idx<queue.length-1?'':'disabled'}>Next</button></div>`;
  clearInterval(swTick);swUpdate();if(!timed&&!done&&swDone==null)swTick=setInterval(()=>{sw+=1000;swUpdate()},1000);
  if(done)feedback(q,p?p.sel:{});
  else if(timed){if(keep){t();if(!paused&&!hasPick())run()}else{left=60;t();run()}}
 }
 function fmt(ms){const t=Math.floor(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60,z=n=>String(n).padStart(2,'0');return (h?h+':'+z(m):m)+':'+z(x)}
-function swUpdate(){const e=$('#sw');if(e)e.textContent='⏱ '+fmt(swDone??sw)+(swDone!=null?' (finished)':'')}
+function swUpdate(){const e=$('#sw');if(e)e.textContent=fmt(swDone??sw)+(swDone!=null?' (finished)':'')}
 function finishCheck(){ // untimed run is finished when every question in the queue has an answer: freeze the clock and show the total
  if(timed||swDone!=null||!queue.every(i=>prog[i]))return;
  swDone=sw;clearInterval(swTick);swUpdate();
  const right=queue.filter(i=>prog[i].ok).length;
- $('#fb').insertAdjacentHTML('afterbegin',`<p class="note">🏁 Finished ${queue.length} questions in ${fmt(swDone)} — ${right} correct, ${queue.length-right} wrong.</p>`);
+ $('#fb').insertAdjacentHTML('afterbegin',`<p class="note">Finished ${queue.length} questions in ${fmt(swDone)}: ${right} correct, ${queue.length-right} wrong.</p>`);
 }
 function run(){clearInterval(tick);tick=setInterval(()=>{left--;t();if(left<=0){clearInterval(tick);check(true)}},1000)}
-function pause(){paused=!paused;$('#pz').textContent=paused?'▶ Resume':'⏸ Pause';if(paused)clearInterval(tick);else if(!hasPick())run();document.querySelectorAll('.wrap input,.wrap select,#body button').forEach(e=>e.disabled=paused);$('#chk').disabled=$('#rv').disabled=paused}
+function pause(){paused=!paused;$('#pz').textContent=paused?'Resume':'Pause';if(paused)clearInterval(tick);else if(!hasPick())run();document.querySelectorAll('.wrap input,.wrap select,#body button').forEach(e=>e.disabled=paused);$('#chk').disabled=$('#rv').disabled=paused}
 function hasPick(){return (draft.k||[]).length||Object.keys(draft).some(k=>k!=='k'&&draft[k])}
 function resetQ(){peek=null;delete prog[queue[idx]];save();show()}
-function t(){const e=$('#t');if(e){e.textContent='⏱ '+left+'s';e.className='timer'+(left<=10?' low':'')}}
+function t(){const e=$('#t');if(e){e.textContent=left+'s';e.className='timer'+(left<=10?' low':'')}}
 function pick(){clearInterval(tick);draft.k=[...document.querySelectorAll('input[name=a]:checked')].map(e=>e.value)}
 function go(d){peek=null;idx+=d;show()}
 function check(timeout){
@@ -208,7 +264,7 @@ function check(timeout){
  else if(q.type=='ordering')ok=JSON.stringify(sel.k||[])==JSON.stringify(q.answer);
  else{const a=[...q.answer].sort().join(),s=[...(sel.k||[])].sort().join();ok=a==s}
  prog[q.id]={sel,ok};save();show();if(timed)t();finishCheck();
- if(timeout)$('#fb').insertAdjacentHTML('afterbegin','<p class="note">⏱ Time ran out.</p>');
+ if(timeout)$('#fb').insertAdjacentHTML('afterbegin','<p class="note">Time ran out.</p>');
  toFeedback();
 }
 function links(q){
@@ -216,7 +272,7 @@ function links(q){
  return u.length?`<h4>Learn more</h4>${u.map(x=>`<p><a href="${esc(x)}" target="_blank" rel="noopener">${esc(x)}</a></p>`).join('')}`:'';
 }
 function correctText(q){
- if(isItems(q))return q.items.map(it=>`${it.text} → ${it.answer}`).join('\n');
+ if(isItems(q))return q.items.map(it=>`${it.text}: ${it.answer}`).join('\n');
  if(q.type=='ordering')return q.answer.map((k,n)=>`${n+1}. ${q.options.find(o=>o.key==k).text}`).join('\n');
  return q.answer.map(k=>`${k}. ${q.options.find(o=>o.key==k).text}`).join('\n');
 }
@@ -226,7 +282,7 @@ function feedback(q,sel){
  else if(q.type=='ordering')$('#seq').classList.add(ok?'ok':'bad');
  else q.options.forEach(o=>{const e=$('#o'+o.key);if(q.answer.includes(o.key))e.classList.add('ok');else if((sel.k||[]).includes(o.key))e.classList.add('bad')});
  const vt=q.verified_answer&&q.verified_answer.text;
- $('#fb').innerHTML=`<div class="result${ok?'':' bad'}"><h3 class="${ok?'ok':'bad'}">${seen?'Answer shown':ok?'✓ Correct':'✕ Incorrect'}</h3>`
+ $('#fb').innerHTML=`<div class="result${ok?'':' bad'}"><h3 class="${ok?'ok':'bad'}">${seen?'Answer shown':ok?'Correct':'Incorrect'}</h3>`
   +(ok&&!seen?'':`<h4>Correct answer</h4><p>${esc(correctText(q))}</p>`)
   +(q.explanation?`<h4>Explanation</h4><p>${esc(q.explanation)}</p>`:'')
   +(q.docs_explanation&&q.docs_explanation!==q.explanation?`<h4>From the official docs</h4><p>${esc(q.docs_explanation)}${q.docs_note?`\n${esc(q.docs_note)}`:''}</p>`:'')

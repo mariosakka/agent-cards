@@ -10,7 +10,7 @@ import pytest
 HTML = Path(__file__).resolve().parents[1] / "assets" / "index.html"
 
 STUB = """
-const els={},el=s=>els[s]??={innerHTML:'',textContent:'',checked:false,classList:{add(){}},insertAdjacentHTML(p,h){this.innerHTML+=h},scrollIntoView(){}};
+const els={},el=s=>els[s]??={innerHTML:'',textContent:'',checked:false,classList:{add(){}},insertAdjacentHTML(p,h){this.innerHTML+=h},scrollIntoView(){},focus(){}};
 globalThis.document={title:'T',querySelector:el,querySelectorAll:()=>[],addEventListener(){}};
 globalThis.innerHeight=800;globalThis.location={search:''};globalThis.localStorage={getItem:()=>null,setItem(k,v){this[k]=v}};
 globalThis.fetch=()=>new Promise(()=>{});
@@ -32,18 +32,44 @@ console.log(JSON.stringify(out));
 """
 
 
-@pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
-def test_show_answer_is_not_scored_and_stops_the_clock(tmp_path):
+PICKER = """
+const q=(id,extra)=>({id,type:'single',question:'Q',options:[{key:'A',text:'x'},{key:'B',text:'y'}],answer:['A'],...extra});
+const out={};
+ALL=[q(1),q(2)];home();out.plain=$('#app').innerHTML;
+ALL=[q(1,{chapter:'One',book:'First'}),q(2,{chapter:'Two',book:'First'}),q(3,{chapter:'Two',book:'Second'})];
+ALL.forEach(x=>byId[x.id]=x);
+const queueFor=v=>{choose(v);start('all');return queue};
+home();out.home=$('#app').innerHTML;
+out.chapter=queueFor('First|Two');out.book=queueFor('#First');out.all=queueFor('');
+choose('Second|Two');out.filtered=$('#app').innerHTML;
+console.log(JSON.stringify(out));
+"""
+
+
+def run_js(tmp_path, scenario):
     script = re.search(r"<script>\n(.*?)</script>", HTML.read_text(encoding="utf-8"), re.S)[1]
     f = tmp_path / "quiz.js"
-    f.write_text(STUB + script + SCENARIO, encoding="utf-8")
+    f.write_text(STUB + script + scenario, encoding="utf-8")
     r = subprocess.run(["node", str(f)], capture_output=True, encoding="utf-8", timeout=30)
     assert r.returncode == 0, r.stderr
-    out = json.loads(r.stdout)
+    return json.loads(r.stdout)
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
+def test_chapter_picker_only_with_chapters_and_filters_the_pool(tmp_path):
+    out = run_js(tmp_path, PICKER)
+    assert 'class="pick"' not in out["plain"] and 'class="pick"' in out["home"]
+    assert out["chapter"] == [2] and out["book"] == [1, 2] and out["all"] == [1, 2, 3]
+    assert "1 questions:" in out["filtered"] and "Unanswered (1)" in out["filtered"]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
+def test_show_answer_is_not_scored_and_stops_the_clock(tmp_path):
+    out = run_js(tmp_path, SCENARIO)
     assert "Answer shown" in out["shown"] and "B. y" in out["shown"] and "because" in out["shown"]
     assert out["saved"] == 0
     assert out["stopwatch"].endswith("0:02")
     assert out["resumed"].endswith("0:03")
-    assert "s → No" in out["matrix"]
-    assert out["ok"] is True and "✓ Correct" in out["checked"]
+    assert "s: No" in out["matrix"]
+    assert out["ok"] is True and ">Correct<" in out["checked"]
     assert out["countdown"].endswith("58s") and out["savedAfter"] == 1
