@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.37.0](https://github.com/mariosakka/agent-cards/compare/repo-engineering-v0.36.0...repo-engineering-v0.37.0) (2026-12-25)
+
+
+### Features
+
+* **repo-engineering:** lessons from the sprouts work, plus merge_when_green, registry_audit and remove_leftover_dir scripts ([#116](https://github.com/mariosakka/agent-cards/issues/116)) ([609985c](https://github.com/mariosakka/agent-cards/commit/609985c50011e92e6766f774f2bda9f84502413d))
+
 ## [0.36.0](https://github.com/mariosakka/agent-cards/compare/repo-engineering-v0.35.0...repo-engineering-v0.36.0) (2026-12-23)
 
 
