@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.28.0](https://github.com/mariosakka/agent-cards/compare/study-and-docs-v0.27.0...study-and-docs-v0.28.0) (2026-12-25)
+
+
+### Features
+
+* **exam-quiz-site:** show answer, answer-sheet look, chapter picker, dark theme ([#118](https://github.com/mariosakka/agent-cards/issues/118)) ([30a7c8e](https://github.com/mariosakka/agent-cards/commit/30a7c8e7dc79bd7e950e33beb521ba7d2f032535))
+
 ## [0.27.0](https://github.com/mariosakka/agent-cards/compare/study-and-docs-v0.26.0...study-and-docs-v0.27.0) (2026-12-23)
 
 
