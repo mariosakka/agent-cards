@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "study-and-docs",
   "displayName": "Study & Docs",
-  "version": "0.27.0",
+  "version": "0.28.0",
   "description": "Study and documentation skills: humanizing text, Markdown-to-PDF reports, teaching explanations, syntax explanations, course lab workflow, exam quiz websites, project explanations",
   "compat": {
     "source": "native",
