@@ -1,6 +1,6 @@
 ---
 name: exam-quiz-site
-description: Use when the user wants a local quiz website built from an exam question dump (a PDF or text of multiple-choice, multi-select, hotspot, drag-and-drop or Yes/No questions with answers), with timed mode, previous/next, practice-wrong-only and reset. Covers extracting the questions with parallel agents, verifying them against the source, flagging doubtful answers, and serving a single-file site locally.
+description: Use when the user wants a local quiz website built from an exam question dump (a PDF or text of multiple-choice, multi-select, hotspot, drag-and-drop or Yes/No questions with answers) or written from textbooks, with timed mode, previous/next, practice-wrong-only and reset. Covers extracting the questions with parallel agents, verifying them against the source, flagging doubtful answers, and serving a single-file site locally.
 ---
 
 # Exam quiz site
@@ -11,7 +11,7 @@ Turns an exam-dump PDF into a local, single-file quiz site plus a verified `ques
 
 - `questions.json`: the question bank (schema below).
 - `index.html`: copy of `assets/index.html`. It loads `questions.json` with `fetch`, so it must be served over HTTP (`python -m http.server 8901 --bind 127.0.0.1`), not opened as a file.
-- Site features (already in the template): timed mode (60 s per question, stops when an answer is picked, Pause/Resume), a running stopwatch with a finish summary when timed mode is off, Prev/Next (arrow keys too), Check answer with explanation, "Practice wrong only", unanswered-only, shuffled, Reset question, Reset all, progress saved in `localStorage`, ordering questions, a Microsoft Learn practice-test look (Segoe UI, blue accent, bordered answer boxes, Correct/Incorrect panel with explanation and Learn-more links), case studies shown as a tabbed panel beside the question (see below), "possibly wrong" banner for questions with `sus`, optional "From Microsoft docs" block and links from `docs_*` fields. The bank file can be chosen with `index.html?data=other.json` (default `questions.json`); progress is stored per file name.
+- Site features (already in the template): timed mode (60 s per question, stops when an answer is picked, Pause/Resume), a running stopwatch with a finish summary when timed mode is off (both clocks stand still while an answer is on screen), Prev/Next (arrow keys too), Check answer with explanation, Show answer (reveals the answer and explanation without answering; not saved or scored), "Practice wrong only", unanswered-only, shuffled, Reset question, Reset all, progress saved in `localStorage`, ordering questions, light and dark theme, a Correct/Incorrect panel with explanation and Learn-more links, a chapter picker with a progress strip per chapter and one collapsible section per `book` (only when questions have `chapter`; the choice limits the start buttons and home counts), an answer-sheet look (see Look), case studies shown as a tabbed panel beside the question (see below), "possibly wrong" banner for questions with `sus`, optional "From Microsoft docs" block and links from `docs_*` fields. The bank file can be chosen with `index.html?data=other.json` (default `questions.json`); progress is stored per file name.
 
 ## Schema
 
@@ -23,11 +23,20 @@ Turns an exam-dump PDF into a local, single-file quiz site plus a verified `ques
  "sus": "optional: string with why the marked answer may be wrong, or true plus sus_reasons: [strings]",
  "validation_status": "optional label shown in the banner",
  "docs_explanation": "optional (hidden when identical to explanation)", "docs_note": "optional",
- "docs_url": "optional https URL", "docs_urls": ["optional https URLs"]}
+ "docs_url": "optional https URL", "docs_urls": ["optional https URLs"],
+ "chapter": "optional string, turns on the chapter picker", "book": "optional string, groups chapters in the picker"}
 ```
 
 - `single` and `multi` use `options` + `answer`. `matrix` (HOTSPOT, DRAG DROP, Yes/No sets, "select the answer that completes the sentence") uses `items` only; for drag-drop, each target is an item and `options` is the full pool. `matching` is rendered exactly like `matrix`. `ordering` (arrange N actions in sequence) uses `options` with unique keys and `answer` as the ordered list of keys.
 - Scoring always follows the source's marked answer. Doubts go in `sus` and `docs_*`; never silently change the key.
+
+## Look
+
+- Tokens (in `:root`): pen blue `--ink`, highlighter yellow `--mark`, `--ok`, `--bad`, `--sheet`, `--ln`, `--mut`. White page, left-aligned home.
+- Dark theme: `[data-theme=dark]` overrides the same tokens. It follows the system until the user picks one on the home page (saved in `localStorage` as `quiz-theme`). Never write a colour directly in a rule, or the dark theme breaks; keep text contrast at 4.5:1 or more in both.
+- The answer sheet: options are one ruled list, and the option letter is the box you fill in, a circle for `single`, a square for `multi`. The native input stays in the DOM, invisible but focusable, with a focus ring on the box.
+- Avoid: cards with shadows, decorative gradients, emoji or arrow glyphs in labels, ALL-CAPS labels, strings joined with middle dots, a centred hero.
+- Keep these rules when adapting to another exam; change the accent colour only if the user asks.
 
 ## Workflow
 
@@ -43,9 +52,27 @@ Turns an exam-dump PDF into a local, single-file quiz site plus a verified `ques
 8. **Look for duplicates and patterns** (token overlap on question plus options; boilerplate stems like "Select Yes or No" make naive similarity useless). Dropping a duplicate changes the numbering, so ask first.
 9. **Serve and test in a browser**: load a question, check, wrong-only, timed (stop on pick, pause), reset. Clear the test answers from `localStorage` afterwards.
 
+## No dump, only textbooks
+
+When the user has the books and wants new questions written from them:
+
+1. Research the real exam's format first (question count, types, options, scoring, time) and confirm the allowed types with the user's request.
+2. Extract the text per page, apply the errata, and only then write questions. Keep page images: OCR breaks tables, arrows and units.
+3. Split by chapter. Each writer agent returns, for every option, a verbatim quote plus page that supports or contradicts it; a script checks that the quotes exist. A quote that exists does not prove the option is wrong, so this is not enough on its own.
+4. Verify twice with other agents: one pass that sees the key and fixes doubtful options and wording, then a blind pass that answers without the key. Compare the blind answers with the key and settle each difference from the page.
+5. Word questions like the real exam. Ban references to the source ("according to the text", "not mentioned") in stems, options and explanations, and check for them with a script.
+6. For later additions, give the writers the existing questions for the same pages so they do not repeat them.
+
+## Publishing
+
+- Publish only when asked, and only the page, the bank and its docs: never the books, scans or extracted text. Use the account's noreply email for commits.
+- Question ids are permanent once published: saved progress is keyed by id, in `localStorage` of each visitor's browser. Never renumber; add new ids.
+- If the user limits what is published (for example "only questions and answers"), ask whether that includes explanations: without them the page shows only the correct option.
+
 ## Pitfalls seen
 
 - A source can disagree with the docs, with itself (explanation vs marked answer), or be garbled; record it, do not "fix" it.
+- Test at phone width (375 px) after checking an answer: the result must land between the sticky header and the fixed buttons, not behind them.
 - A PDF explanation can be a placeholder; mark it, or write one and say it is bank-authored.
 - The page fetches `questions.json` by default; keep it next to `index.html` or open `index.html?data=<file>`.
 - Case studies: the background is the text before the last line of `question` (the last line is the question itself). The template lays it out as tabs using the known headings `H1` (Background, Current environment, ...) and `H2` (Channels, Data sources, ...) near the top of the script's case-study section, then bullets and `Label:` runs. These lists come from the AB-620 bank; for a new exam, add its headings there, otherwise unknown headings render as plain paragraphs. The layout never drops or reorders text; check this by comparing the word sequence of the source and the rendered panel, which was done for all four AB-620 variants.
