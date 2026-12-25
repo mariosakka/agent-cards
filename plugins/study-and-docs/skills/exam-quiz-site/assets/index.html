@@ -100,10 +100,10 @@ h2.q{font-size:23px;line-height:1.4;font-weight:600;margin:0 0 20px;white-space:
 @media(forced-colors:active){.opt input{opacity:1;position:static}.opt.ok,.item.ok,.seq.ok{outline:3px solid}.opt.bad,.item.bad,.seq.bad{outline:3px dashed}.pill input{appearance:auto}.strip{forced-color-adjust:none}.bar>i{background:CanvasText;forced-color-adjust:none}.tabs button.on,.list button[aria-current]{outline:2px solid;outline-offset:-2px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:600px){body{font-size:16px}h2.q{font-size:19px}.wrap{padding:22px 16px 170px}.home{padding-top:32px}.home h1{font-size:30px}.nav{padding:8px;gap:6px}.nav button{padding:9px 11px}.top .in{padding:8px 16px}.opt{padding:12px 4px;gap:12px}.list button{padding:10px 12px;grid-template-columns:minmax(0,1fr) 22% 60px;gap:4px 10px}.list .strip{mask-size:200% 100%}.pick summary{padding:12px}}
-.theme::after{content:"Dark theme"}[data-theme=dark] .theme::after{content:"Light theme"}button.theme{float:right;margin:8px 0 8px 20px}button.theme:hover{color:var(--ink)}@media(max-width:600px){button.theme{float:none;display:block;margin:0 0 10px}}
+.theme{float:right;margin:10px 0 10px 24px}@media(max-width:600px){.theme{float:none;margin:0 0 20px}}
 </style>
 <script>const root=document.documentElement,sysDark=matchMedia('(prefers-color-scheme:dark)');
-function theme(t){if(t)try{localStorage.setItem('quiz-theme',t)}catch(e){}else try{t=localStorage.getItem('quiz-theme')}catch(e){}root.dataset.theme=t||(sysDark.matches?'dark':'light')}
+function theme(t){if(t)try{localStorage.setItem('quiz-theme',t)}catch(e){}else try{t=localStorage.getItem('quiz-theme')}catch(e){}root.dataset.theme=t||(sysDark.matches?'dark':'light');const c=document.querySelector('#dark');if(c)c.checked=root.dataset.theme=='dark'}
 theme();sysDark.onchange=()=>theme();</script></head><body>
 <div id="app"></div>
 <script>
@@ -124,7 +124,7 @@ fetch(DATA).then(r=>r.json()).then(d=>{ALL=d;d.forEach(q=>byId[q.id]=q);home()})
 function home(){
  clearInterval(tick);clearInterval(swTick);
  const p=pool(),done=p.filter(q=>prog[q.id]).length,right=p.filter(q=>prog[q.id]?.ok).length,wrong=done-right,flagged=p.filter(q=>q.sus).length;
- $('#app').innerHTML=`<div class="wrap home"><button class="link theme" onclick="theme(root.dataset.theme=='dark'?'light':'dark')"></button><h1>${esc(document.title)}</h1>
+ $('#app').innerHTML=`<div class="wrap home"><label class="pill theme"><input type="checkbox" role="switch" id="dark" ${root.dataset.theme=='dark'?'checked':''} onchange="theme(this.checked?'dark':'light')"><span>Dark theme</span></label><h1>${esc(document.title)}</h1>
  <p class="stat">${p.length} questions: ${done} answered, ${right} correct, ${wrong} wrong.</p>
  ${flagged?`<p class="note">${flagged} questions are flagged as possibly wrong or ambiguous in the source.</p>`:''}
  ${picker(p,done,wrong)}

@@ -12,7 +12,7 @@ HTML = Path(__file__).resolve().parents[1] / "assets" / "index.html"
 STUB = """
 const els={},el=s=>els[s]??={innerHTML:'',textContent:'',checked:false,classList:{add(){}},insertAdjacentHTML(p,h){this.innerHTML+=h},scrollIntoView(){},focus(){}};
 globalThis.document={title:'T',querySelector:el,querySelectorAll:()=>[],addEventListener(){}};
-globalThis.innerHeight=800;globalThis.location={search:''};globalThis.localStorage={getItem:()=>null,setItem(k,v){this[k]=v}};
+globalThis.innerHeight=800;globalThis.root={dataset:{}};globalThis.location={search:''};globalThis.localStorage={getItem:()=>null,setItem(k,v){this[k]=v}};
 globalThis.fetch=()=>new Promise(()=>{});
 let ticks=new Map(),n=0;globalThis.setInterval=f=>(ticks.set(++n,f),n);globalThis.clearInterval=i=>ticks.delete(i);
 const second=()=>[...ticks.values()].forEach(f=>f());
