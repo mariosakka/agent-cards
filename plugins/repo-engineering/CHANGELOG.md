@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.38.0](https://github.com/mariosakka/agent-cards/compare/repo-engineering-v0.37.0...repo-engineering-v0.38.0) (2026-12-26)
+
+
+### Features
+
+* **repo-engineering:** repo-foundations requires enforced indexes and a reasoned search choice ([#120](https://github.com/mariosakka/agent-cards/issues/120)) ([88cdfd2](https://github.com/mariosakka/agent-cards/commit/88cdfd2aaaf8763436efb8ec19fd55531c2a55fd))
+
 ## [0.37.0](https://github.com/mariosakka/agent-cards/compare/repo-engineering-v0.36.0...repo-engineering-v0.37.0) (2026-12-25)
 
 
