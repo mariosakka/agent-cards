@@ -19,6 +19,8 @@ first; preserve existing work and avoid speculative infrastructure.
    and [indexes and inventories](references/indexes-and-inventories.md). Read
    [agent instructions](references/agent-instructions.md) when creating or
    changing `AGENTS.md` or `CLAUDE.md`. Every repo gets both files.
+   With a database, or with search or retrieval for AI, apply its data access
+   and search rules: enforced indexes and a recorded search choice.
 2. **Confidence and enforcement.** Assess relevant test layers for every
    feature; additions, changes, and removals must keep tests and any maintained
    indexes aligned.
