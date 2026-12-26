@@ -219,6 +219,27 @@ def test_repo_foundations_requires_measured_network_and_cache_efficiency():
     assert "tested commit/build" in pipelines
 
 
+def test_repo_foundations_requires_enforced_indexes_and_a_reasoned_search_choice():
+    skill = next(skill for skill in SKILLS if skill.name == "repo-foundations")
+    quality = " ".join(
+        (skill / "references" / "architecture-and-quality.md")
+        .read_text(encoding="utf-8")
+        .lower()
+        .split()
+    )
+    body = " ".join((skill / "SKILL.md").read_text(encoding="utf-8").lower().split())
+    assert "foreign key without a supporting index" in quality
+    assert "query plan" in quality
+    assert "production-like row counts" in quality
+    assert "every index costs writes and storage" in quality
+    assert "start with the search features of the existing database" in quality
+    assert "expected results" in quality
+    assert "model name and version" in quality
+    assert "same tenant and permission filter" in quality
+    assert "cite the source record" in quality
+    assert "data access and search" in body
+
+
 def test_repo_foundations_requires_secret_scanning_in_ci_and_pre_push():
     skill = next(skill for skill in SKILLS if skill.name == "repo-foundations")
     body = " ".join((skill / "SKILL.md").read_text(encoding="utf-8").lower().split())

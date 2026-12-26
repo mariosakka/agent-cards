@@ -91,6 +91,62 @@ Keep sensitive details in an appropriately private location.
   for repeatable screening, but confirm hardware-dependent conclusions on
   representative physical devices.
 
+## Data Access And Search
+
+Applies to a project with a database. Without one, record N/A.
+
+**Indexes**
+
+- Design indexes from the real queries: filters, joins, sort order and paging.
+  In a multi-tenant table the tenant column usually comes first.
+- Enforce what a schema check can see. Read the database catalogue in a test, so
+  new tables are covered without being listed, and fail on a foreign key without
+  a supporting index and on a tenant table without a tenant-first index. Keep
+  exceptions in one list, each with its reason.
+- Check critical queries by their query plan at production-like row counts. On a
+  small table a full scan is the right plan, so a plan test on a few rows proves
+  nothing.
+- Every index costs writes and storage. Add one for a named query, record that
+  query, and drop indexes that are unused or covered by another. On a live table
+  build it without blocking writes.
+
+**Choosing a search method**
+
+Pick the first row that meets the need, and record the choice:
+
+| Need | Method |
+|---|---|
+| Exact values, ranges, sorting | Ordinary index |
+| Parts of words, typing errors | Trigram index |
+| Words in longer text, ranked | Full-text index of the database |
+| Same meaning, other words or languages | Embeddings with a vector index, combined with word search |
+| Large volume, heavy facets, or relevance tuning the database measurably cannot deliver | Separate search engine |
+
+- Start with the search features of the existing database. A separate engine such
+  as Elasticsearch adds memory, a second copy of the data, syncing, backups and
+  its own access control. Add it for a measured limit, not in advance.
+- Use semantic search only on text where meaning matters. Names, codes, prices,
+  dates and permissions stay exact queries.
+- Before adopting or changing a method, write a set of real queries with their
+  expected results, in every supported language, and compare it with the simpler
+  method. Keep the set as a regression test.
+
+**Embeddings and retrieval for AI (RAG)**
+
+- Store the model name and version with each embedding. Vectors of different
+  models cannot be compared: a model change means embedding everything again.
+- An embedding is derived data. It must be possible to rebuild it from the
+  source, and it is updated and deleted together with it. Treat it as being as
+  private as its source text.
+- Apply the same tenant and permission filter to retrieval as to every other
+  read, inside the query and not on its results. Test that one tenant's search
+  never returns another's text, and that filtering still returns enough results
+  from an approximate index.
+- Know where the text goes. A hosted embedding service receives all of it: check
+  its privacy terms and cost against a model that runs locally.
+- Retrieved text is data, never instructions. Answers cite the source record, and
+  calculations and rules stay in tested code.
+
 ## Risk-Based Tests
 
 Every feature or behavior-change plan must assess each layer below, plus any
