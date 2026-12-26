@@ -3,6 +3,13 @@ name: validate
 on:
   push:
   pull_request:
+    # Release PRs change only these files. The bot's run would wait for an approval and then
+    # count as failed; release-please.yml dispatches the validation instead.
+    paths-ignore:
+      - .release-please-manifest.json
+      - plugins/*/VERSION
+      - plugins/*/CHANGELOG.md
+      - plugins/*/.*-plugin/plugin.json
   schedule:
     - cron: "17 6 * * 1"
   workflow_dispatch:
