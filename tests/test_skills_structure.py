@@ -1,5 +1,6 @@
 """Structure checks that apply to every skill (frontmatter, referenced paths, script syntax)."""
 import ast
+import json
 import py_compile
 import re
 import subprocess
@@ -327,12 +328,14 @@ def test_dependabot_auto_merge_uses_read_only_metadata_and_exact_head_gate():
     metadata = (root / ".github" / "workflows" / "dependabot-metadata.yml").read_text(encoding="utf-8").lower()
     merge = (root / ".github" / "workflows" / "dependabot-automerge.yml").read_text(encoding="utf-8").lower()
     validate = (root / ".github" / "workflows" / "validate.yml").read_text(encoding="utf-8").lower()
-    assert "pull_request_target:" in metadata
+    assert "  pull_request:" in metadata
+    assert "  pull_request_target:" not in metadata
     assert "contents: read" in metadata
     assert "pull-requests: read" in metadata
     assert "actions/checkout" not in metadata
     assert re.search(r"dependabot/fetch-metadata@[0-9a-f]{40}", metadata)
     assert "workflow_run:" in merge
+    assert "workflow_run.head_repository.full_name == github.repository" in merge
     assert "actions/download-artifact@" in merge
     assert "version-update:semver-patch" in merge
     assert "version-update:semver-minor" in merge
@@ -366,6 +369,20 @@ def test_release_please_auto_merge_requires_successful_validation_of_exact_head(
     status_post = validate.index('statuses/$validated_sha')
     assert "context=validate" in validate[status_post:status_post + 200]
     assert status_post < validate.index("gh pr merge", status_post)
+
+
+def test_release_pull_requests_do_not_start_a_run_that_waits_for_approval():
+    root = Path(__file__).resolve().parents[1]
+    validate = (root / ".github" / "workflows" / "validate.yml").read_text(encoding="utf-8")
+    ignored = validate[validate.index("paths-ignore:"):validate.index("  schedule:")]
+    patterns = re.findall(r"^ +- (\S+)$", ignored, re.MULTILINE)
+    config = json.loads((root / "release-please-config.json").read_text(encoding="utf-8"))
+    released = [".release-please-manifest.json"]
+    for folder, package in config["packages"].items():
+        files = [f if isinstance(f, str) else f["path"] for f in package.get("extra-files", [])]
+        released += [f"{folder}/{name}" for name in ["CHANGELOG.md", "VERSION", *files]]
+    for path in released:
+        assert any(re.fullmatch(re.escape(p).replace(r"\*", "[^/]*"), path) for p in patterns), path
 
 
 def test_pull_request_docs_sync_uses_checked_out_head_not_event_merge_sha():
