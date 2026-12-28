@@ -187,7 +187,7 @@ The skill also includes a final "obviously AI generated" audit pass and a second
 
 ## Version History
 
-- **2.6.0** - Added report and paper patterns (question-and-answer structure, inventories of things not done, several names for one thing) writing for a specific reader, and voice matching from earlier work, raising the total to 32 patterns
+- **2.6.0** - Added report and paper patterns (question-and-answer structure, inventories of things not done, several names for one thing), writing for a specific reader, and voice matching from earlier work, raising the total to 32 patterns
 - **2.5.1** - Added a passive-voice / subjectless-fragment rule, raising the total to 29 patterns
 - **2.5.0** - Added patterns for persuasive framing, signposting, and fragmented headers; expanded negative parallelisms to cover tailing negations; tightened wording around em dash overuse; fixed frontmatter wording to use "filler phrases"
 - **2.4.0** - Added voice calibration: match the user's personal writing style from samples
