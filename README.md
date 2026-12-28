@@ -12,7 +12,7 @@
 [![license](https://img.shields.io/github/license/mariosakka/agent-cards)](https://github.com/mariosakka/agent-cards/blob/master/LICENSE)
 [![last commit](https://img.shields.io/github/last-commit/mariosakka/agent-cards)](https://github.com/mariosakka/agent-cards/commits/master)
 
-AI agent skill library, packaged as a plugin marketplace for Claude Code and kept compatible with GitHub Copilot CLI, Codex, Muse Code, and Gemini CLI.
+AI agent skill library, packaged as a plugin marketplace for Claude Code and kept compatible with GitHub Copilot CLI, Codex, Antigravity CLI, Muse Code, and Gemini CLI.
 
 Skills are grouped into two plugins, `repo-engineering` and `study-and-docs`; install only the one you need. Each skill is a self-contained folder with a `SKILL.md` file that tells the agent what to do and how.
 
@@ -45,6 +45,18 @@ codex plugin marketplace add mariosakka/agent-cards
 ```
 
 Then install `repo-engineering` and/or `study-and-docs` from the marketplace, see the [Codex plugin docs](https://developers.openai.com/codex/plugins/build).
+
+### Antigravity (`agy`)
+
+`agy plugin install` takes a local plugin directory (not a `mariosakka/agent-cards` marketplace slug) and converts `.claude-plugin/plugin.json` automatically during install. Clone the repository once and install whichever plugin you need:
+
+```bash
+git clone https://github.com/mariosakka/agent-cards.git
+agy plugin install agent-cards/plugins/repo-engineering
+agy plugin install agent-cards/plugins/study-and-docs
+```
+
+If you already installed the plugins in Claude Code, import them instead with `agy plugin import claude`. Run `agy plugin list` to verify.
 
 ### Muse Code (experimental, unverified)
 
@@ -129,6 +141,7 @@ Study, teaching and document skills. Install with `/plugin install study-and-doc
 | Claude Code | `.claude-plugin/marketplace.json` | `.claude-plugin/plugin.json` | yes |
 | Copilot CLI | `.github/plugin/marketplace.json` or `.claude-plugin/marketplace.json` | `plugin.json` | yes |
 | Codex | `.agents/plugins/marketplace.json` | `.codex-plugin/plugin.json` | yes |
+| Antigravity (`agy`) | none (local clone + `agy plugin install <dir>`) | `.claude-plugin/plugin.json` (auto-converted on install) | no |
 | Muse Code | `.muse-plugin/marketplace.json` (and `.agents/plugins/marketplace.json`) | `.muse-plugin/plugin.json` (`schemaVersion: 1`) | yes, experimental and unverified (`MUSE_EXPERIMENTAL_PLUGINS=1`) |
 | Gemini CLI | none | none (manual `gemini skills install <url> --path <dir>` per skill) | no |
 
