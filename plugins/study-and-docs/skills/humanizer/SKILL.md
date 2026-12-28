@@ -482,6 +482,8 @@ Avoiding AI patterns is only half the job. Sterile, voiceless writing is just as
 
 These apply to reports, papers and project write-ups. The voice advice above still holds, but keep the tone calm: a report needs a narrator, not jokes or tangents.
 
+Think of the reader first. A teacher wants to see that the writer understands the choices, a classmate wants to follow along, and a manager wants to know what to do. Explain what that reader does not know yet, skip what they do, and answer the question they would ask next. A clear explanation is worth more than a citation; add a source where the reader needs one to check a claim or where the material came from someone else.
+
 ### 30. Question-and-Answer Structure
 
 **Signs to watch:** a question as the title or a heading, a bold "The short answer.", paragraphs that each open with a bold label and answer one point, a section that can be moved anywhere without being missed
