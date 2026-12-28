@@ -71,6 +71,9 @@ map. Report a baseline that wins as a finding.
 Render with the `report-to-pdf` skill. One report per course, each with its own
 narrative.
 
+- Tell it as one connected story in "we" and past tense, in the voice of the
+  user's last accepted report; read that report in full first. Use the
+  `humanizer` skill, patterns 30 to 32, on the draft.
 - Start from the object being studied and why the decision matters. A reader
   who knows neither ML nor the domain can follow it.
 - Define each term where it first appears, in plain words, in bold.
@@ -82,6 +85,14 @@ narrative.
   room for questions.
 - Explain a measure with a small worked figure. Show results as figures and one
   table rather than numbers listed in prose.
+- Make figures explain themselves: a colour legend inside the picture, a name on
+  every part, and the settings of each part of a model diagram taken from the
+  code. Look at the rendered page after each change.
+- Cite every entry of the reference list in the text, and give a source for
+  each borrowed method, drawing or outside number.
+- When the user wants only the final version described, leave out the earlier
+  ones, keep the history in `results/CHANGELOG.md`, and never state or imply
+  that a reused test set was used once. Tell the user what a reader could ask.
 - Keep to the page limit; drop a side result before shrinking the layout.
 
 ## Not negotiable
