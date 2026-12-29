@@ -1165,11 +1165,11 @@ def make_pdf_class(accent, dark=False):
             gs.char_vpos = {"LINE": CharVPos.LINE, "SUB": CharVPos.SUB, "SUP": CharVPos.SUP}[vpos_name]
             return Fragment(txt, gs, self.k)
 
-        def _preload_font_styles(self, text, markdown):
+        def _preload_font_styles(self, text, markdown, *args, **kwargs):
             if not text or _MATH_OPEN not in text:
-                return super()._preload_font_styles(text, markdown)
+                return super()._preload_font_styles(text, markdown, *args, **kwargs)
             if not self._has_stix:
-                return super()._preload_font_styles(_strip_math_markers(text), markdown)
+                return super()._preload_font_styles(_strip_math_markers(text), markdown, *args, **kwargs)
             frags = []
             pat = re.compile(r"(" + re.escape(_MATH_OPEN) + r".*?" + re.escape(_MATH_CLOSE) + r")")
             for part in pat.split(text):
@@ -1179,7 +1179,7 @@ def make_pdf_class(accent, dark=False):
                     for run_txt, style, vp in _tex_to_stix_runs(part[1:-1]):
                         frags.append(self._make_stix_frag(run_txt, style, vp))
                 else:
-                    frags.extend(super()._preload_font_styles(part, markdown))
+                    frags.extend(super()._preload_font_styles(part, markdown, *args, **kwargs))
             return tuple(frags)
 
         # ── Header / Footer ───────────────────────────────────────────────
