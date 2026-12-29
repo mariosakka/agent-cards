@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.29.0](https://github.com/mariosakka/agent-cards/compare/study-and-docs-v0.28.0...study-and-docs-v0.29.0) (2026-12-29)
+
+
+### Features
+
+* **study-and-docs:** humanizer and uni-project-workflow cover report voice ([#125](https://github.com/mariosakka/agent-cards/issues/125)) ([ea53fd8](https://github.com/mariosakka/agent-cards/commit/ea53fd8238d8507fb47ec8f5d1391f7432248719))
+
 ## [0.28.0](https://github.com/mariosakka/agent-cards/compare/study-and-docs-v0.27.0...study-and-docs-v0.28.0) (2026-12-25)
 
 
