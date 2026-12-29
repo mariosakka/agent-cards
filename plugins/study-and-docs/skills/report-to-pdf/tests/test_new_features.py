@@ -267,6 +267,33 @@ def test_math_mathtext_backend_draws_an_image(make):
     assert any(page.get_images() for page in _mupdf().open(str(out)))
 
 
+def test_math_vector_backend_embeds_selectable_latex_and_inline_stix(make):
+    pytest.importorskip("matplotlib")
+    fitz = _mupdf()
+    doc_md = (
+        "---\ntitle: Vector Math Test\nmath: vector\n---\n\n"
+        "## Model\n\n"
+        "Here $T_{\\mathrm{out}}$ is outdoor temperature and $d_k^2$ is squared error.\n\n"
+        "$$C_a \\frac{dT_a}{dt} = H(T_{\\mathrm{out}} - T_a)$$\n"
+    )
+    r, out = make(doc_md, "--no-toc")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "vector x1" in _math_line(r)
+    doc = fitz.open(str(out))
+    text = "\n".join(p.get_text() for p in doc)
+    assert "$" not in text and "T_out" not in text
+    assert "Tout" in text and "dTa" in text
+    fonts = {
+        s["font"]
+        for page in doc
+        for b in page.get_text("dict")["blocks"]
+        if "lines" in b
+        for line in b["lines"]
+        for s in line["spans"]
+    }
+    assert any("STIX" in f for f in fonts), fonts
+
+
 def test_math_frontmatter_selects_the_backend_and_flag_wins(make):
     r, _ = make("---\nmath: unicode\n---\n" + DISPLAY)
     assert "unicode x1" in _math_line(r)

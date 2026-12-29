@@ -75,9 +75,10 @@ narrative.
   someone outside the field. Ask what they already know, what they want to see
   (usually that the student understands the choices) and what they will ask
   next. Explain what that reader needs and leave out the rest.
-- Tell it as one connected story in "we" and past tense, in the voice of the
-  user's last accepted report; read that report in full first. Use the
-  `humanizer` skill, patterns 30 to 32, on the draft.
+- Tell it as one connected story in past tense—"I" for an individual project
+  or "we" for a team project—in the voice of the user's last accepted report;
+  read that report in full first. Use the `humanizer` skill, patterns 30 to 32,
+  on the draft.
 - Start from the object being studied and why the decision matters. A reader
   who knows neither ML nor the domain can follow it.
 - Define each term where it first appears, in plain words, in bold.
@@ -89,9 +90,17 @@ narrative.
   room for questions.
 - Explain a measure with a small worked figure. Show results as figures and one
   table rather than numbers listed in prose.
+- Right after every display formula, state what each symbol represents and its
+  unit (if any), and typeset formula symbols in LaTeX (`$...$`) wherever prose,
+  tables or figures quote them. Prefer selectable vector LaTeX equations
+  (`math: vector` in `report-to-pdf`) over raster images, and use LaTeX mathtext
+  for math labels in figures.
 - Make figures explain themselves: a colour legend inside the picture, a name on
   every part, and the settings of each part of a model diagram taken from the
-  code. Look at the rendered page after each change.
+  code. Explain each plot separately in plain words—what the axes show, what to
+  look at, and what conclusion it supports—and look at the rendered page after
+  each change. Keep the scope and presentation realistic for the team size
+  (one student or a group).
 - The story and the explanation come first; citations support them and are not
   always necessary. Well-known methods can be explained without one, and a
   short project may need no reference list or comparison with other papers.
