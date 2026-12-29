@@ -139,11 +139,12 @@ Written so a notebook's markdown companion (nbconvert output) renders directly: 
 
 **SVG images.** `![alt](figure.svg)` works. fpdf2's own SVG drawing skips `<marker>` arrowheads, filters and masks, draws text in a core font (no Greek) and mis-colours text with no `fill`, so every SVG is rasterised at 2.5x and embedded as PNG, using, in order: a headless Chrome/Edge (found automatically; set `REPORT_PDF_BROWSER` to a browser path to override), then `cairosvg` if importable. With neither, the SVG is drawn natively by fpdf2 and a warning says it may be incomplete. Rasterising is cached per run.
 
-**Display math backends** (`--math auto|latex|mathtext|unicode`, or frontmatter `math:`; default `auto`). The script prints which backend was used.
+**Display math backends** (`--math auto|latex|mathtext|vector|unicode`, or frontmatter `math:`; default `auto`). The script prints which backend was used.
 
 1. `latex`: real LaTeX when `pdflatex`, `xelatex` or `tectonic` is on PATH (plus `pdftocairo`, PyMuPDF or `dvisvgm` to make the image), or `latex` + `dvipng`. Each formula is compiled with `standalone`, `amsmath`, `amssymb` and `xcolor` at 12 pt, then cropped to a transparent 300 dpi PNG in the text colour. Install: MiKTeX (Windows), TeX Live (`apt install texlive-latex-base texlive-latex-extra poppler-utils`, macOS `brew install --cask mactex-no-gui`), or `tectonic` (single binary, downloads packages on demand; `conda install -c conda-forge tectonic` or `scoop install tectonic`; tested end to end on Windows with PyMuPDF as the image converter).
 2. `mathtext`: matplotlib's LaTeX subset (fractions, sums, greek, `\text{}` is mapped to `\mathrm`). No TeX needed, only matplotlib. Environments such as `aligned` are not supported and fall through.
-3. `unicode`: the same text conversion as inline math, centered.
+3. `vector`: embeds each display formula as a selectable vector PDF (compiled via TeX if installed, or matplotlib STIX mathtext with `pdf.fonttype = 42` embedded TrueType glyphs) using PyMuPDF, and renders inline `$...$` using STIX math fonts with real subscripts and superscripts instead of ASCII underscores. Falls back to `mathtext` -> `unicode` when PyMuPDF is unavailable.
+4. `unicode`: the same text conversion as inline math, centered.
 
 A backend that is missing or fails (for example a formula TeX rejects) silently falls through to the next one; `--math latex` still degrades the same way.
 
@@ -241,7 +242,7 @@ on when clicked in a PDF viewer.
   line (no inline images; alt text is never rendered, a caption is the italic
   line right after the image). A missing
   file prints a warning and is skipped.
-- **Inline math is text, not an image.** fpdf2 cannot put an image inside a wrapped line, so `$...$` becomes Unicode text. Subscripts whose letters have no Unicode form (for example `t_{dp}`) show as `t_dp`. Anything that needs real typesetting belongs in `$$...$$`.
+- **Inline math is text, not an image.** In the default modes (`auto`, `latex`, `mathtext`, `unicode`), `$...$` becomes Unicode text so subscripts without Unicode glyphs (for example `t_{dp}`) show as `t_dp`. Use `--math vector` (or `math: vector`) to render inline math with STIX fonts and true subscripts/superscripts alongside selectable vector display equations.
 - **Boxes do not split across pages**; a box taller than a page is not supported.
 - **No nested lists.** List items are flat; an indented continuation
   line under a bullet/numbered item is appended to that item's text

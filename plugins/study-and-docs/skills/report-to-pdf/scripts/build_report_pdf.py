@@ -121,8 +121,11 @@ QUOTE_RE = re.compile(r"^>\s?(.*)$")
 CAPTION_RE = re.compile(r"^\*(?!\*)(.+?)\*$")        # a whole line in *italics*
 EXTRA_BLOCK_RE = re.compile(r"^(>|\$\$)")            # blockquote / display math start
 INLINE_MATH_RE = re.compile(r"(?<![\\$])\$(?=\S)([^$\n]*?\S)\$(?![\d$])")
-MATH_MODE = "auto"      # set in main(): auto | latex | mathtext | unicode
+MATH_MODE = "auto"      # set in main(): auto | latex | mathtext | vector | unicode
 MATH_STATS = {}         # backend name -> number of display formulas rendered with it
+_VECTOR_MATH_SLOTS = [] # (marker_rgb, w_px, h_px, pdf_bytes) for vector display math
+_INLINE_STIX_ACTIVE = False
+_MATH_OPEN, _MATH_CLOSE = "\x02", "\x03"
 BR_RE = re.compile(r"^<br\s*/?>$", re.IGNORECASE)
 PAGEBREAK_RE = re.compile(r"^<!--\s*pagebreak\s*-->$", re.IGNORECASE)
 
@@ -280,6 +283,116 @@ def _tex_for_mathtext(tex):
     return tex
 
 
+def _stix_font_files():
+    """Locate STIXGeneral (regular, bold, italic, bold italic) TTF files, or None."""
+    names = ("STIXGeneral.ttf", "STIXGeneralBol.ttf", "STIXGeneralItalic.ttf", "STIXGeneralBolIta.ttf")
+    dirs = []
+    try:
+        import matplotlib
+        dirs.append(Path(matplotlib.get_data_path()) / "fonts" / "ttf")
+    except Exception:
+        pass
+    dirs.extend([
+        Path("/usr/share/fonts/truetype/stix"),
+        Path("/usr/share/fonts/opentype/stix"),
+        Path("C:/Windows/Fonts"),
+        Path("/Library/Fonts"),
+    ])
+    for d in dirs:
+        files = [d / n for n in names]
+        if all(p.exists() for p in files):
+            return files
+    return None
+
+
+def _tex_to_stix_runs(tex, vpos="LINE", force_upright=False):
+    """Parse inline LaTeX into (text, style, vpos) runs for STIX rendering.
+    style is '' (upright) or 'I' (math italic); vpos is 'LINE', 'SUB', or 'SUP'."""
+    s, i, out = tex.strip(), 0, []
+    while i < len(s):
+        c = s[i]
+        if c == "\\":
+            m = re.match(r"\\([A-Za-z]+|.)", s[i:])
+            cmd, i = m.group(1), i + len(m.group(0))
+            if cmd in ("frac", "dfrac", "tfrac"):
+                a, i = _tex_arg(s, i)
+                b, i = _tex_arg(s, i)
+                out.extend(_tex_to_stix_runs(a, vpos, force_upright))
+                out.append(("/", "", vpos))
+                out.extend(_tex_to_stix_runs(b, vpos, force_upright))
+            elif cmd == "sqrt":
+                a, i = _tex_arg(s, i)
+                out.append(("√(", "", vpos))
+                out.extend(_tex_to_stix_runs(a, vpos, force_upright))
+                out.append((")", "", vpos))
+            elif cmd in _TEXT_CMDS:
+                a, i = _tex_arg(s, i)
+                out.extend(_tex_to_stix_runs(a, vpos, force_upright=(cmd != "mathit")))
+            elif cmd in _ACCENTS:
+                a, i = _tex_arg(s, i)
+                sub = _tex_to_stix_runs(a, vpos, force_upright)
+                if sub:
+                    t0, st0, vp0 = sub[-1]
+                    sub[-1] = (t0 + _ACCENTS[cmd], st0, vp0)
+                out.extend(sub)
+            elif cmd in _DROP_CMDS:
+                pass
+            elif cmd in _SYMBOLS:
+                out.append((_SYMBOLS[cmd], "", vpos))
+                if cmd in _GREEK and re.match(r" +[A-Za-z]", s[i:]):
+                    i += len(s[i:]) - len(s[i:].lstrip(" "))
+            elif cmd in _SPACES:
+                out.append((_SPACES[cmd], "", vpos))
+            elif len(cmd) == 1:
+                out.append((cmd, "", vpos))
+            else:
+                out.append((cmd, "", vpos))
+        elif c in ("_", "^"):
+            a, i = _tex_arg(s, i + 1)
+            sub_vp = "SUB" if c == "_" else "SUP"
+            # Multi-letter plain word scripts (e.g. T_out) default upright unless single variable
+            upr = force_upright or (len(a) > 1 and a.isalpha() and a.islower() and len(a) >= 3)
+            out.extend(_tex_to_stix_runs(a, sub_vp, force_upright=upr))
+        elif c in ("{", "}"):
+            i += 1
+        elif c == "-":
+            out.append(("−", "", vpos))
+            i += 1
+        elif c.isalpha():
+            j = i
+            while j < len(s) and s[j].isalpha():
+                j += 1
+            word = s[i:j]
+            # Upright if forced (\mathrm/\text) or uppercase acronym (COP, PMV, PPD, MAE)
+            is_upright = force_upright or (len(word) >= 2 and word.isupper())
+            out.append((word, "" if is_upright else "I", vpos))
+            i = j
+        else:
+            out.append((c, "", vpos))
+            i += 1
+    # Merge adjacent runs with matching (style, vpos)
+    merged = []
+    for txt, st, vp in out:
+        if not txt:
+            continue
+        if merged and merged[-1][1] == st and merged[-1][2] == vp:
+            merged[-1] = (merged[-1][0] + txt, st, vp)
+        else:
+            merged.append((txt, st, vp))
+    return merged
+
+
+def _strip_math_markers(text):
+    """Turn inline math sentinels back into plain Unicode text (for TOC/bookmarks)."""
+    if _MATH_OPEN not in text:
+        return text
+    return re.sub(
+        re.escape(_MATH_OPEN) + r"(.*?)" + re.escape(_MATH_CLOSE),
+        lambda m: tex_to_unicode(m.group(1)),
+        text,
+    )
+
+
 def _mathtext_png(tex, color):
     from matplotlib.figure import Figure
     fig = Figure(figsize=(0.1, 0.1))
@@ -289,6 +402,91 @@ def _mathtext_png(tex, color):
     fig.savefig(buf, format="png", dpi=300, transparent=True,
                 bbox_inches="tight", pad_inches=0.04)
     return buf.getvalue()
+
+
+def _vector_math_slot(tex, color):
+    """Render a display formula as a selectable vector PDF (TeX if installed,
+    else matplotlib STIX mathtext with TrueType fonttype=42) and return a
+    matching solid-color placeholder PNG; post-processing swaps the placeholder
+    for the vector PDF via PyMuPDF."""
+    import pymupdf  # noqa: F401  (fail early if PyMuPDF is not available)
+    from PIL import Image as _PILImage
+
+    pdf_bytes = None
+    # 1) Try native LaTeX PDF directly if pdflatex/xelatex/tectonic is on PATH
+    which = shutil.which
+    engine = next((e for e in ("pdflatex", "xelatex", "tectonic") if which(e)), None)
+    if engine:
+        tmp = Path(tempfile.mkdtemp(prefix="r2p-vtex-"))
+        try:
+            r, g, b = color
+            (tmp / "m.tex").write_text(
+                "\\documentclass[12pt,border=2pt]{standalone}\n\\usepackage{amsmath,amssymb,xcolor}\n"
+                f"\\begin{{document}}\\color[RGB]{{{r},{g},{b}}}\\(\\displaystyle {tex}\\)\\end{{document}}\n",
+                encoding="utf-8")
+            cmd = [engine, "m.tex"] if engine == "tectonic" else [engine, "-interaction=nonstopmode", "-halt-on-error", "m.tex"]
+            subprocess.run(cmd, cwd=tmp, capture_output=True, timeout=120, check=True)
+            pdf_bytes = (tmp / "m.pdf").read_bytes()
+        except Exception:
+            pdf_bytes = None
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    # 2) Fallback: matplotlib STIX vector PDF (TrueType embedded glyphs -> selectable text)
+    if pdf_bytes is None:
+        import matplotlib as _mpl
+        from matplotlib.figure import Figure
+        _mpl.rcParams["pdf.fonttype"] = 42
+        _mpl.rcParams["mathtext.fontset"] = "stix"
+        fig = Figure(figsize=(0.1, 0.1))
+        fig.text(0, 0, "$" + _tex_for_mathtext(tex) + "$", fontsize=11.5,
+                 color=tuple(v / 255 for v in color))
+        pbuf = io.BytesIO()
+        fig.savefig(pbuf, format="pdf", transparent=True,
+                    bbox_inches="tight", pad_inches=0.04)
+        pdf_bytes = pbuf.getvalue()
+
+    eq_doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
+    rect = eq_doc[0].rect
+    eq_doc.close()
+    w_px = max(1, int(round(rect.width * 300 / 72)))
+    h_px = max(1, int(round(rect.height * 300 / 72)))
+
+    idx = len(_VECTOR_MATH_SLOTS)
+    marker = (254 - (idx // 250), 254, 250 - (idx % 250))
+    placeholder = _PILImage.new("RGB", (w_px, h_px), marker)
+    out = io.BytesIO()
+    placeholder.save(out, format="PNG")
+    _VECTOR_MATH_SLOTS.append((marker, w_px, h_px, pdf_bytes))
+    return out.getvalue()
+
+
+def _embed_vector_math(pdf_path):
+    """Replace vector-math placeholder PNGs in pdf_path with selectable vector PDFs."""
+    if not _VECTOR_MATH_SLOTS:
+        return
+    import pymupdf
+    by_marker = {m: (w, h, data) for m, w, h, data in _VECTOR_MATH_SLOTS}
+    doc = pymupdf.open(str(pdf_path))
+    for page in doc:
+        for info in page.get_image_info(xrefs=True):
+            xref = info.get("xref")
+            if not xref:
+                continue
+            pix = pymupdf.Pixmap(doc, xref)
+            sample = (pix.samples[0], pix.samples[1], pix.samples[2]) if pix.n >= 3 else None
+            if sample in by_marker:
+                w, h, eq_bytes = by_marker[sample]
+                if pix.width == w and pix.height == h:
+                    rect = pymupdf.Rect(info["bbox"])
+                    page.delete_image(xref)
+                    eq_doc = pymupdf.open(stream=eq_bytes, filetype="pdf")
+                    page.show_pdf_page(rect, eq_doc, 0, keep_proportion=True, overlay=True)
+                    eq_doc.close()
+    tmp_out = pdf_path.with_suffix(".vec.tmp.pdf")
+    doc.save(str(tmp_out), garbage=4, deflate=True)
+    doc.close()
+    shutil.move(str(tmp_out), str(pdf_path))
 
 
 def _latex_tools():
@@ -354,11 +552,13 @@ def math_png(tex, color):
     if key in _MATH_CACHE:
         return _MATH_CACHE[key]
     order = {"auto": ["latex", "mathtext"], "latex": ["latex", "mathtext"],
-             "mathtext": ["mathtext"], "unicode": []}[MATH_MODE]
+             "mathtext": ["mathtext"], "vector": ["vector", "mathtext"],
+             "unicode": []}[MATH_MODE]
     png = None
     for name in order:
         try:
-            png = {"latex": _latex_png, "mathtext": _mathtext_png}[name](tex, color)
+            png = {"latex": _latex_png, "mathtext": _mathtext_png,
+                   "vector": _vector_math_slot}[name](tex, color)
         except Exception:
             png = None
         if png:
@@ -466,8 +666,12 @@ def prepare_markdown_text(text):
     both natively, the latter as a real clickable link), fold single-marker
     italics into fpdf2's `__italic__` form, and strip inline `code`
     backticks to plain text (fpdf2 has no inline-monospace support).
-    Inline `$math$` is converted to Unicode first (before `_`/`*` handling)."""
-    text = INLINE_MATH_RE.sub(lambda m: tex_to_unicode(m.group(1)), text)
+    Inline `$math$` is converted before `_`/`*` handling: kept as STIX math
+    sentinels when `--math vector` is active with STIX fonts, else Unicode."""
+    if _INLINE_STIX_ACTIVE:
+        text = INLINE_MATH_RE.sub(lambda m: f"{_MATH_OPEN}{m.group(1)}{_MATH_CLOSE}", text)
+    else:
+        text = INLINE_MATH_RE.sub(lambda m: tex_to_unicode(m.group(1)), text)
     text = SINGLE_STAR_RE.sub(r"__\1__", text)
     text = SINGLE_UNDERSCORE_RE.sub(r"__\1__", text)
     text = re.sub(r"`([^`]+)`", r"\1", text)
@@ -937,12 +1141,46 @@ def make_pdf_class(accent, dark=False):
                 self.add_font("DejaVu", style=style, fname=str(path))
             self.add_font(
                 "DejaVuMono", fname=str(FONT_DIR / "DejaVuSansMono.ttf"))
+            self._has_stix = False
+            stix_files = _stix_font_files() if _INLINE_STIX_ACTIVE else None
+            if stix_files:
+                for style, path in zip(("", "B", "I", "BI"), stix_files):
+                    self.add_font("STIX", style=style, fname=str(path))
+                self._has_stix = True
             self._toc_entries = []
             self._toc_y       = None
             # fpdf2's markdown=True renderer turns [text](url) into a real
             # clickable link annotation, underlined by default — give it a
             # distinct color so it actually reads as a link, not plain text.
             self.MARKDOWN_LINK_COLOR = c_link
+
+        def _make_stix_frag(self, txt, style, vpos_name):
+            from fpdf.enums import CharVPos
+            from fpdf.line_break import Fragment
+            gs = self._get_current_graphics_state().copy()
+            gs.font_family = "stix"
+            gs.font_style = style
+            gs.current_font = self.fonts["stix" + style]
+            gs.font_size_pt = self.font_size_pt * 1.06
+            gs.char_vpos = {"LINE": CharVPos.LINE, "SUB": CharVPos.SUB, "SUP": CharVPos.SUP}[vpos_name]
+            return Fragment(txt, gs, self.k)
+
+        def _preload_font_styles(self, text, markdown):
+            if not text or _MATH_OPEN not in text:
+                return super()._preload_font_styles(text, markdown)
+            if not self._has_stix:
+                return super()._preload_font_styles(_strip_math_markers(text), markdown)
+            frags = []
+            pat = re.compile(r"(" + re.escape(_MATH_OPEN) + r".*?" + re.escape(_MATH_CLOSE) + r")")
+            for part in pat.split(text):
+                if not part:
+                    continue
+                if part.startswith(_MATH_OPEN) and part.endswith(_MATH_CLOSE):
+                    for run_txt, style, vp in _tex_to_stix_runs(part[1:-1]):
+                        frags.append(self._make_stix_frag(run_txt, style, vp))
+                else:
+                    frags.extend(super()._preload_font_styles(part, markdown))
+            return tuple(frags)
 
         # ── Header / Footer ───────────────────────────────────────────────
 
@@ -1244,8 +1482,8 @@ def make_pdf_class(accent, dark=False):
             if not self._at_top():
                 self.add_page()
 
-            self._toc_entries.append((1, text, self.page))
-            self.start_section(text, level=0)  # PDF outline, shown in the viewer's sidebar
+            self._toc_entries.append((1, _strip_math_markers(text), self.page))
+            self.start_section(_strip_math_markers(text), level=0)  # PDF outline, shown in the viewer's sidebar
 
             text_w = CONTENT_W - 7
             line_h = 7
@@ -1286,13 +1524,13 @@ def make_pdf_class(accent, dark=False):
             if self.get_y() + needed_h > self.h - self.b_margin:
                 self.add_page()
 
-            self._toc_entries.append((2, text, self.page))
-            self.start_section(text, level=1)
+            self._toc_entries.append((2, _strip_math_markers(text), self.page))
+            self.start_section(_strip_math_markers(text), level=1)
 
             self.set_text_color(*accent)
             self.multi_cell(CONTENT_W, line_h, text, markdown=True,
                             new_x=XPos.LEFT, new_y=YPos.NEXT)
-            rule_w = min(CONTENT_W, self.get_string_width(text) + 4)
+            rule_w = min(CONTENT_W, self.get_string_width(_strip_math_markers(text)) + 4)
             self.set_draw_color(*accent)
             self.line(MARGIN, self.get_y(), MARGIN + rule_w, self.get_y())
             self.ln(3)
@@ -1302,7 +1540,7 @@ def make_pdf_class(accent, dark=False):
                 self.ln(4)
             if self.get_y() > self.h - self.b_margin - 30:
                 self.add_page()   # don't strand a heading at the bottom of a page
-            self.start_section(text, level=2)
+            self.start_section(_strip_math_markers(text), level=2)
             self.set_font("DejaVu", style="B", size=12)
             self.set_text_color(*c_h2)
             self.multi_cell(CONTENT_W, 7, text, markdown=True,
@@ -1767,10 +2005,11 @@ def parse_args():
     parser.add_argument("--accent", default=None,
                         help='Accent color as "R,G,B", e.g. "30,80,180"')
     parser.add_argument("--math", default=None,
-                        choices=["auto", "latex", "mathtext", "unicode"],
+                        choices=["auto", "latex", "mathtext", "vector", "unicode"],
                         help="Display-math backend: auto (LaTeX if installed, "
                              "else matplotlib mathtext, else Unicode text), "
-                             "or force one (also frontmatter `math:`)")
+                             "vector (selectable vector LaTeX display math + "
+                             "STIX inline math), or force one (also frontmatter `math:`)")
     parser.add_argument("--dark", action="store_true", default=None,
                         help="Render using the dark color theme "
                              "(also settable via frontmatter `theme: dark`)")
@@ -1793,13 +2032,15 @@ def main():
     lines = raw_text.split("\n")
     frontmatter, remaining_lines = parse_frontmatter(lines)
     body_text = "\n".join(remaining_lines)
-    global KEEP_FIRST_H1, BASE_DIR, MATH_MODE
+    global KEEP_FIRST_H1, BASE_DIR, MATH_MODE, _INLINE_STIX_ACTIVE
     KEEP_FIRST_H1 = bool(args.title or frontmatter.get("title"))
     BASE_DIR = input_path.resolve().parent
     MATH_MODE = (args.math or frontmatter.get("math") or "auto").strip().lower()
-    if MATH_MODE not in ("auto", "latex", "mathtext", "unicode"):
+    if MATH_MODE not in ("auto", "latex", "mathtext", "vector", "unicode"):
         print(f"  warning: unknown math backend {MATH_MODE!r}, using auto")
         MATH_MODE = "auto"
+    _VECTOR_MATH_SLOTS.clear()
+    _INLINE_STIX_ACTIVE = (MATH_MODE == "vector" and _stix_font_files() is not None)
     doc_title, blocks = parse_markdown(body_text)
 
     meta = {
@@ -1882,13 +2123,16 @@ def main():
     pdf.render(blocks)
     pdf.write_toc()
     pdf.output(str(output_path))
+    if _VECTOR_MATH_SLOTS:
+        _embed_vector_math(output_path)
 
     print(f"\nCreated: {output_path}")
     print(f"  Size: {output_path.stat().st_size // 1024} KB")
     print(f"  Pages: {pdf.page}")
     if MATH_STATS:
         used = ", ".join(f"{k} x{v}" for k, v in MATH_STATS.items())
-        print(f"  Math  : display formulas via {used}; inline math as Unicode text")
+        inline_desc = "STIX vector text" if _INLINE_STIX_ACTIVE else "Unicode text"
+        print(f"  Math  : display formulas via {used}; inline math as {inline_desc}")
 
 
 if __name__ == "__main__":
