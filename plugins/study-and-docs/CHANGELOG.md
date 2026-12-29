@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.30.0](https://github.com/mariosakka/agent-cards/compare/study-and-docs-v0.29.0...study-and-docs-v0.30.0) (2026-12-29)
+
+
+### Features
+
+* **study-and-docs:** add vector LaTeX math mode and formula guidance ([#127](https://github.com/mariosakka/agent-cards/issues/127)) ([eb82bbe](https://github.com/mariosakka/agent-cards/commit/eb82bbe79b9f4599f6a409b6a13237828f1b71e8))
+
 ## [0.29.0](https://github.com/mariosakka/agent-cards/compare/study-and-docs-v0.28.0...study-and-docs-v0.29.0) (2026-12-29)
 
 
