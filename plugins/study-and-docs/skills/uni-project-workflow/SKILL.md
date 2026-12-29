@@ -79,6 +79,10 @@ narrative.
   or "we" for a team project—in the voice of the user's last accepted report;
   read that report in full first. Use the `humanizer` skill, patterns 30 to 32,
   on the draft.
+- Write the report, slides, figures, code and README as standalone work: do not
+  mention lab numbers, lecture numbers, course names, syllabi or the assignment
+  brief, and skip meta-framing such as "in this individual project" or "for
+  this assignment"—state directly what was built, tested and found.
 - Start from the object being studied and why the decision matters. A reader
   who knows neither ML nor the domain can follow it.
 - Define each term where it first appears, in plain words, in bold.
