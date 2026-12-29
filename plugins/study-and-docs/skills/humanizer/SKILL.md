@@ -1,13 +1,14 @@
 ---
 name: humanizer
-version: 2.5.1
+version: 2.6.0
 description: |
   Remove signs of AI-generated writing from text. Use when editing or reviewing
   text to make it sound more natural and human-written. Based on Wikipedia's
   comprehensive "Signs of AI writing" guide. Detects and fixes patterns including:
   inflated symbolism, promotional language, superficial -ing analyses, vague
   attributions, em dash overuse, rule of three, AI vocabulary words, passive
-  voice, negative parallelisms, and filler phrases.
+  voice, negative parallelisms, and filler phrases. Also use when a report or
+  paper reads like a list of answers and should read like a connected story.
 license: MIT
 compatibility: claude-code opencode
 allowed-tools:
@@ -68,6 +69,7 @@ If the user provides a writing sample (their own previous writing), analyze it b
 ### How to provide a sample
 - Inline: "Humanize this text. Here's a sample of my writing for voice matching: [sample]"
 - File: "Humanize this text. Use my writing style from [file path] as a reference."
+- Earlier work: when the user says "like we did for X", find X and read all of it before rewriting. Match its person ("we" or "I"), tense, headings, captions and how one paragraph leads to the next.
 
 
 ## PERSONALITY AND SOUL
@@ -474,6 +476,56 @@ Avoiding AI patterns is only half the job. Sterile, voiceless writing is just as
 > ## Performance
 >
 > When users hit a slow page, they leave.
+
+
+## REPORT AND PAPER PATTERNS
+
+These apply to reports, papers and project write-ups. The voice advice above still holds, but keep the tone calm: a report needs a narrator, not jokes or tangents.
+
+Think of the reader first. A teacher wants to see that the writer understands the choices, a classmate wants to follow along, and a manager wants to know what to do. Explain what that reader does not know yet, skip what they do, and answer the question they would ask next. A clear explanation is worth more than a citation; add a source where the reader needs one to check a claim or where the material came from someone else.
+
+### 30. Question-and-Answer Structure
+
+**Signs to watch:** a question as the title or a heading, a bold "The short answer.", paragraphs that each open with a bold label and answer one point, a section that can be moved anywhere without being missed
+
+**Problem:** The text answers a checklist instead of telling the reader what happened. Every paragraph stands alone, so nothing carries the reader forward. Tell it in order: what the problem is, what was tried, what happened, what that led to. Let the end of one paragraph set up the next.
+
+**Before:**
+> **Small tiles.** The network learns from tiles of 128 pixels.
+>
+> **Same scale.** Each band has mean 0.
+>
+> **How sure are the scores?** Each score has a 95% range.
+
+**After:**
+> A whole picture is too large to learn from in one go, so we cut it into tiles of 128 pixels. The colour bands come on different scales, and we brought them to the same mean first so that none of them drowns out the others.
+
+
+### 31. Inventory of Things Not Done
+
+**Phrases to watch:** we did not test, X was not measured, no comparison was made, this was never checked, a "Limits" list of bold claims
+
+**Problem:** A run of "we did not" lines reads like a defence. Say what the evidence supports and what it depends on, as part of the conclusion.
+
+Changing the wording must not hide anything. Keep every limit that changes how far a reader can trust a result. If the user asks to drop one of those, do it and tell them what a reader could object to.
+
+**Before:**
+> - **Few test pictures.** Only 12 were used.
+> - **Old data.** Newer pictures were not tested.
+
+**After:**
+> How far these numbers carry depends on the data behind them. The wide range comes from having 12 test pictures, and all of them are more than ten years old, so newer ones may behave differently.
+
+
+### 32. Several Names for One Thing
+
+**Problem:** Technical text confuses readers when "filter", "kernel" and "weights box", or "channel" and "map", take turns without warning. Pick one word, define it once where it first appears, mention the common synonym there, and use the chosen word everywhere, including in the figures.
+
+**Before:**
+> The layer has 128 filters. Each kernel is 3 x 3, and the resulting maps are passed on as channels.
+
+**After:**
+> The layer has 128 kernels (also called filters) of 3 x 3 weights. Each kernel produces one channel, so 128 channels are passed on.
 
 ---
 

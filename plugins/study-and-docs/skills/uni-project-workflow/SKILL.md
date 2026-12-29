@@ -71,6 +71,13 @@ map. Report a baseline that wins as a finding.
 Render with the `report-to-pdf` skill. One report per course, each with its own
 narrative.
 
+- Decide who reads it before writing: a teacher who grades it, classmates, or
+  someone outside the field. Ask what they already know, what they want to see
+  (usually that the student understands the choices) and what they will ask
+  next. Explain what that reader needs and leave out the rest.
+- Tell it as one connected story in "we" and past tense, in the voice of the
+  user's last accepted report; read that report in full first. Use the
+  `humanizer` skill, patterns 30 to 32, on the draft.
 - Start from the object being studied and why the decision matters. A reader
   who knows neither ML nor the domain can follow it.
 - Define each term where it first appears, in plain words, in bold.
@@ -82,6 +89,18 @@ narrative.
   room for questions.
 - Explain a measure with a small worked figure. Show results as figures and one
   table rather than numbers listed in prose.
+- Make figures explain themselves: a colour legend inside the picture, a name on
+  every part, and the settings of each part of a model diagram taken from the
+  code. Look at the rendered page after each change.
+- The story and the explanation come first; citations support them and are not
+  always necessary. Well-known methods can be explained without one, and a
+  short project may need no reference list or comparison with other papers.
+  Do give a source for the data, for numbers and drawings taken from others,
+  and wherever the brief asks for it. A list, if there is one, holds only
+  works the text mentions.
+- When the user wants only the final version described, leave out the earlier
+  ones, keep the history in `results/CHANGELOG.md`, and never state or imply
+  that a reused test set was used once. Tell the user what a reader could ask.
 - Keep to the page limit; drop a side result before shrinking the layout.
 
 ## Not negotiable

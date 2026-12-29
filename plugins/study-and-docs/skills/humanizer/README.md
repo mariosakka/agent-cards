@@ -88,7 +88,7 @@ The skill also includes a final "obviously AI generated" audit pass and a second
 
 > "LLMs use statistical algorithms to guess what should come next. The result tends toward the most statistically likely result that applies to the widest variety of cases."
 
-## 29 Patterns Detected (with Before/After Examples)
+## 32 Patterns Detected (with Before/After Examples)
 
 ### Content Patterns
 
@@ -144,6 +144,14 @@ The skill also includes a final "obviously AI generated" audit pass and a second
 | 24 | **Excessive hedging** | "could potentially possibly" | "may" |
 | 25 | **Generic conclusions** | "The future looks bright" | Specific plans or facts |
 
+### Report and Paper Patterns
+
+| # | Pattern | Before | After |
+|---|---------|--------|-------|
+| 30 | **Question-and-answer structure** | "**How sure are the scores?** Each score has..." | A connected story in order |
+| 31 | **Inventory of things not done** | "X was not measured. Y was not tested." | Say what the result depends on, in the conclusion |
+| 32 | **Several names for one thing** | "filter... kernel... weights box" | One word, defined once |
+
 ## Full Example
 
 **Before (AI-sounding):**
@@ -179,6 +187,7 @@ The skill also includes a final "obviously AI generated" audit pass and a second
 
 ## Version History
 
+- **2.6.0** - Added report and paper patterns (question-and-answer structure, inventories of things not done, several names for one thing), writing for a specific reader, and voice matching from earlier work, raising the total to 32 patterns
 - **2.5.1** - Added a passive-voice / subjectless-fragment rule, raising the total to 29 patterns
 - **2.5.0** - Added patterns for persuasive framing, signposting, and fragmented headers; expanded negative parallelisms to cover tailing negations; tightened wording around em dash overuse; fixed frontmatter wording to use "filler phrases"
 - **2.4.0** - Added voice calibration: match the user's personal writing style from samples
