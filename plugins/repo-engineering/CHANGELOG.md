@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.39.0](https://github.com/mariosakka/agent-cards/compare/repo-engineering-v0.38.0...repo-engineering-v0.39.0) (2026-12-30)
+
+
+### Features
+
+* **repo-foundations:** trace commits to pull requests, issues and assignees ([#133](https://github.com/mariosakka/agent-cards/issues/133)) ([59eddc0](https://github.com/mariosakka/agent-cards/commit/59eddc04e2a41f8dda82cf71b3f7986bc0d21517))
+
 ## [0.38.0](https://github.com/mariosakka/agent-cards/compare/repo-engineering-v0.37.0...repo-engineering-v0.38.0) (2026-12-26)
 
 
