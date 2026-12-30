@@ -222,6 +222,7 @@ Standard-library Python tools in `plugins/repo-engineering/skills/repo-foundatio
 | `worktree.py new\|sync\|verify\|clean NAME` | Parallel-agent worktree lifecycle; `clean` refuses unsafe removal. |
 | `verify.py --config verify.json` | One-command verification with skip reporting, a Markdown table, and `--pr` evidence. |
 | `check_governance.py <repo>` | Fails on a missing or malformed `SECURITY.md`, `CODEOWNERS`, or `.github/labels.yml` (axis prefixes, colors, size limit, issue-template labels). |
+| `trace_work.py pr NUMBER` / `log [RANGE]` | Fails a pull request without an assignee or a linked, assigned issue; lists issues with their assignees, pull requests and commits. `--data` takes the facts from another host. |
 | `release_prepare.py [patch\|minor\|major] [--dry-run]` | Local release prep from conventional commits; `--check` verifies version parity. |
 
 Run the same repository checks natively on Windows with `powershell -NoProfile -File scripts/validate.ps1`; CI continues to use the Bash version.
