@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.31.0](https://github.com/mariosakka/agent-cards/compare/study-and-docs-v0.30.0...study-and-docs-v0.31.0) (2026-12-30)
+
+
+### Features
+
+* **study-and-docs:** extend report style to slides and speaker notes ([#131](https://github.com/mariosakka/agent-cards/issues/131)) ([4a958df](https://github.com/mariosakka/agent-cards/commit/4a958df144a10705b6b2901cf6a4c6c715dc2d52))
+
 ## [0.30.0](https://github.com/mariosakka/agent-cards/compare/study-and-docs-v0.29.0...study-and-docs-v0.30.0) (2026-12-29)
 
 
