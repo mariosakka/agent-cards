@@ -1,6 +1,6 @@
 ---
 name: humanizer
-version: 2.6.0
+version: 2.7.0
 description: |
   Remove signs of AI-generated writing from text. Use when editing or reviewing
   text to make it sound more natural and human-written. Based on Wikipedia's
@@ -480,7 +480,7 @@ Avoiding AI patterns is only half the job. Sterile, voiceless writing is just as
 
 ## REPORT AND PAPER PATTERNS
 
-These apply to reports, papers and project write-ups. The voice advice above still holds, but keep the tone calm: a report needs a narrator, not jokes or tangents.
+These apply to reports, papers, project write-ups, slides and speaker notes. The examples say "we"; a single author writes "I". The voice advice above still holds, but keep the tone calm: a report needs a narrator, not jokes or tangents.
 
 Think of the reader first. A teacher wants to see that the writer understands the choices, a classmate wants to follow along, and a manager wants to know what to do. Explain what that reader does not know yet, skip what they do, and answer the question they would ask next. A clear explanation is worth more than a citation; add a source where the reader needs one to check a claim or where the material came from someone else.
 
@@ -526,6 +526,19 @@ Changing the wording must not hide anything. Keep every limit that changes how f
 
 **After:**
 > The layer has 128 kernels (also called filters) of 3 x 3 weights. Each kernel produces one channel, so 128 channels are passed on.
+
+
+### 33. Results as Drama and Strings of Numbers
+
+**Signs to watch:** blasts, fires, burns, slashes, unlocks, dominates, unmistakable, "reveals the full trade-off", a sentence with four or more numbers, values joined by arrows, a closing line that sounds like a slogan
+
+**Problem:** Strong verbs and dense numbers stand in for an explanation, and the reader learns neither what happened nor why. Use the plain verb, keep the one or two numbers the point depends on, leave the rest to a figure or table, and say what they mean.
+
+**Before:**
+> The baseline blasts 100% power (20.3 → 23.0 °C, 33 starts, 125.3 kWh), while the new method strictly dominates at 96.3 kWh, proving that saving energy never means discomfort.
+
+**After:**
+> The baseline can only heat at full power, so it warms the house more than anyone asked for. The new method used about a quarter less electricity and stayed closer to the wanted temperature.
 
 ---
 

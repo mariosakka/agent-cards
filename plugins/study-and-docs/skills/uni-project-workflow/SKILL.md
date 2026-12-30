@@ -77,7 +77,7 @@ narrative.
   next. Explain what that reader needs and leave out the rest.
 - Tell it as one connected story in past tense—"I" for an individual project
   or "we" for a team project—in the voice of the user's last accepted report;
-  read that report in full first. Use the `humanizer` skill, patterns 30 to 32,
+  read that report in full first. Use the `humanizer` skill, patterns 30 to 33,
   on the draft.
 - Write the report, slides, figures, code and README as standalone work: do not
   mention lab numbers, lecture numbers, course names, syllabi or the assignment
@@ -86,12 +86,18 @@ narrative.
 - Start from the object being studied and why the decision matters. A reader
   who knows neither ML nor the domain can follow it.
 - Define each term where it first appears, in plain words, in bold.
+- Say why each measure, threshold, model and setting was chosen and where it
+  comes from. A value picked by hand is called that.
+- Describe the ordinary case first and the edge cases after it.
+- Say each thing once. If a figure or table shows it, the text says what it
+  means; the conclusions answer the opening question without listing the
+  results again.
+- Use calm verbs. A heater runs at full output; it does not "blast". A method
+  scores higher; it does not "dominate" or "solve" the problem.
 - Past tense for what was done and found; present for definitions, general
   facts and what figures show.
 - Full sentences. No "X: Y" pivots, clipped "X; Y" fragments or "we did not"
   lines. State limitations as full sentences.
-- A presentation follows the report's figures and fits the time limit with
-  room for questions.
 - Explain a measure with a small worked figure. Show results as figures and one
   table rather than numbers listed in prose.
 - Right after every display formula, state what each symbol represents and its
@@ -115,6 +121,28 @@ narrative.
   ones, keep the history in `results/CHANGELOG.md`, and never state or imply
   that a reused test set was used once. Tell the user what a reader could ask.
 - Keep to the page limit; drop a side result before shrinking the layout.
+
+## Presentation
+
+The slides and the speaker notes tell the same story as the report, in the same
+voice, and fit the time limit with room for questions.
+
+- One message per slide. The title says it in plain words, the figure shows it,
+  and two or three short cards help to read the figure.
+- Write cards as short full sentences: no "Goal:" or "Conclusion:" banners, no
+  numbers joined by arrows and bullets, no labels such as "honest scope" or
+  "mechanism in action". Keep card text at 15 pt or larger; what does not fit
+  goes into the notes.
+- Put a number on a slide only when it will be spoken about. Leave result tiles
+  off the title slide, where nobody can know yet what they mean.
+- Write notes as words to say aloud, not as instructions ("Emphasize panel C").
+  Say what the axes and colours of a figure mean before what it shows.
+- Keep the notes in one file and have the deck builder copy them into the
+  slides, so the two cannot drift apart.
+- Add short answers to the questions a teacher is likely to ask, including the
+  result that looks worst.
+- Render the deck and look at every slide, and check each number, time and unit
+  against the saved results.
 
 ## Not negotiable
 
