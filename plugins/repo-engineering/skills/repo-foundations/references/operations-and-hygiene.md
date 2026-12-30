@@ -174,7 +174,8 @@ At repository creation or hardening, check:
 
 - Automatic deletion of merged head branches (`delete_branch_on_merge` on
   GitHub).
-- A `### Verification evidence` section in the pull request template.
+- A `### Verification evidence` section in the pull request template, and a
+  `Closes #` line for the issue (see [traceability](traceability.md)).
 - A `SECURITY.md` (root, `.github/` or `docs/`): supported versions, a private
   reporting channel (enable GitHub private vulnerability reporting), and what
   response to expect. Never ask reporters to post details in a public issue.

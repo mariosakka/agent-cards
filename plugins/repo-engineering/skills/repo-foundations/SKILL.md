@@ -30,14 +30,19 @@ first; preserve existing work and avoid speculative infrastructure.
    publication, and cleanup reproducible and safe for the product. Read
    [operations and hygiene](references/operations-and-hygiene.md) and the CI
    reference for delivery rules.
-4. **Roadmaps.** For multi-step work, create and maintain a staged roadmap with
+4. **Traceability.** Every feature can be followed from its issue and assignee to
+   the pull request and commits, and back, even with one person on the project.
+   Create an assigned issue before starting, link it in an assigned pull request,
+   and make `scripts/trace_work.py pr` a required check. Read
+   [traceability](references/traceability.md).
+5. **Roadmaps.** For multi-step work, create and maintain a staged roadmap with
    explicit outcomes, dependencies, acceptance checks, and parallelizable
    tasks. Follow [roadmap guidance](references/roadmaps.md). Parallel agents get
    disjoint `Owns` slices, a shared-files protocol, and a boundary check.
    Bundled helpers in `scripts/`: `check_slice_ownership.py`, `worktree.py`,
    `remove_leftover_dir.py` (junction-safe removal of a leftover folder such as a
    removed worktree's `node_modules`),
-   `docs_check.py`, `verify.py`, `release_prepare.py`, `check_governance.py`
+   `docs_check.py`, `verify.py`, `release_prepare.py`, `trace_work.py`, `check_governance.py`
    (SECURITY.md, CODEOWNERS, label taxonomy), `foundations_gate.py` (audit plus
    governance, the gate every specialization runs first). Run
    `check_governance.py` in CI, the local validate scripts and the pre-push hook.

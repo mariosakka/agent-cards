@@ -19,6 +19,8 @@ every future task will remain unchanged.
 - Identify cross-stage contracts and decisions that must be settled before
   parallel implementation. Keep unresolved choices visible rather than hiding
   them in task prose.
+- When work on a task starts, give it an assigned issue and put the issue number
+  next to the task (see [traceability](traceability.md)).
 
 ## Maintenance
 
