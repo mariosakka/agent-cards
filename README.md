@@ -259,6 +259,10 @@ full validation, verifies the bot author and exact current PR head SHA, then
 squash-merges that commit. A stale result or another branch cannot merge a newer
 PR head.
 
+Both release PRs edit `.release-please-manifest.json`, so when one merges the
+other conflicts. `always-update` in `release-please-config.json` makes Release
+Please refresh the remaining PR from `master` on its next run.
+
 ## License
 
 [MIT](LICENSE). The bundled `humanizer` skill keeps its own MIT license and copyright in `plugins/study-and-docs/skills/humanizer/LICENSE`.
