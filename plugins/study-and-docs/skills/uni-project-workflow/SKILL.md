@@ -98,19 +98,15 @@ narrative.
   facts and what figures show.
 - Full sentences. No "X: Y" pivots, clipped "X; Y" fragments or "we did not"
   lines. State limitations as full sentences.
-- Explain a measure with a small worked figure. Show results as figures and one
-  table rather than numbers listed in prose.
+- Let figures carry the explanation and keep the text around them short; see
+  Figures below.
 - Right after every display formula, state what each symbol represents and its
   unit (if any), and typeset formula symbols in LaTeX (`$...$`) wherever prose,
   tables or figures quote them. Prefer selectable vector LaTeX equations
   (`math: vector` in `report-to-pdf`) over raster images, and use LaTeX mathtext
   for math labels in figures.
-- Make figures explain themselves: a colour legend inside the picture, a name on
-  every part, and the settings of each part of a model diagram taken from the
-  code. Explain each plot separately in plain words—what the axes show, what to
-  look at, and what conclusion it supports—and look at the rendered page after
-  each change. Keep the scope and presentation realistic for the team size
-  (one student or a group).
+- Keep the scope and presentation realistic for the team size (one student or a
+  group).
 - The story and the explanation come first; citations support them and are not
   always necessary. Well-known methods can be explained without one, and a
   short project may need no reference list or comparison with other papers.
@@ -122,13 +118,52 @@ narrative.
   that a reused test set was used once. Tell the user what a reader could ask.
 - Keep to the page limit; drop a side result before shrinking the layout.
 
+## Figures
+
+A reader understands a good picture faster than a paragraph. When something is
+hard to explain, improve or add a panel first, then cut the sentences that
+repeat it. Keep in the text why the choice was made, what the result means and
+any limit on trusting it.
+
+- Show the real thing. Data preparation is the same picture before and after
+  each step; a mask is a picture beside its mask; an invisible band is a place
+  on the spectrum.
+- Work a calculation out on a tiny example, such as six pixels or two hours:
+  one box per step, arrows between them, the real formula, and the final number.
+  Compute the numbers in the figure script and follow the project's own code.
+- One panel answers one question, and its title says which ("what each surface
+  reflects", "repeats blue"). Split a chart that needs a paragraph to decode.
+- Write the finding next to the mark it belongs to ("hardly any shortwave
+  infrared", "wrong decision: marked too little"). Put a colour legend inside
+  the picture, name every part and axis in plain words with its unit, and say
+  whether higher or lower is better.
+- Replace forms that are hard to read:
+
+  | Instead of | Use |
+  |---|---|
+  | many crossing lines over categories | a grid of shaded cells with the value in each |
+  | a full correlation matrix | one or two scatter plots of the pairs that matter |
+  | predicted against true as a scatter | one row per case, two dots and the limit as a line |
+  | a formula or curve alone | the worked example, with the formula as one of its steps |
+  | two y-axes | two panels |
+
+- Take the settings in a model diagram from the code, and let its legend say
+  what each part is for, not only what it is called.
+- Use one colour for one thing in every figure.
+- Say in the caption when an example is made up or a value is simplified.
+- Look at the rendered page at reading size after every change. Check for
+  cut-off labels, text over data, colours that cannot be told apart, and a
+  figure pushed away from its text. Then ask what someone seeing it for the
+  first time would misread.
+
 ## Presentation
 
 The slides and the speaker notes tell the same story as the report, in the same
 voice, and fit the time limit with room for questions.
 
 - One message per slide. The title says it in plain words, the figure shows it,
-  and two or three short cards help to read the figure.
+  and two or three short cards help to read the figure. The rules under Figures
+  apply here too; enlarge one panel instead of shrinking a whole report figure.
 - Write cards as short full sentences: no "Goal:" or "Conclusion:" banners, no
   numbers joined by arrows and bullets, no labels such as "honest scope" or
   "mechanism in action". Keep card text at 15 pt or larger; what does not fit
