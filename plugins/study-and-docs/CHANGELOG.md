@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.33.0](https://github.com/mariosakka/agent-cards/compare/study-and-docs-v0.32.0...study-and-docs-v0.33.0) (2027-01-01)
+
+
+### Features
+
+* **uni-project-workflow:** explain scores in tables and shorten conclusions ([#142](https://github.com/mariosakka/agent-cards/issues/142)) ([79b108f](https://github.com/mariosakka/agent-cards/commit/79b108fa26457c9e3e970e6e859d60ee48fc3d8e)), refs [#141](https://github.com/mariosakka/agent-cards/issues/141)
+
 ## [0.32.0](https://github.com/mariosakka/agent-cards/compare/study-and-docs-v0.31.0...study-and-docs-v0.32.0) (2027-01-01)
 
 
