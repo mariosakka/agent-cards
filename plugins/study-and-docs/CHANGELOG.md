@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.32.0](https://github.com/mariosakka/agent-cards/compare/study-and-docs-v0.31.0...study-and-docs-v0.32.0) (2027-01-01)
+
+
+### Features
+
+* **uni-project-workflow:** let figures carry the explanation ([#139](https://github.com/mariosakka/agent-cards/issues/139)) ([baf3a85](https://github.com/mariosakka/agent-cards/commit/baf3a854c2036d7cc84576dc2620f6f6efb50393)), refs [#138](https://github.com/mariosakka/agent-cards/issues/138)
+
 ## [0.31.0](https://github.com/mariosakka/agent-cards/compare/study-and-docs-v0.30.0...study-and-docs-v0.31.0) (2026-12-30)
 
 
