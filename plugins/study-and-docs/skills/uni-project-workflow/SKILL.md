@@ -90,8 +90,15 @@ narrative.
   comes from. A value picked by hand is called that.
 - Describe the ordinary case first and the edge cases after it.
 - Say each thing once. If a figure or table shows it, the text says what it
-  means; the conclusions answer the opening question without listing the
-  results again.
+  means.
+- Explain a step of a method by how it is done first and why it helps second.
+  Say why an unusual operation is there: what the logarithm, the square or the
+  division changes, compared with leaving it out.
+- Credit a change only with what was tested. When two changes were made in one
+  step, say so instead of naming the one that helped.
+- Keep the conclusions to one short paragraph: the verdict, the main weakness,
+  how the result could be used, the limits that change how far to trust it, and
+  what would improve it most. Do not list the results again.
 - Use calm verbs. A heater runs at full output; it does not "blast". A method
   scores higher; it does not "dominate" or "solve" the problem.
 - Past tense for what was done and found; present for definitions, general
@@ -118,6 +125,23 @@ narrative.
   that a reused test set was used once. Tell the user what a reader could ask.
 - Keep to the page limit; drop a side result before shrinking the layout.
 
+## Scores and tables
+
+- Report only the scores the decision needs, after checking which ones the
+  brief asks for. Tell the user before a required one is dropped.
+- Explain the main score by what it catches: show a useless answer that does
+  well on the other scores and badly on this one. Say what is divided by what,
+  and whether cases are averaged or their counts added up first.
+- Put the reading into the table. A last column "What it means" says in a few
+  words how the score is computed and what this value tells, so no paragraph or
+  list has to repeat it. Use the values of the table, not a second example.
+- Keep to about four columns. Check the rendered table for broken words, and
+  merge columns or shorten cells when one appears.
+- Show uncertainty in the simplest form that is still true. If a confidence
+  range needs half a page of explanation, give it in one sentence, or show the
+  score of every case and say how many cases there are. Never drop the warning
+  that the test was small.
+
 ## Figures
 
 A reader understands a good picture faster than a paragraph. When something is
@@ -136,7 +160,11 @@ any limit on trusting it.
 - Write the finding next to the mark it belongs to ("hardly any shortwave
   infrared", "wrong decision: marked too little"). Put a colour legend inside
   the picture, name every part and axis in plain words with its unit, and say
-  whether higher or lower is better.
+  whether higher or lower is better. The legend covers every kind of mark: dots,
+  lines, dashed limits and shaded areas.
+- Let the caption only name what the figure shows, with (a) and (b) for the
+  panels. Explanations belong in the legend or the text, and nothing the reader
+  needs may get lost when a caption is shortened.
 - Replace forms that are hard to read:
 
   | Instead of | Use |
