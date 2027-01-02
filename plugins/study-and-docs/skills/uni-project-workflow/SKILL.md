@@ -85,7 +85,10 @@ narrative.
   this assignment"—state directly what was built, tested and found.
 - Start from the object being studied and why the decision matters. A reader
   who knows neither ML nor the domain can follow it.
-- Define each term where it first appears, in plain words, in bold.
+- Define each term once, where it first appears, in plain words, in bold. Later
+  sections, tables and symbol lists use the term without defining it again.
+  Before handing in, search the report for each bold term and remove every
+  second definition, including a table that only repeats the text.
 - Say why each measure, threshold, model and setting was chosen and where it
   comes from. A value picked by hand is called that.
 - Describe the ordinary case first and the edge cases after it.
@@ -108,7 +111,8 @@ narrative.
 - Let figures carry the explanation and keep the text around them short; see
   Figures below.
 - Right after every display formula, state what each symbol represents and its
-  unit (if any), and typeset formula symbols in LaTeX (`$...$`) wherever prose,
+  unit (if any). For a symbol the text has already explained, give only the
+  unit. Typeset formula symbols in LaTeX (`$...$`) wherever prose,
   tables or figures quote them. Prefer selectable vector LaTeX equations
   (`math: vector` in `report-to-pdf`) over raster images, and use LaTeX mathtext
   for math labels in figures.
@@ -134,7 +138,9 @@ narrative.
   and whether cases are averaged or their counts added up first.
 - Put the reading into the table. A last column "What it means" says in a few
   words how the score is computed and what this value tells, so no paragraph or
-  list has to repeat it. Use the values of the table, not a second example.
+  list has to repeat it. If the text already defines the scores, leave the
+  definitions out of the table, or drop the table when nothing else is left. Use
+  the values of the table, not a second example.
 - Keep to about four columns. Check the rendered table for broken words, and
   merge columns or shorten cells when one appears.
 - Show uncertainty in the simplest form that is still true. If a confidence
