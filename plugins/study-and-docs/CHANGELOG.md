@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.34.0](https://github.com/mariosakka/agent-cards/compare/study-and-docs-v0.33.0...study-and-docs-v0.34.0) (2027-01-02)
+
+
+### Features
+
+* **uni-project-workflow:** define each term once in a report ([#144](https://github.com/mariosakka/agent-cards/issues/144)) ([1b531c0](https://github.com/mariosakka/agent-cards/commit/1b531c0ab64c3e9ba9c709959a4b5681770dae56))
+
 ## [0.33.0](https://github.com/mariosakka/agent-cards/compare/study-and-docs-v0.32.0...study-and-docs-v0.33.0) (2027-01-01)
 
 
