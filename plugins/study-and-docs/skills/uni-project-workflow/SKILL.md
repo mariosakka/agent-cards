@@ -94,6 +94,12 @@ narrative.
 - Describe the ordinary case first and the edge cases after it.
 - Say each thing once. If a figure or table shows it, the text says what it
   means.
+- Keep numbers out of the paragraphs. Values belong in the figures and tables,
+  and the text says in words what they show ("needs most of the evening", not
+  "needs 4.0 hours, from 19.3 to 21 °C"). The main result may appear in the
+  conclusions. A setting no figure shows goes into a table, so that it is not
+  lost. The words must be as true as the number: "slightly more" cannot stand
+  for a large difference, and a weakness stays visible.
 - Explain a step of a method by how it is done first and why it helps second.
   Say why an unusual operation is there: what the logarithm, the square or the
   division changes, compared with leaving it out.
@@ -113,9 +119,11 @@ narrative.
 - Right after every display formula, state what each symbol represents and its
   unit (if any). For a symbol the text has already explained, give only the
   unit. Typeset formula symbols in LaTeX (`$...$`) wherever prose,
-  tables or figures quote them. Prefer selectable vector LaTeX equations
-  (`math: vector` in `report-to-pdf`) over raster images, and use LaTeX mathtext
-  for math labels in figures.
+  tables or figures quote them. Write every display formula in LaTeX
+  (`$$...$$`), also one made of words such as score = electricity + discomfort,
+  and never as bold text or a raster image. Build with `math: vector` in
+  `report-to-pdf` and check that the formula can be selected by extracting the
+  text of the PDF. Use LaTeX mathtext for math labels in figures.
 - Keep the scope and presentation realistic for the team size (one student or a
   group).
 - The story and the explanation come first; citations support them and are not
