@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.35.0](https://github.com/mariosakka/agent-cards/compare/study-and-docs-v0.34.0...study-and-docs-v0.35.0) (2027-01-02)
+
+
+### Features
+
+* **uni-project-workflow:** keep numbers in figures and formulas selectable ([#146](https://github.com/mariosakka/agent-cards/issues/146)) ([6097ad4](https://github.com/mariosakka/agent-cards/commit/6097ad45f60dfa6c1d65051dae56f318758378bb))
+
 ## [0.34.0](https://github.com/mariosakka/agent-cards/compare/study-and-docs-v0.33.0...study-and-docs-v0.34.0) (2027-01-02)
 
 
